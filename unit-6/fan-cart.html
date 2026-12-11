@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fan Cart Lab · Work &amp; Kinetic Energy</title>
+<meta name="description" content="A virtual physics lab: release a fan cart on a dynamics track, vary mass and fan speed, and use velocity-vs-position graphs to test the work-kinetic energy theorem.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2313241f'/%3E%3Ccircle cx='32' cy='29' r='14' fill='none' stroke='%23e59a2f' stroke-width='3'/%3E%3Ccircle cx='32' cy='29' r='3' fill='%23e59a2f'/%3E%3Cpath d='M32 29 L44 21 M32 29 L20 21 M32 29 L32 15' stroke='%23e59a2f' stroke-width='2.5' stroke-linecap='round'/%3E%3Crect x='13' y='47' width='38' height='7' rx='2' fill='%23e59a2f'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --wall:#0a1413;
+    --paper:#f6f1e5;
+    --paper-hi:#fffdf7;
+    --paper-lo:#eee6d3;
+    --ink:#15241f;
+    --ink-2:#3c5148;
+    --muted:#6f7d73;
+    --muted-2:#8d998f;
+    --line:#d8cfba;
+    --line-2:#c5b99f;
+    --amber:#e59a2f;
+    --amber-deep:#a96510;
+    --amber-soft:#fbeed2;
+    --teal:#2c877c;
+    --teal-soft:#e0f0eb;
+    --good:#3a7d55;
+    --bad:#b4472f;
+    --radius:22px;
+    --shadow:0 34px 60px -44px rgba(0,0,0,.9), inset 0 1px 0 #fff;
+    --display:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --sans:"Avenir Next","Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:var(--sans);
+    background-color:var(--wall);
+    background-image:
+      radial-gradient(1200px 620px at 50% -12%, rgba(255,205,140,.13), transparent 62%),
+      radial-gradient(900px 520px at 88% 4%, rgba(60,150,140,.10), transparent 60%),
+      radial-gradient(700px 400px at 8% 30%, rgba(60,120,110,.08), transparent 65%),
+      radial-gradient(circle at 1px 1px, rgba(215,240,230,.05) 1.2px, transparent 1.4px),
+      linear-gradient(180deg,#0a1312 0%,#0c1816 45%,#091210 100%);
+    background-size:auto,auto,auto,24px 24px,auto;
+    background-attachment:fixed;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  button,input,textarea{font:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  input{color:var(--ink)}
+  ::selection{background:var(--amber);color:#20160a}
+  :focus-visible{outline:3px solid rgba(229,154,47,.45);outline-offset:2px}
+  .mono{font-family:var(--mono)}
+  .v{font-family:var(--display);font-style:italic;font-size:1.06em;line-height:1}
+  sub,sup{font-size:.72em;line-height:0}
+
+  /* ---------- lab wall ---------- */
+  .lab-wall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .lab-wall .eq{
+    position:absolute;font-family:var(--display);font-style:italic;font-weight:500;
+    color:rgba(217,238,229,.042);white-space:nowrap;letter-spacing:-.01em;
+  }
+  .lab-wall .e1{top:11%;left:-3%;font-size:clamp(58px,8vw,126px);transform:rotate(-7deg)}
+  .lab-wall .e2{top:46%;right:-2%;font-size:clamp(48px,6.4vw,100px);transform:rotate(6deg)}
+  .lab-wall .e3{bottom:7%;left:5%;font-size:clamp(40px,5vw,82px);transform:rotate(-3deg)}
+  .lab-wall::after{
+    content:"";position:absolute;inset:0;
+    background:radial-gradient(ellipse at 50% 26%, transparent 34%, rgba(0,0,0,.42) 100%);
+  }
+
+  /* ---------- header ---------- */
+  .site-header{
+    position:relative;z-index:2;max-width:1480px;margin:0 auto;
+    padding:22px 26px 18px;display:flex;align-items:center;justify-content:space-between;
+    gap:22px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:14px;min-width:0}
+  .brand-mark{
+    width:53px;height:53px;border-radius:15px;overflow:hidden;flex:none;
+    background:#fffdf7;border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 14px 26px -18px #000, inset 0 0 0 1px rgba(0,0,0,.04);
+  }
+  .brand-mark img{width:100%;height:100%;object-fit:cover;display:block}
+  .kicker{
+    font-family:var(--mono);font-size:9px;letter-spacing:.22em;text-transform:uppercase;
+    color:#d59a45;font-weight:700;margin:0 0 3px;
+  }
+  .site-header h1{
+    font-family:var(--display);font-weight:600;font-size:31px;line-height:1.02;
+    margin:0 0 4px;color:#f2f5ef;letter-spacing:-.012em;
+  }
+  .subtitle{margin:0;font-size:12.5px;color:rgba(226,238,231,.62);letter-spacing:.01em}
+  .header-meta{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .meta-chip{
+    font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;
+    color:rgba(230,240,233,.58);border:1px solid rgba(255,255,255,.12);
+    background:rgba(255,255,255,.035);padding:7px 10px;border-radius:999px;white-space:nowrap;
+  }
+  .meta-chip b{color:#ecd9b3;font-weight:600}
+
+  /* ---------- layout ---------- */
+  .wrap{position:relative;z-index:1;max-width:1480px;margin:0 auto;padding:0 26px 30px}
+  .hero{
+    display:grid;grid-template-columns:minmax(0,1fr) 354px;
+    gap:18px;align-items:stretch;
+  }
+
+  /* ---------- stage ---------- */
+  .stage-card{
+    background:linear-gradient(180deg,#101d1b,#0b1614);
+    border:1px solid rgba(255,255,255,.09);border-radius:var(--radius);
+    overflow:hidden;display:flex;flex-direction:column;min-width:0;
+    box-shadow:0 44px 74px -48px #000, inset 0 1px 0 rgba(255,255,255,.08);
+  }
+  .stage-top{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:13px 18px;border-bottom:1px solid rgba(255,255,255,.07);
+    background:linear-gradient(180deg,rgba(255,255,255,.035),transparent);
+  }
+  .stage-title h2{
+    font-family:var(--display);font-weight:600;font-size:19px;letter-spacing:.005em;
+    margin:3px 0 0;color:#eef3ed;
+  }
+  .dim{color:#71857b}
+  .eyebrow{
+    font-family:var(--mono);font-size:9px;letter-spacing:.2em;text-transform:uppercase;
+    color:#c8953f;font-weight:700;
+  }
+  .status{
+    display:flex;align-items:center;gap:8px;white-space:nowrap;
+    font-family:var(--mono);font-size:10.5px;letter-spacing:.02em;
+    color:rgba(228,240,233,.72);border:1px solid rgba(255,255,255,.1);
+    background:rgba(0,0,0,.25);padding:6px 11px;border-radius:999px;
+  }
+  .status-dot{width:7px;height:7px;border-radius:50%;background:#63b585;box-shadow:0 0 10px rgba(99,181,133,.8);flex:none}
+  .status.running .status-dot{background:#e8a33f;box-shadow:0 0 12px rgba(232,163,63,.9);animation:breathe 1s ease-in-out infinite}
+  .status.done .status-dot{background:#63b585}
+  @keyframes breathe{50%{opacity:.32}}
+  .stage-canvas-wrap{position:relative;flex:1;min-height:300px;background:#0b1614}
+  #stage{position:absolute;inset:0;display:block;width:100%;height:100%}
+  .stage-note{
+    position:absolute;top:10px;right:13px;pointer-events:none;
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(211,230,220,.34);
+  }
+  .readouts{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.22);
+  }
+  .readout{padding:11px 16px 12px;border-right:1px solid rgba(255,255,255,.06);min-width:0}
+  .readout:last-child{border-right:0}
+  .rlabel{
+    display:block;font-family:var(--mono);font-size:8.5px;letter-spacing:.18em;
+    text-transform:uppercase;color:rgba(214,232,222,.45);margin-bottom:3px;
+  }
+  .rval{display:flex;align-items:baseline;gap:4px;font-family:var(--mono)}
+  .rval b{font-size:20px;font-weight:600;color:#f2f6ef;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .rval i{font-style:normal;font-size:10px;color:rgba(214,232,222,.45)}
+
+  /* ---------- controls ---------- */
+  .panel{
+    background:linear-gradient(180deg,var(--paper-hi),var(--paper));
+    border:1px solid rgba(255,255,255,.45);border-radius:var(--radius);
+    padding:18px;color:var(--ink);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:14px;min-width:0;
+  }
+  .panel h2{font-family:var(--display);font-weight:600;font-size:21px;margin:2px 0 4px;letter-spacing:-.005em}
+  .panel-head p{font-size:11.5px;color:var(--muted);line-height:1.5;margin:0}
+  .control-block{border-top:1px solid var(--line);padding-top:12px}
+  .control-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .control-head label{font-size:12px;font-weight:750;color:var(--ink-2)}
+  .big-val{font-family:var(--mono);display:flex;align-items:baseline;gap:3px}
+  .big-val b{font-size:25px;line-height:1;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .big-val em{font-style:normal;font-size:10px;color:var(--muted-2)}
+
+  input[type=range]{
+    --pct:50%;-webkit-appearance:none;appearance:none;
+    width:100%;height:28px;background:transparent;display:block;margin:2px 0 0;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:6px;border-radius:99px;border:1px solid #cfc4ab;
+    background:linear-gradient(90deg,var(--amber) 0 var(--pct),#e4dbc7 var(--pct) 100%);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;
+    background:#22332c;border:3px solid #fffdf7;box-shadow:0 2px 8px rgba(25,40,32,.35);
+  }
+  input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#e4dbc7;border:1px solid #cfc4ab}
+  input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:var(--amber)}
+  input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:#22332c;border:3px solid #fffdf7;
+  }
+  input[type=range]:disabled{opacity:.45;cursor:not-allowed}
+  .ticks{display:flex;justify-content:space-between;padding:0 3px;margin-top:-2px}
+  .ticks span{font-family:var(--mono);font-size:9px;color:#a4a294;transition:color .15s,font-weight .15s}
+  .ticks span.on{color:var(--amber-deep);font-weight:700}
+  .hint{font-size:10.5px;color:var(--muted);line-height:1.45;margin:6px 0 0}
+  .hint b{color:var(--ink-2);font-weight:650}
+
+  .mass-line{
+    display:flex;align-items:center;gap:8px;margin-top:8px;
+    font-size:10.5px;color:var(--muted);
+  }
+  .mass-line b{font-family:var(--mono);color:var(--ink);font-size:11px;margin-left:auto;font-weight:600}
+  .mini-stack{display:flex;flex-direction:column-reverse;gap:1.5px;width:26px;flex:none}
+  .mini-stack i{height:4px;border-radius:1px;background:#e3d9c3;border:1px solid #cec2a7;display:block}
+  .mini-stack i.on{background:linear-gradient(180deg,#d9b475,#a98343);border-color:#8f6c33}
+
+  .summary{background:#efe7d5;border:1px solid #dfd4bc;border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .summary div{display:flex;flex-direction:column;gap:2px;font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .summary div+div{border-left:1px dashed #d8cbb2;padding-left:10px}
+  .summary b{font-family:var(--mono);font-size:12px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:0;text-transform:none}
+
+  .actions{display:flex;flex-direction:column;gap:8px}
+  .btn{
+    border-radius:11px;font-family:var(--sans);font-weight:750;font-size:12.5px;
+    padding:12px 15px;border:1px solid transparent;line-height:1;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:transform .12s,box-shadow .2s,background .2s,border-color .2s,color .2s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{
+    background:linear-gradient(180deg,#f3b154,#df9026);color:#231604;
+    box-shadow:0 10px 22px -14px rgba(171,104,16,.9),inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .btn-primary:hover:not(:disabled){background:linear-gradient(180deg,#f7bd64,#e5962c)}
+  .btn-primary:disabled{filter:saturate(.35);opacity:.6;box-shadow:none}
+  .btn-secondary{background:#fffdf7;border-color:#cfc4ad;color:var(--ink)}
+  .btn-secondary:hover:not(:disabled){background:#fbf6ea}
+  .btn-ghost{background:transparent;color:var(--muted);border-color:transparent;font-weight:650}
+  .btn-ghost:hover:not(:disabled){background:#eee6d4;color:var(--ink)}
+  .btn:disabled{opacity:.45}
+  .actions-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn-small{
+    padding:8px 11px;font-size:10.5px;border-radius:9px;background:#fffdf7;
+    border:1px solid #d3c8b1;color:var(--ink);font-weight:650;
+  }
+  .btn-small:hover:not(:disabled){background:#f9f3e5}
+  .trial-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-family:var(--mono);font-size:9px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted-2);
+  }
+  .dots{display:flex;gap:5px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#fffdf7;border:1px solid #cbbfa6;display:block}
+  .dots i.filled{background:var(--c);border-color:var(--c);box-shadow:0 0 0 2px #fffdf7}
+  .dots i.live{background:transparent;border:1.5px dashed var(--c);animation:breathe 1s infinite}
+
+  /* ---------- analysis ---------- */
+  .analysis{
+    display:grid;grid-template-columns:minmax(0,1.58fr) minmax(0,1fr);
+    gap:18px;margin-top:18px;align-items:stretch;
+  }
+  .card{
+    background:linear-gradient(180deg,var(--paper-hi),var(--paper));
+    border:1px solid rgba(255,255,255,.5);border-radius:var(--radius);
+    box-shadow:var(--shadow);color:var(--ink);min-width:0;
+  }
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .card-head h2{
+    font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.012em;
+    margin:3px 0 0;
+  }
+  .card-sub{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.45}
+  .graph-card{padding:18px 18px 14px;display:flex;flex-direction:column;gap:10px}
+  .tabs{display:inline-flex;gap:2px;background:#ece4d1;padding:3px;border-radius:11px;border:1px solid #e0d6c0}
+  .tab{
+    border:0;background:transparent;padding:7px 12px;border-radius:8px;
+    font-size:11.5px;font-weight:750;color:#767364;display:flex;align-items:center;gap:5px;
+    font-family:var(--sans);transition:background .15s,color .15s,box-shadow .15s;
+  }
+  .tab .math{font-family:var(--display);font-style:italic;font-size:13.5px;font-weight:600}
+  .tab.active{background:#fffdf7;color:#1c2b25;box-shadow:0 2px 6px rgba(60,50,30,.1)}
+  .tab:hover:not(.active){color:#3b4a42}
+  .graph-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .switch{
+    display:flex;align-items:center;gap:7px;font-size:10.5px;color:var(--muted);
+    cursor:pointer;user-select:none;white-space:nowrap;
+  }
+  .switch input{position:absolute;opacity:0;pointer-events:none}
+  .switch-track{
+    width:30px;height:17px;border-radius:99px;background:#ddd2bb;border:1px solid #cfc2a7;
+    position:relative;transition:background .18s,border-color .18s;flex:none;
+  }
+  .switch-track::after{
+    content:"";position:absolute;width:11px;height:11px;border-radius:50%;
+    background:#fffdf7;top:2px;left:2px;box-shadow:0 1px 2px rgba(0,0,0,.2);
+    transition:transform .18s;
+  }
+  .switch input:checked + .switch-track{background:var(--teal);border-color:#246f65}
+  .switch input:checked + .switch-track::after{transform:translateX(13px)}
+  .switch input:focus-visible + .switch-track{outline:3px solid rgba(44,135,124,.3);outline-offset:2px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px;min-height:25px}
+  .chip{
+    display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;
+    border:1px solid #ddd2ba;background:#fffdf7;font-family:var(--mono);font-size:9.5px;
+    color:#5f665a;transition:border-color .15s,background .15s,color .15s;
+  }
+  .chip i{width:7px;height:7px;border-radius:50%;background:var(--c);flex:none}
+  .chip span{color:#9a9c8e;font-size:9px}
+  .chip.active{border-color:var(--c);background:#fffaf0;color:#2a352f;box-shadow:0 0 0 1px var(--c) inset}
+  .chip.live{cursor:default;border-style:dashed}
+  .chip:hover:not(.live){border-color:var(--c)}
+  .legend-empty{font-size:10.5px;color:var(--muted-2);font-style:italic}
+  .graph-wrap{
+    position:relative;border-radius:13px;overflow:hidden;
+    border:1px solid #e0d6c0;background:#fffdf7;
+  }
+  #graph{display:block;width:100%;height:clamp(295px,31vw,360px)}
+  .graph-empty{
+    position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;
+    pointer-events:none;background:linear-gradient(180deg,rgba(255,253,247,.35),rgba(255,253,247,.78));
+  }
+  .graph-empty.hide{display:none}
+  .graph-empty b{display:block;font-family:var(--display);font-size:17px;color:var(--ink-2);margin-bottom:4px}
+  .graph-empty span{display:block;font-size:10.5px;color:var(--muted);line-height:1.5}
+  .graph-empty .ring{
+    width:34px;height:34px;border-radius:50%;border:1.5px dashed #c9b891;
+    margin:0 auto 9px;display:grid;place-items:center;color:#a98a4e;font-family:var(--mono);font-size:12px;
+  }
+  .stats{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+    background:#e1d7c1;border:1px solid #e1d7c1;border-radius:12px;overflow:hidden;min-height:58px;
+  }
+  .stat{background:#f8f3e7;padding:9px 11px;min-width:0}
+  .stat span{
+    display:block;font-family:var(--mono);font-size:8px;letter-spacing:.12em;
+    text-transform:uppercase;color:#9a9787;margin-bottom:3px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  .stat b{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .stat em{font-style:normal;font-family:var(--mono);font-size:9px;color:#8c9284;margin-left:3px}
+  .stat.hl b{color:var(--amber-deep)}
+  .stats-empty{grid-column:1/-1;background:#f8f3e7;padding:17px;text-align:center;font-size:11px;color:var(--muted-2);font-style:italic}
+
+  /* ---------- data ---------- */
+  .data-card{padding:18px;display:flex;flex-direction:column;gap:9px}
+  .data-meta{margin:0;font-family:var(--mono);font-size:9.5px;color:var(--muted);line-height:1.6}
+  .data-meta b{color:var(--ink);font-weight:600}
+  .table-wrap{border:1px solid #e0d5be;border-radius:12px;overflow:auto;flex:1;min-height:280px;background:#fffdf7}
+  table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:10px}
+  thead th{
+    position:sticky;top:0;background:#efe7d4;color:#706f61;font-weight:600;
+    font-size:8px;letter-spacing:.07em;text-transform:uppercase;padding:8px;
+    text-align:right;border-bottom:1px solid #ddd1b8;z-index:1;white-space:nowrap;
+  }
+  thead th:first-child{text-align:left}
+  tbody td{
+    padding:6px 8px;text-align:right;border-bottom:1px solid #f0e9d9;
+    color:#3c4a42;font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  tbody td:first-child{text-align:left;color:#8a8b7c}
+  tbody tr:nth-child(even){background:#fbf7ec}
+  tbody tr:hover{background:#f6efe0}
+  tbody tr:last-child td{border-bottom:0}
+  tbody .empty-row td{
+    text-align:center;padding:26px 12px;color:var(--muted-2);
+    font-family:var(--sans);font-style:italic;white-space:normal;line-height:1.5;
+  }
+  .table-note{margin:0;font-size:9.5px;color:var(--muted-2);line-height:1.5}
+  .table-note .k{color:var(--teal);font-weight:700}
+  .table-note .w{color:var(--amber-deep);font-weight:700}
+
+  /* ---------- worksheet ---------- */
+  .worksheet{padding:24px 26px;margin-top:18px}
+  .level-chip{
+    font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:#7a6a49;background:#f3e9d4;border:1px solid #e3d5b6;padding:6px 9px;
+    border-radius:999px;white-space:nowrap;
+  }
+  .ws-intro{font-size:12.5px;color:var(--ink-2);line-height:1.65;max-width:900px;margin:7px 0 18px}
+  .ws-intro b{color:var(--ink);font-weight:750}
+  .ws-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.12fr);gap:30px}
+  .ws-block h3{
+    display:flex;align-items:center;gap:9px;font-family:var(--display);
+    font-size:19px;font-weight:600;margin:0 0 10px;letter-spacing:-.005em;
+  }
+  .num{
+    width:23px;height:23px;border-radius:50%;background:#efe5d0;border:1px solid #d9c9a8;
+    color:#8a6a2a;display:inline-grid;place-items:center;
+    font-family:var(--mono);font-size:10px;font-weight:700;flex:none;
+  }
+  .predict-box{background:linear-gradient(180deg,#fdf4e1,#faf0d9);border:1px solid #e7d4ab;border-radius:14px;padding:14px}
+  .q{padding:10px 0 2px;border-top:1px dashed #ddd0b6}
+  .q:first-child{border-top:0;padding-top:0}
+  .predict-box .q + .q{margin-top:2px}
+  .qtext{font-size:12px;line-height:1.55;color:var(--ink);margin:0 0 8px}
+  .qtext b{font-weight:750}
+  .opts{display:grid;gap:5px}
+  .opt{
+    display:flex;align-items:flex-start;gap:8px;padding:7px 9px;
+    border:1px solid #e2d7c0;border-radius:8px;background:#fffdf7;
+    font-size:11px;color:#3e4d44;line-height:1.35;transition:border-color .12s,background .12s;
+  }
+  .opt input{position:absolute;opacity:0}
+  .mark{
+    width:13px;height:13px;border-radius:50%;border:1.5px solid #c3b69a;background:#fffdf7;
+    flex:none;margin-top:1px;display:grid;place-items:center;transition:border-color .12s;
+  }
+  .mark::after{content:"";width:6px;height:6px;border-radius:50%;background:transparent;transition:background .12s}
+  .opt input:checked + .mark{border-color:var(--amber-deep)}
+  .opt input:checked + .mark::after{background:var(--amber-deep)}
+  .opt:has(input:checked){border-color:#d8b878;background:#fff9ea}
+  .opt:hover{border-color:#d5c4a2}
+  .opt.correct{border-color:#8fbf9c;background:#f0f8f1}
+  .opt.correct .mark{border-color:var(--good)}
+  .opt.correct .mark::after{background:var(--good)}
+  .opt.wrong{border-color:#d8a090;background:#fcf0ec}
+  .opt.wrong .mark{border-color:var(--bad)}
+  .opt.wrong .mark::after{background:var(--bad)}
+  .opt input:focus-visible + .mark{outline:3px solid rgba(229,154,47,.35);outline-offset:2px}
+  .feedback{
+    display:none;font-size:10.5px;line-height:1.5;margin-top:7px;
+    padding:7px 9px;border-radius:7px;border:1px solid transparent;
+  }
+  .feedback.show{display:block}
+  .feedback.ok{background:#eef7ef;border-color:#cfe5d4;color:#33694a}
+  .feedback.bad{background:#fcf0ec;border-color:#ecd2c8;color:#8f3a28}
+  .reason{display:block;margin-top:11px}
+  .reason span{display:block;font-size:10px;color:#8a7a58;margin-bottom:4px;font-weight:650}
+  .reason em{font-style:normal;font-weight:400;color:#a4997e}
+  .reason textarea{
+    width:100%;resize:vertical;min-height:52px;border:1px solid #dfd2b7;border-radius:8px;
+    background:#fffdf7;padding:8px 10px;font-family:var(--sans);font-size:11px;
+    color:var(--ink);line-height:1.5;
+  }
+  .reason textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(229,154,47,.16)}
+  .btn-predict{width:100%;margin-top:10px;background:#fffdf7;border-color:#d3c2a0}
+  .steps{margin:0;padding:0;list-style:none;counter-reset:step}
+  .steps li{
+    counter-increment:step;position:relative;padding:0 0 11px 30px;
+    font-size:11.5px;line-height:1.55;color:#46554c;
+  }
+  .steps li::before{
+    content:counter(step);position:absolute;left:0;top:1px;width:19px;height:19px;
+    border-radius:50%;border:1px solid #d7c9aa;background:#fbf5e8;
+    font-family:var(--mono);font-size:8.5px;font-weight:700;color:#9a7a3a;
+    display:grid;place-items:center;
+  }
+  .steps li:last-child{padding-bottom:0}
+  .steps b{color:var(--ink);font-weight:750}
+  .tip{
+    margin-top:13px;padding:10px 12px;border-left:3px solid var(--teal);
+    background:#eef5f1;border-radius:0 8px 8px 0;font-size:10.5px;color:#4a6258;line-height:1.55;
+  }
+  .ws-note{font-size:10.5px;color:var(--muted);line-height:1.5;margin:-3px 0 10px}
+  .ws-note b{color:var(--ink-2)}
+  .num-row{display:flex;align-items:center;gap:7px;max-width:230px;padding:1px 0 0}
+  .num-row input{
+    flex:1;min-width:0;border:1px solid #d8cbb0;border-radius:8px;background:#fffdf7;
+    padding:8px 10px;font-family:var(--mono);font-size:13px;color:var(--ink);
+  }
+  .num-row input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(229,154,47,.18)}
+  .num-row .unit{font-family:var(--mono);font-size:10px;color:var(--muted-2);white-space:nowrap}
+  .num-row.ok input{border-color:#8fbf9c;background:#f4faf5}
+  .num-row.bad input{border-color:#d8a090;background:#fdf3ef}
+  .check-row{
+    display:flex;align-items:center;gap:8px;margin-top:15px;padding-top:13px;
+    border-top:1px solid #e2d6bd;flex-wrap:wrap;
+  }
+  .btn-check{width:auto;padding:11px 18px}
+  .score{
+    margin-left:auto;font-family:var(--mono);font-size:11px;color:#6f7466;
+    background:#f2ead8;border:1px solid #e0d3b7;padding:6px 10px;border-radius:999px;
+    white-space:nowrap;
+  }
+  .score.good{color:#2f6a48;background:#eaf4ec;border-color:#cfe3d4}
+  .score.bad{color:#8f3a28;background:#fbefeb;border-color:#ecd2c8}
+
+  /* ---------- equipment ---------- */
+  .equipment{padding:22px 24px;margin-top:18px}
+  .eq-note{font-size:10.5px;color:var(--muted);margin:0;max-width:280px;line-height:1.5}
+  .eq-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:14px}
+  .eq-grid figure{margin:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+  .ph{
+    background:#fff;border:1px solid #e0d6c0;border-radius:12px;height:150px;
+    display:grid;place-items:center;overflow:hidden;padding:8px;
+  }
+  .ph img{max-width:100%;max-height:100%;object-fit:contain;mix-blend-mode:multiply}
+  figcaption b{display:block;font-family:var(--display);font-size:15px;font-weight:600;margin-bottom:2px}
+  figcaption span{font-size:10.5px;color:var(--muted);line-height:1.5}
+
+  /* ---------- footer ---------- */
+  .site-footer{padding:24px 2px 34px;color:rgba(220,235,226,.46);font-size:10.5px;line-height:1.65}
+  .formulas{display:flex;gap:20px;flex-wrap:wrap;margin-bottom:8px;font-family:var(--mono);font-size:11px;color:rgba(235,225,200,.55)}
+  .formulas b{color:#e3cd9d;font-weight:600}
+  .site-footer p{margin:0;max-width:900px}
+
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,16px);
+    background:#f9f3e4;color:#26332c;border:1px solid #cdbb98;border-radius:12px;
+    padding:10px 16px;font-size:11.5px;font-weight:600;text-align:center;
+    box-shadow:0 18px 40px -20px rgba(0,0,0,.75);opacity:0;pointer-events:none;
+    transition:opacity .24s,transform .24s;z-index:60;max-width:90vw;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1180px){
+    .analysis{grid-template-columns:1fr}
+  }
+  @media (max-width:1080px){
+    .hero{grid-template-columns:1fr}
+    .panel{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;align-items:start}
+    .panel-head{grid-column:1/-1;border-bottom:1px solid var(--line);padding-bottom:12px}
+    .summary{grid-column:1/-1}
+    .actions{grid-column:1/-1;flex-direction:row;align-items:stretch}
+    .actions .btn-primary{flex:1.35}
+    .actions-row{flex:1}
+    .trial-row{grid-column:1/-1}
+  }
+  @media (max-width:980px){
+    .ws-grid{grid-template-columns:1fr;gap:24px}
+    .eq-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:820px){
+    .site-header{padding:18px 18px 14px}
+    .wrap{padding:0 18px 24px}
+    .header-meta{width:100%;justify-content:flex-start}
+    .site-header h1{font-size:27px}
+    .worksheet{padding:20px}
+    .graph-card{padding:15px}
+    .data-card{padding:15px}
+    .stats{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:700px){
+    .panel{grid-template-columns:1fr}
+    .eq-grid{grid-template-columns:1fr}
+    .ph{height:170px}
+  }
+  @media (max-width:560px){
+    .site-header h1{font-size:24px}
+    .subtitle{font-size:11.5px}
+    .brand-mark{width:46px;height:46px;border-radius:13px}
+    .meta-chip{font-size:8.5px;padding:6px 8px}
+    .readouts{grid-template-columns:1fr 1fr}
+    .readout:nth-child(2){border-right:0}
+    .readout:nth-child(1),.readout:nth-child(2){border-bottom:1px solid rgba(255,255,255,.06)}
+    .rval b{font-size:18px}
+    .stage-top{padding:11px 14px}
+    .stage-title h2{font-size:16px}
+    .status{font-size:9px;padding:5px 9px}
+    .graph-tools{gap:8px}
+    .tabs{width:100%}
+    .tab{flex:1;justify-content:center;padding:7px 6px}
+    .stats{grid-template-columns:1fr 1fr}
+    .eq-note{display:none}
+    .check-row .btn-check{flex:1}
+    .score{margin-left:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<div class="lab-wall" aria-hidden="true">
+  <span class="eq e1">W = F·d</span>
+  <span class="eq e2">K = ½mv²</span>
+  <span class="eq e3">v² = 2ax</span>
+</div>
+
+<header class="site-header">
+  <div class="brand">
+    <span class="brand-mark"><img src="data:image/jpeg;base64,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" alt=""></span>
+    <div>
+      <p class="kicker">Physics · Mechanics Lab</p>
+      <h1>Fan Cart Lab</h1>
+      <p class="subtitle">Work &amp; kinetic energy on a dynamics track</p>
+    </div>
+  </div>
+  <div class="header-meta">
+    <span class="meta-chip"><b>1.40 m</b> run</span>
+    <span class="meta-chip"><b>Constant</b> thrust</span>
+    <span class="meta-chip"><b>Frictionless</b> model</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-label="Fan cart simulation">
+    <div class="stage-card">
+      <div class="stage-top">
+        <div class="stage-title">
+          <span class="eyebrow">Apparatus bay</span>
+          <h2>Dynamics track <span class="dim">·</span> fan cart</h2>
+        </div>
+        <div class="status" id="status">
+          <span class="status-dot" id="statusDot"></span>
+          <span id="statusText" aria-live="polite">Bench ready</span>
+        </div>
+      </div>
+      <div class="stage-canvas-wrap">
+        <canvas id="stage" aria-label="Animated fan cart on a dynamics track"></canvas>
+        <div class="stage-note">motion sensor · 30 samples/s</div>
+      </div>
+      <div class="readouts">
+        <div class="readout"><span class="rlabel">Time</span><span class="rval"><b id="readTime">0.00</b><i>s</i></span></div>
+        <div class="readout"><span class="rlabel">Position</span><span class="rval"><b id="readPos">0.00</b><i>m</i></span></div>
+        <div class="readout"><span class="rlabel">Velocity</span><span class="rval"><b id="readVel">0.00</b><i>m/s</i></span></div>
+        <div class="readout"><span class="rlabel">Acceleration</span><span class="rval"><b id="readAccel">0.50</b><i>m/s²</i></span></div>
+      </div>
+    </div>
+
+    <aside class="panel" aria-label="Cart setup">
+      <div class="panel-head">
+        <span class="eyebrow">Setup</span>
+        <h2>Set up the cart</h2>
+        <p>Choose a fan setting and add mass. The fan's push is constant for the whole run.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="control-head">
+          <label for="fanSpeed">Fan speed</label>
+          <span class="big-val"><b id="fanValue">3</b><em>/ 5</em></span>
+        </div>
+        <input id="fanSpeed" type="range" min="1" max="5" step="1" value="3" aria-describedby="fanHint">
+        <div class="ticks" id="fanTicks" aria-hidden="true">
+          <span data-v="1">1</span><span data-v="2">2</span><span data-v="3">3</span><span data-v="4">4</span><span data-v="5">5</span>
+        </div>
+        <p class="hint" id="fanHint">Thrust <b id="thrustValue">0.30 N</b> — the same force from release to the stop.</p>
+      </div>
+
+      <div class="control-block">
+        <div class="control-head">
+          <label for="massRange">Added mass</label>
+          <span class="big-val"><b id="addedValue">1</b><em>× 100 g</em></span>
+        </div>
+        <input id="massRange" type="range" min="0" max="5" step="1" value="1" aria-describedby="massHint">
+        <div class="ticks" id="massTicks" aria-hidden="true">
+          <span data-v="0">0</span><span data-v="1">1</span><span data-v="2">2</span><span data-v="3">3</span><span data-v="4">4</span><span data-v="5">5</span>
+        </div>
+        <div class="mass-line">
+          <span>Total cart mass</span>
+          <b id="massValue">0.60 kg</b>
+          <span class="mini-stack" id="miniStack" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <div class="summary">
+        <div><span>Total mass</span><b id="sumMass">0.60 kg</b></div>
+        <div><span>Fan thrust</span><b id="sumThrust">0.30 N</b></div>
+        <div><span>Acceleration</span><b id="sumAccel">0.50 m/s²</b></div>
+      </div>
+
+      <div class="actions">
+        <button id="releaseBtn" class="btn btn-primary"><span id="releaseLabel">Release cart</span><span aria-hidden="true">→</span></button>
+        <div class="actions-row">
+          <button id="resetBtn" class="btn btn-secondary">Reset cart</button>
+          <button id="clearBtn" class="btn btn-ghost">Clear trials</button>
+        </div>
+      </div>
+
+      <div class="trial-row">
+        <span>Trials</span>
+        <div class="dots" id="trialDots" aria-hidden="true"></div>
+        <span id="trialCount">0 / 6</span>
+      </div>
+    </aside>
+  </section>
+
+  <section class="analysis" aria-label="Graphs and data">
+    <div class="card graph-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Graphs</span>
+          <h2>Velocity &amp; energy vs. position</h2>
+          <p class="card-sub">Each dot is one motion-sensor sample. Click a trial below to analyse it.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="theoryToggle">
+          <span class="switch-track"></span>
+          <span>Theory overlay</span>
+        </label>
+      </div>
+
+      <div class="graph-tools">
+        <div class="tabs" role="tablist" aria-label="Graph quantity">
+          <button class="tab active" data-mode="v" role="tab" aria-selected="true"><span class="math">v</span> vs x</button>
+          <button class="tab" data-mode="v2" role="tab" aria-selected="false"><span class="math">v²</span> vs x</button>
+          <button class="tab" data-mode="k" role="tab" aria-selected="false"><span class="math">K</span> vs x</button>
+        </div>
+      </div>
+
+      <div class="legend" id="legend"></div>
+
+      <div class="graph-wrap">
+        <canvas id="graph" role="img" aria-label="Velocity versus position graph. Release the cart to collect data."></canvas>
+        <div class="graph-empty" id="graphEmpty">
+          <div>
+            <div class="ring">v</div>
+            <b>No data yet</b>
+            <span>Release the cart to plot velocity against position.<br>The shape of this curve is the point of the lab.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stats" id="graphStats" aria-live="polite">
+        <div class="stats-empty">Run the cart to fill this panel.</div>
+      </div>
+    </div>
+
+    <div class="card data-card">
+      <div class="card-head">
+        <div>
+          <span class="eyebrow">Data</span>
+          <h2>Trial table</h2>
+        </div>
+        <button class="btn-small" id="csvBtn" disabled>Download CSV</button>
+      </div>
+      <p class="data-meta" id="dataMeta">No trials yet.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">x (m)</th>
+              <th scope="col">t (s)</th>
+              <th scope="col">v (m/s)</th>
+              <th scope="col">v² (m²/s²)</th>
+              <th scope="col">K (J)</th>
+              <th scope="col">W (J)</th>
+            </tr>
+          </thead>
+          <tbody id="dataBody">
+            <tr class="empty-row"><td colspan="6">Run the cart to record a trial. Rows appear every 0.10 m.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note"><span class="k">K</span> = ½mv² (measured), <span class="w">W</span> = F·x (set thrust).</p>
+    </div>
+  </section>
+
+  <section class="card worksheet" aria-label="Student worksheet">
+    <div class="card-head ws-head">
+      <div>
+        <span class="eyebrow">Student worksheet</span>
+        <h2>Work–kinetic energy on the track</h2>
+      </div>
+      <span class="level-chip">High school / intro college</span>
+    </div>
+    <p class="ws-intro">
+      <b>Goal:</b> show that the work done by the fan equals the cart's change in kinetic energy.
+      You will vary <b>mass</b> and <b>fan speed</b> separately, then use the graphs to pull out the
+      acceleration and the thrust. Work through the prediction first — commit to an answer before you run anything.
+    </p>
+
+    <div class="ws-grid">
+      <div class="ws-col">
+        <div class="ws-block">
+          <h3><span class="num">1</span> Predict</h3>
+          <div class="predict-box">
+            <div class="q" data-q="p1">
+              <p class="qtext">With the fan on the <b>same setting</b>, you double the cart's total mass. The speed when it reaches the end of the track will be…</p>
+              <div class="opts">
+                <label class="opt" data-value="a"><input type="radio" name="p1" value="a"><span class="mark"></span><span>the same</span></label>
+                <label class="opt" data-value="b"><input type="radio" name="p1" value="b"><span class="mark"></span><span>about 1.41× larger</span></label>
+                <label class="opt" data-value="c"><input type="radio" name="p1" value="c"><span class="mark"></span><span>about 0.71× as large</span></label>
+                <label class="opt" data-value="d"><input type="radio" name="p1" value="d"><span class="mark"></span><span>half as large</span></label>
+              </div>
+              <div class="feedback" id="fb-p1"></div>
+            </div>
+            <div class="q" data-q="p2">
+              <p class="qtext">With a constant thrust on a frictionless track, the graph of <span class="v">v</span> versus <span class="v">x</span> will be…</p>
+              <div class="opts">
+                <label class="opt" data-value="a"><input type="radio" name="p2" value="a"><span class="mark"></span><span>a straight line through the origin</span></label>
+                <label class="opt" data-value="b"><input type="radio" name="p2" value="b"><span class="mark"></span><span>a curve that rises steeply, then flattens</span></label>
+                <label class="opt" data-value="c"><input type="radio" name="p2" value="c"><span class="mark"></span><span>a parabola opening upward</span></label>
+                <label class="opt" data-value="d"><input type="radio" name="p2" value="d"><span class="mark"></span><span>a horizontal line</span></label>
+              </div>
+              <div class="feedback" id="fb-p2"></div>
+            </div>
+            <label class="reason">
+              <span>Explain your reasoning <em>(optional)</em></span>
+              <textarea id="reasonBox" rows="2" placeholder="What equations are you using?"></textarea>
+            </label>
+            <button class="btn btn-small btn-predict" id="predBtn">Check predictions</button>
+          </div>
+        </div>
+
+        <div class="ws-block" style="margin-top:18px">
+          <h3><span class="num">2</span> Collect data</h3>
+          <ol class="steps">
+            <li>Set a fan speed. Leave the added mass at <b>0 × 100 g</b> for the first run.</li>
+            <li>Press <b>Release cart</b>. The motion sensor records position 30 times a second until the cart hits the end stop.</li>
+            <li>When the run is saved, open <b>v vs x</b>. Describe the shape in your notebook before switching tabs.</li>
+            <li>Keep the mass fixed and repeat with a <b>different fan setting</b>.</li>
+            <li>Now keep the fan setting fixed and repeat with <b>added mass</b>. Change one variable at a time.</li>
+            <li>Switch to <b>v² vs x</b>, select a trial, and record the best-fit slope. Then try <b>K vs x</b>.</li>
+          </ol>
+          <div class="tip">
+            The fan cart's thrust is set by the fan speed, not by how fast the cart moves.
+            In this model the track is frictionless, so the fan's thrust is the net horizontal force.
+          </div>
+        </div>
+      </div>
+
+      <div class="ws-col">
+        <div class="ws-block">
+          <h3><span class="num">3</span> Analyse</h3>
+          <p class="ws-note">Questions <b>2</b> and <b>4</b> are checked against your selected trial's best-fit line.</p>
+
+          <div class="q" data-q="q1">
+            <p class="qtext">The fan's thrust is constant. According to <span class="v">W</span><sub>net</sub> = Δ<span class="v">K</span>, the graph of kinetic energy <span class="v">K</span> versus position <span class="v">x</span> should be…</p>
+            <div class="opts">
+              <label class="opt" data-value="a"><input type="radio" name="q1" value="a"><span class="mark"></span><span>a curve that steepens, like <span class="v">x</span>²</span></label>
+              <label class="opt" data-value="b"><input type="radio" name="q1" value="b"><span class="mark"></span><span>a straight line through the origin, with slope <span class="v">F</span></span></label>
+              <label class="opt" data-value="c"><input type="radio" name="q1" value="c"><span class="mark"></span><span>a horizontal straight line</span></label>
+              <label class="opt" data-value="d"><input type="radio" name="q1" value="d"><span class="mark"></span><span>a straight line sloping downward</span></label>
+            </div>
+            <div class="feedback" id="fb-q1"></div>
+          </div>
+
+          <div class="q" data-q="q2">
+            <p class="qtext">Use the <span class="v">v</span>²–<span class="v">x</span> best-fit slope for your selected trial. What is the cart's acceleration?</p>
+            <div class="num-row" id="row-q2">
+              <input id="q2" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="Acceleration in metres per second squared">
+              <span class="unit">m/s²</span>
+            </div>
+            <div class="feedback" id="fb-q2"></div>
+          </div>
+
+          <div class="q" data-q="q3">
+            <p class="qtext">Why is the <span class="v">v</span>–<span class="v">x</span> graph curved while the <span class="v">v</span>²–<span class="v">x</span> graph is straight?</p>
+            <div class="opts">
+              <label class="opt" data-value="a"><input type="radio" name="q3" value="a"><span class="mark"></span><span>the fan's force grows as the cart speeds up</span></label>
+              <label class="opt" data-value="b"><input type="radio" name="q3" value="b"><span class="mark"></span><span>kinetic energy depends on <span class="v">v</span>, not <span class="v">v</span>²</span></label>
+              <label class="opt" data-value="c"><input type="radio" name="q3" value="c"><span class="mark"></span><span><span class="v">v</span>² grows linearly with <span class="v">x</span>, so <span class="v">v</span> grows like √<span class="v">x</span></span></label>
+              <label class="opt" data-value="d"><input type="radio" name="q3" value="d"><span class="mark"></span><span>the cart gains mass as it moves</span></label>
+            </div>
+            <div class="feedback" id="fb-q3"></div>
+          </div>
+
+          <div class="q" data-q="q4">
+            <p class="qtext">Predict the speed at <span class="v">x</span> = 1.20 m. Use your fitted acceleration in <span class="v">v</span> = √(2<span class="v">a</span><span class="v">x</span>).</p>
+            <div class="num-row" id="row-q4">
+              <input id="q4" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="Predicted speed at 1.20 metres in metres per second">
+              <span class="unit">m/s</span>
+            </div>
+            <div class="feedback" id="fb-q4"></div>
+          </div>
+
+          <div class="q" data-q="q5">
+            <p class="qtext">You double the total mass and keep the same fan setting, running the full 1.40 m. The work done by the fan on the cart is…</p>
+            <div class="opts">
+              <label class="opt" data-value="a"><input type="radio" name="q5" value="a"><span class="mark"></span><span>the same, because <span class="v">F</span> and <span class="v">d</span> are unchanged</span></label>
+              <label class="opt" data-value="b"><input type="radio" name="q5" value="b"><span class="mark"></span><span>twice as large</span></label>
+              <label class="opt" data-value="c"><input type="radio" name="q5" value="c"><span class="mark"></span><span>half as large</span></label>
+              <label class="opt" data-value="d"><input type="radio" name="q5" value="d"><span class="mark"></span><span>zero, because the cart moves more slowly</span></label>
+            </div>
+            <div class="feedback" id="fb-q5"></div>
+          </div>
+
+          <div class="check-row">
+            <button class="btn btn-primary btn-check" id="checkBtn">Check answers</button>
+            <button class="btn btn-ghost" id="resetAnswers">Clear</button>
+            <span class="score" id="score">— / 5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card equipment" aria-label="Lab equipment">
+    <div class="card-head">
+      <div>
+        <span class="eyebrow">On the bench</span>
+        <h2>The apparatus</h2>
+      </div>
+      <p class="eq-note">These are the real objects the simulation models.</p>
+    </div>
+    <div class="eq-grid">
+      <figure>
+        <div class="ph"><img src="data:image/jpeg;base64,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" alt="A black fan cart with a caged fan mounted on top"></div>
+        <figcaption><b>Fan cart</b><span>The fan pushes air one way; the cart is pushed the other way with a steady thrust.</span></figcaption>
+      </figure>
+      <figure>
+        <div class="ph"><img src="data:image/jpeg;base64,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" alt="An aluminium dynamics track with end stops"></div>
+        <figcaption><b>Dynamics track</b><span>A low-friction rail with a 1.40 m run and an end stop.</span></figcaption>
+      </figure>
+      <figure>
+        <div class="ph"><img src="data:image/jpeg;base64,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" alt="A cart and motion sensor on a dynamics track"></div>
+        <figcaption><b>Motion sensor</b><span>Records the cart's position 30 times per second; velocity is the slope of x–t.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="formulas">
+      <span><b>W</b> = F d</span>
+      <span><b>K</b> = ½mv²</span>
+      <span><b>W</b><sub>net</sub> = ΔK</span>
+      <span><b>v²</b> = 2ax</span>
+    </div>
+    <p>
+      Model assumptions: constant fan thrust, frictionless track, cart released from rest, horizontal motion.
+      Measurements carry a small amount of sensor noise, as in a real lab. The cart stops at the 1.40 m end stop;
+      data are sampled every 0.10 m for the table and 30 times per second for the graphs.
+    </p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+
+/* Fan Cart Lab — physics, rendering, graphs, worksheet */
+(() => {
+  'use strict';
+
+  const $ = (id) => document.getElementById(id);
+  const TAU = Math.PI * 2;
+  const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  const SERIF = '"Iowan Old Style", "Palatino Linotype", Georgia, serif';
+  const SANS = '"Avenir Next", "Segoe UI", Inter, Roboto, sans-serif';
+
+  const CFG = {
+    baseMass: 0.5,
+    massStep: 0.1,
+    thrustPerSetting: 0.1,
+    runLength: 1.4,
+    sampleRate: 30,
+    sigmaPos: 0.0007,
+    sigmaVel: 0.0055,
+    maxTrials: 6,
+    rowStep: 0.1,
+    colors: ['#c9821f', '#2f8b80', '#8a5aa8', '#3d76a3', '#bf5a3f', '#7c8730'],
+  };
+
+  const state = {
+    fan: 3,
+    added: 1,
+    phase: 'idle',
+    t: 0,
+    x: 0,
+    v: 0,
+    trials: [],
+    selectedId: null,
+    mode: 'v',
+    theory: false,
+    runCounter: 0,
+    raf: 0,
+    lastFrame: 0,
+    lastSampleIdx: 0,
+    endTime: 0,
+    flashUntil: 0,
+    uiAt: 0,
+    rowCount: -1,
+    runColor: CFG.colors[0],
+    live: null,
+  };
+
+  const mass = () => CFG.baseMass + state.added * CFG.massStep;
+  const thrust = () => state.fan * CFG.thrustPerSetting;
+  const accel = () => thrust() / mass();
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function gauss() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v);
+  }
+
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (w < 0) { x += w; w = -w; }
+    if (h < 0) { y += h; h = -h; }
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); return; }
+    const k = Math.min(r, w / 2, h / 2);
+    ctx.moveTo(x + k, y);
+    ctx.arcTo(x + w, y, x + w, y + h, k);
+    ctx.arcTo(x + w, y + h, x, y + h, k);
+    ctx.arcTo(x, y + h, x, y, k);
+    ctx.arcTo(x, y, x + w, y, k);
+    ctx.closePath();
+  }
+
+  function fitCanvas(cv) {
+    const rect = cv.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  /* ---------------- trials ---------------- */
+
+  function selectedTrial() {
+    let tr = state.trials.find((t) => t.id === state.selectedId);
+    if (!tr && state.trials.length) tr = state.trials[state.trials.length - 1];
+    return tr || null;
+  }
+
+  const liveTrial = () => (state.phase === 'running' ? state.live : null);
+
+  function interpAtX(samples, target) {
+    if (!samples.length) return null;
+    if (target <= samples[0].x) return { t: samples[0].t, x: target, v: Math.max(0, samples[0].v) };
+    for (let i = 1; i < samples.length; i++) {
+      if (samples[i].x >= target) {
+        const a = samples[i - 1], b = samples[i];
+        const span = b.x - a.x;
+        const f = span > 1e-9 ? (target - a.x) / span : 0;
+        return { t: a.t + (b.t - a.t) * f, x: target, v: Math.max(0, a.v + (b.v - a.v) * f) };
+      }
+    }
+    const last = samples[samples.length - 1];
+    return { t: last.t, x: target, v: Math.max(0, last.v) };
+  }
+
+  function buildRows(tr) {
+    const rows = [];
+    const n = Math.round(CFG.runLength / CFG.rowStep);
+    for (let k = 1; k <= n; k++) {
+      const xT = +(k * CFG.rowStep).toFixed(2);
+      const s = interpAtX(tr.samples, xT);
+      if (!s) continue;
+      const v = s.v;
+      rows.push({ x: xT, t: s.t, v, v2: v * v, K: 0.5 * tr.mass * v * v, W: tr.thrust * xT });
+    }
+    return rows;
+  }
+
+  function fitV2(samples) {
+    const pts = samples.filter((s) => s.x > 0.03);
+    if (pts.length < 4) return null;
+    const n = pts.length;
+    let sx = 0, sy = 0;
+    for (const p of pts) { sx += p.x; sy += p.v * p.v; }
+    const mx = sx / n, my = sy / n;
+    let num = 0, den = 0, syy = 0;
+    for (const p of pts) {
+      const dx = p.x - mx, yy = p.v * p.v;
+      num += dx * (yy - my);
+      den += dx * dx;
+      syy += (yy - my) * (yy - my);
+    }
+    if (den < 1e-9) return null;
+    const slope = num / den;
+    const intercept = my - slope * mx;
+    let res = 0;
+    for (const p of pts) {
+      const yy = p.v * p.v;
+      res += (yy - (slope * p.x + intercept)) ** 2;
+    }
+    return { slope, intercept, r2: syy > 0 ? 1 - res / syy : 1, a: slope / 2 };
+  }
+
+  /* ---------------- run lifecycle ---------------- */
+
+  function pushSample(ts, a) {
+    const L = CFG.runLength;
+    let xt = 0.5 * a * ts * ts;
+    let vt = a * ts;
+    if (xt >= L) { xt = L; vt = Math.sqrt(2 * a * L); }
+    const xm = clamp(xt + gauss() * CFG.sigmaPos, 0, L);
+    const vm = Math.max(0, vt + gauss() * CFG.sigmaVel);
+    state.live.samples.push({ t: ts, x: xm, v: vm });
+  }
+
+  function startRun() {
+    if (state.phase === 'running') return;
+
+    if (state.trials.length >= CFG.maxTrials) {
+      toast('Six trials is the limit — the oldest trial will be replaced when this run ends.');
+    }
+
+    state.runCounter += 1;
+    state.runColor = CFG.colors[(state.runCounter - 1) % CFG.colors.length];
+
+    const m = mass(), F = thrust(), a = F / m;
+    state.live = {
+      id: state.runCounter,
+      fan: state.fan,
+      added: state.added,
+      mass: m,
+      thrust: F,
+      accel: a,
+      tEnd: Math.sqrt((2 * CFG.runLength) / a),
+      color: state.runColor,
+      samples: [{ t: 0, x: 0, v: 0 }],
+      rows: null,
+      fit: null,
+    };
+    state.phase = 'running';
+    state.t = 0;
+    state.x = 0;
+    state.v = 0;
+    state.lastSampleIdx = 0;
+    state.rowCount = -1;
+    state.lastFrame = performance.now();
+    state.uiAt = 0;
+
+    lockControls(true);
+    syncStatus();
+    renderUI();
+    state.raf = requestAnimationFrame(stepFrame);
+  }
+
+  function stepFrame(now) {
+    if (state.phase !== 'running' || !state.live) return;
+
+    const dt = clamp((now - state.lastFrame) / 1000, 0, 0.12);
+    state.lastFrame = now;
+
+    const a = state.live.accel;
+    const t = Math.min(state.live.tEnd, state.t + dt);
+    state.t = t;
+    state.x = Math.min(CFG.runLength, 0.5 * a * t * t);
+    state.v = a * t;
+
+    const sampleDt = 1 / CFG.sampleRate;
+    while ((state.lastSampleIdx + 1) * sampleDt <= t + 1e-9) {
+      state.lastSampleIdx += 1;
+      pushSample(state.lastSampleIdx * sampleDt, a);
+    }
+
+    if (t >= state.live.tEnd - 1e-9) {
+      pushSample(state.live.tEnd, a);
+      finishRun();
+    } else {
+      state.raf = requestAnimationFrame(stepFrame);
+    }
+
+    drawStage(now);
+    drawGraph();
+    updateReadouts();
+
+    if (now - state.uiAt > 120) {
+      state.uiAt = now;
+      refreshLiveUI();
+    }
+  }
+
+  function finishRun() {
+    const tr = state.live;
+    if (!tr) return;
+    cancelAnimationFrame(state.raf);
+    state.raf = 0;
+
+    state.t = tr.tEnd;
+    state.x = CFG.runLength;
+    state.v = tr.accel * tr.tEnd;
+    tr.duration = tr.tEnd;
+    tr.vEnd = tr.samples.length ? tr.samples[tr.samples.length - 1].v : state.v;
+    tr.rows = buildRows(tr);
+    tr.fit = fitV2(tr.samples);
+
+    if (state.trials.length >= CFG.maxTrials) state.trials.shift();
+    state.trials.push(tr);
+    state.selectedId = tr.id;
+    state.live = null;
+    state.phase = 'done';
+    state.flashUntil = performance.now() + 700;
+
+    lockControls(false);
+    syncStatus();
+    renderUI();
+    drawStage(performance.now());
+    drawGraph();
+    updateReadouts();
+    setTimeout(() => {
+      if (state.phase === 'done') drawStage(performance.now());
+    }, 760);
+  }
+
+  function resetCart() {
+    if (state.phase === 'running') {
+      cancelAnimationFrame(state.raf);
+      state.raf = 0;
+      state.live = null;
+      lockControls(false);
+    }
+    state.phase = 'idle';
+    state.t = 0;
+    state.x = 0;
+    state.v = 0;
+    state.lastSampleIdx = 0;
+    state.rowCount = -1;
+    syncStatus();
+    renderUI();
+    drawStage(performance.now());
+    drawGraph();
+    updateReadouts();
+  }
+
+  function clearTrials() {
+    if (state.phase === 'running') return;
+    if (!state.trials.length) return;
+    state.trials = [];
+    state.selectedId = null;
+    renderUI();
+    drawGraph();
+    toast('All trials cleared.');
+  }
+
+  function lockControls(running) {
+    $('fanSpeed').disabled = running;
+    $('massRange').disabled = running;
+    $('releaseBtn').disabled = running;
+    $('clearBtn').disabled = running || state.trials.length === 0;
+    $('csvBtn').disabled = state.trials.length === 0;
+    $('releaseLabel').textContent = running ? 'Cart in motion…' : 'Release cart';
+    $('status').className = 'status ' + (running ? 'running' : state.phase === 'done' ? 'done' : '');
+  }
+
+  function syncStatus() {
+    const txt = state.phase === 'running' ? 'Cart running' : state.phase === 'done' ? 'Trial saved' : 'Bench ready';
+    $('statusText').textContent = txt;
+    $('status').className = 'status ' + (state.phase === 'running' ? 'running' : state.phase === 'done' ? 'done' : '');
+  }
+
+  /* ---------------- readouts + controls ---------------- */
+
+  function updateReadouts() {
+    $('readTime').textContent = state.t.toFixed(2);
+    $('readPos').textContent = state.x.toFixed(2);
+    $('readVel').textContent = state.v.toFixed(2);
+    $('readAccel').textContent = accel().toFixed(2);
+  }
+
+  function setRangeFill(el) {
+    const min = +el.min, max = +el.max;
+    const pct = ((+el.value - min) / (max - min)) * 100;
+    el.style.setProperty('--pct', pct + '%');
+  }
+
+  function renderUI() {
+    const m = mass(), F = thrust(), a = F / m;
+
+    $('fanValue').textContent = state.fan;
+    $('thrustValue').textContent = F.toFixed(2) + ' N';
+    $('addedValue').textContent = state.added;
+    $('massValue').textContent = m.toFixed(2) + ' kg';
+    $('sumMass').textContent = m.toFixed(2) + ' kg';
+    $('sumThrust').textContent = F.toFixed(2) + ' N';
+    $('sumAccel').textContent = a.toFixed(2) + ' m/s²';
+
+    $('fanSpeed').value = state.fan;
+    $('massRange').value = state.added;
+    setRangeFill($('fanSpeed'));
+    setRangeFill($('massRange'));
+
+    [...$('fanTicks').children].forEach((s) => s.classList.toggle('on', +s.dataset.v <= state.fan));
+    [...$('massTicks').children].forEach((s) => s.classList.toggle('on', +s.dataset.v <= state.added));
+
+    [...$('miniStack').children].forEach((el, i) => el.classList.toggle('on', i < state.added));
+
+    $('theoryToggle').checked = state.theory;
+    [...document.querySelectorAll('.tab')].forEach((b) => {
+      const on = b.dataset.mode === state.mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+
+    const running = state.phase === 'running';
+    $('releaseBtn').disabled = running;
+    $('releaseLabel').textContent = running ? 'Cart in motion…' : 'Release cart';
+    $('clearBtn').disabled = running || state.trials.length === 0;
+    $('csvBtn').disabled = state.trials.length === 0;
+    $('fanSpeed').disabled = running;
+    $('massRange').disabled = running;
+
+    $('graphEmpty').classList.toggle('hide', running || state.trials.length > 0);
+    $('trialCount').textContent = `${state.trials.length} / ${CFG.maxTrials}`;
+
+    renderDots();
+    renderLegend();
+    renderStats();
+    renderTable();
+    updateReadouts();
+    syncStatus();
+  }
+
+  function refreshLiveUI() {
+    if (state.phase !== 'running') return;
+    renderStats();
+    const rowsNow = Math.floor(state.x / CFG.rowStep + 1e-6);
+    if (rowsNow !== state.rowCount) {
+      state.rowCount = rowsNow;
+      renderTable();
+    }
+  }
+
+  function renderDots() {
+    const box = $('trialDots');
+    box.innerHTML = '';
+    for (let i = 0; i < CFG.maxTrials; i++) {
+      const el = document.createElement('i');
+      if (i < state.trials.length) {
+        el.style.setProperty('--c', state.trials[i].color);
+        el.classList.add('filled');
+      } else if (state.phase === 'running' && i === state.trials.length) {
+        el.style.setProperty('--c', state.runColor);
+        el.classList.add('live');
+      }
+      box.appendChild(el);
+    }
+  }
+
+  function theoryParams() {
+    const tr = selectedTrial();
+    if (tr) return { a: tr.accel, F: tr.thrust, color: tr.color };
+    return { a: accel(), F: thrust(), color: '#a96510' };
+  }
+
+  function renderLegend() {
+    const box = $('legend');
+    const sel = selectedTrial();
+    const selId = sel ? sel.id : null;
+    const running = state.phase === 'running';
+    box.innerHTML = '';
+
+    state.trials.forEach((tr) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip' + (tr.id === selId && !running ? ' active' : '');
+      b.style.setProperty('--c', tr.color);
+      b.disabled = running;
+      b.innerHTML = `<i></i> T${tr.id} <span>${tr.mass.toFixed(2)} kg · ${tr.thrust.toFixed(2)} N</span>`;
+      b.addEventListener('click', () => {
+        state.selectedId = tr.id;
+        renderLegend();
+        renderTable();
+        renderStats();
+        drawGraph();
+      });
+      box.appendChild(b);
+    });
+
+    if (running && state.live) {
+      const chip = document.createElement('div');
+      chip.className = 'chip live';
+      chip.style.setProperty('--c', state.live.color);
+      chip.innerHTML = `<i></i> Recording <span>${state.live.mass.toFixed(2)} kg · ${state.live.thrust.toFixed(2)} N</span>`;
+      box.appendChild(chip);
+    }
+
+    if (state.theory) {
+      const p = theoryParams();
+      const chip = document.createElement('div');
+      chip.className = 'chip live';
+      chip.style.setProperty('--c', p.color);
+      chip.innerHTML = '<i></i> theory <span>ideal curve</span>';
+      box.appendChild(chip);
+    }
+
+    if (!box.children.length) {
+      box.innerHTML = '<span class="legend-empty">No trials yet — release the cart.</span>';
+    }
+  }
+
+  const MODE = {
+    v: {
+      label: 'velocity  v  (m/s)',
+      eq: 'v = √(2 a x)',
+      get: (s) => s.v,
+      theory: (p, x) => Math.sqrt(2 * p.a * x),
+      min: 0.5,
+    },
+    v2: {
+      label: 'velocity squared  v²  (m²/s²)',
+      eq: 'v² = 2 a x',
+      get: (s) => Math.max(0, s.v) ** 2,
+      theory: (p, x) => 2 * p.a * x,
+      min: 1,
+    },
+    k: {
+      label: 'kinetic energy  K  (J)',
+      eq: 'K = F x',
+      get: (s, m) => 0.5 * m * Math.max(0, s.v) ** 2,
+      theory: (p, x) => p.F * x,
+      min: 0.25,
+    },
+  };
+
+  function renderStats() {
+    const box = $('graphStats');
+    const live = liveTrial();
+    const tr = live || selectedTrial();
+    if (!tr) {
+      box.innerHTML = '<div class="stats-empty">Run the cart to fill this panel.</div>';
+      return;
+    }
+    const fit = tr.fit;
+    const aFit = fit ? fit.a : null;
+    const xNow = live ? state.x : CFG.runLength;
+    const vNow = live ? state.v : tr.samples.length ? tr.samples[tr.samples.length - 1].v : 0;
+    const tNow = live ? state.t : tr.tEnd;
+    let items;
+
+    if (state.mode === 'v') {
+      items = [
+        [live ? 'Current speed' : 'Final speed', vNow.toFixed(2), 'm/s'],
+        [live ? 'Elapsed' : 'Run time', tNow.toFixed(2), 's'],
+        ['Fitted a', !live && aFit ? aFit.toFixed(2) : '—', 'm/s²'],
+        ['Model a = F/m', tr.accel.toFixed(2), 'm/s²'],
+      ];
+    } else if (state.mode === 'v2') {
+      items = [
+        ['Fit slope', !live && fit ? fit.slope.toFixed(2) : '—', 'm/s²'],
+        ['2a (model)', (2 * tr.accel).toFixed(2), 'm/s²'],
+        ['Intercept', !live && fit ? fit.intercept.toFixed(3) : '—', ''],
+        ['R²', !live && fit ? fit.r2.toFixed(4) : '—', ''],
+      ];
+    } else {
+      const kNow = 0.5 * tr.mass * vNow * vNow;
+      const wNow = tr.thrust * xNow;
+      const kSlope = !live && fit ? 0.5 * tr.mass * fit.slope : null;
+      items = [
+        [`K at ${xNow.toFixed(2)} m`, kNow.toFixed(3), 'J'],
+        ['W = F·x', wNow.toFixed(3), 'J'],
+        ['K slope (fit)', kSlope !== null ? kSlope.toFixed(3) : '—', 'J/m'],
+        ['Thrust F', tr.thrust.toFixed(2), 'N'],
+      ];
+    }
+
+    box.innerHTML = items
+      .map(([label, val, unit], i) => `<div class="stat${i === 0 ? ' hl' : ''}"><span>${label}</span><b>${val}</b><em>${unit}</em></div>`)
+      .join('');
+  }
+
+  function renderTable() {
+    const body = $('dataBody');
+    const live = liveTrial();
+    const tr = live || selectedTrial();
+
+    if (!tr) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="6">Run the cart to record a trial. Rows appear every 0.10 m.</td></tr>';
+      $('dataMeta').textContent = 'No trials yet.';
+      return;
+    }
+
+    let rows;
+    if (live) {
+      rows = buildRows(tr).filter((r) => r.x <= state.x + 0.001);
+      $('dataMeta').textContent = `Recording trial ${tr.id} · F = ${tr.thrust.toFixed(2)} N · m = ${tr.mass.toFixed(2)} kg`;
+    } else {
+      rows = tr.rows || [];
+      $('dataMeta').textContent = `Trial ${tr.id} · F = ${tr.thrust.toFixed(2)} N · m = ${tr.mass.toFixed(2)} kg · a = ${tr.accel.toFixed(2)} m/s²`;
+    }
+
+    if (!rows.length) {
+      body.innerHTML = '<tr class="empty-row"><td colspan="6">Recording… rows appear every 0.10 m.</td></tr>';
+      return;
+    }
+
+    body.innerHTML = rows
+      .map(
+        (r) => `<tr>
+          <td>${r.x.toFixed(2)}</td>
+          <td>${r.t.toFixed(3)}</td>
+          <td>${r.v.toFixed(3)}</td>
+          <td>${r.v2.toFixed(3)}</td>
+          <td>${r.K.toFixed(4)}</td>
+          <td>${r.W.toFixed(4)}</td>
+        </tr>`
+      )
+      .join('');
+  }
+
+  /* ---------------- stage ---------------- */
+
+  function drawFan(ctx, cx, cy, r, angle, on) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 2, 0, TAU);
+    ctx.fillStyle = 'rgba(12, 20, 18, 0.92)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#4a5c53';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 2.5, 0, TAU);
+    ctx.strokeStyle = 'rgba(158, 182, 168, 0.22)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.rotate(angle);
+    for (let i = 0; i < 6; i++) {
+      ctx.beginPath();
+      ctx.ellipse(0, -r * 0.46, r * 0.19, r * 0.4, 0.5, 0, TAU);
+      ctx.fillStyle = on ? 'rgba(148, 170, 158, 0.92)' : 'rgba(99, 117, 108, 0.85)';
+      ctx.fill();
+      ctx.rotate(TAU / 6);
+    }
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.17, 0, TAU);
+    ctx.fillStyle = '#dfe6e1';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawStage(now) {
+    const cv = $('stage');
+    const { ctx, w, h } = fitCanvas(cv);
+    const L = CFG.runLength;
+    const pad = Math.max(30, w * 0.045);
+    const half = Math.min(54, Math.max(22, w * 0.055));
+    const sw = Math.min(30, Math.max(16, half * 0.52));
+    const sh = sw * 1.45;
+    const startX = pad + sw + 34 + half;
+    const endX = w - pad - half - 12;
+    const scale = (endX - startX) / L;
+    const trackY = h * 0.48;
+    const bodyH = Math.round(half * 0.9);
+    const cx = startX + state.x * scale;
+    const benchTop = h * 0.72;
+
+    /* room */
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#13211f');
+    bg.addColorStop(0.55, '#0e1a18');
+    bg.addColorStop(1, '#0a1312');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const gap = 26;
+    ctx.fillStyle = 'rgba(205, 228, 216, 0.05)';
+    for (let yy = gap / 2, row = 0; yy < benchTop; yy += gap, row++) {
+      for (let xx = row % 2 ? gap / 2 : 0; xx < w; xx += gap) {
+        ctx.fillRect(xx, yy, 1.4, 1.4);
+      }
+    }
+
+    const glow = ctx.createRadialGradient(w * 0.5, -h * 0.08, 20, w * 0.5, h * 0.22, w * 0.78);
+    glow.addColorStop(0, 'rgba(255, 219, 160, 0.11)');
+    glow.addColorStop(1, 'rgba(255, 219, 160, 0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, benchTop);
+
+    /* bench front */
+    const bench = ctx.createLinearGradient(0, benchTop, 0, h);
+    bench.addColorStop(0, '#18241f');
+    bench.addColorStop(0.1, '#111c19');
+    bench.addColorStop(1, '#080f0d');
+    ctx.fillStyle = bench;
+    ctx.fillRect(0, benchTop, w, h - benchTop);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+    ctx.fillRect(0, benchTop, w, 1);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+    ctx.fillRect(w * 0.33, benchTop + 2, 1, h - benchTop);
+    ctx.fillRect(w * 0.67, benchTop + 2, 1, h - benchTop);
+    ctx.fillStyle = 'rgba(219, 233, 224, 0.16)';
+    ctx.font = `600 8px ${MONO}`;
+    ctx.textAlign = 'right';
+    ctx.fillText('BENCH 03 · DYNAMICS', w - pad, benchTop + 24);
+
+    /* supports */
+    [pad + 26, w - pad - 26].forEach((sx) => {
+      const tw = 14, bw = 30;
+      const sg = ctx.createLinearGradient(0, trackY, 0, benchTop);
+      sg.addColorStop(0, '#2b3833');
+      sg.addColorStop(1, '#141e1a');
+      ctx.beginPath();
+      ctx.moveTo(sx - tw / 2, trackY + 12);
+      ctx.lineTo(sx + tw / 2, trackY + 12);
+      ctx.lineTo(sx + bw / 2, benchTop - 6);
+      ctx.lineTo(sx - bw / 2, benchTop - 6);
+      ctx.closePath();
+      ctx.fillStyle = sg;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#1a2521';
+      rr(ctx, sx - bw / 2 - 7, benchTop - 8, bw + 14, 7, 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.fillRect(sx - bw / 2 - 4, benchTop - 8, bw + 8, 1);
+    });
+
+    /* track */
+    const tg = ctx.createLinearGradient(0, trackY, 0, trackY + 14);
+    tg.addColorStop(0, '#eef2ef');
+    tg.addColorStop(0.18, '#c9d0cc');
+    tg.addColorStop(0.7, '#a6afab');
+    tg.addColorStop(1, '#7f8985');
+    ctx.fillStyle = tg;
+    rr(ctx, pad - 8, trackY, w - 2 * pad + 16, 14, 3);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+    ctx.fillRect(pad - 8, trackY + 14, w - 2 * pad + 16, 3);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+    ctx.fillRect(pad - 6, trackY + 0.5, w - 2 * pad + 12, 1);
+    ctx.fillStyle = 'rgba(60, 80, 72, 0.28)';
+    ctx.fillRect(pad - 6, trackY + 7, w - 2 * pad + 12, 1);
+
+    /* ruler */
+    ctx.textAlign = 'center';
+    for (let i = 0; i <= 14; i++) {
+      const px = startX + (i * 0.1) * scale;
+      const major = i % 5 === 0;
+      ctx.fillStyle = 'rgba(38, 56, 48, 0.55)';
+      ctx.fillRect(px - 0.5, trackY + 2, 1, major ? 8 : 4);
+      if (major) {
+        ctx.fillStyle = 'rgba(219, 233, 224, 0.42)';
+        ctx.font = `9px ${MONO}`;
+        ctx.fillText((i * 0.1).toFixed(1), px, trackY + 30);
+      }
+    }
+
+    /* sensor */
+    const sx = pad + 2;
+    rr(ctx, sx, trackY - sh + 5, sw, sh, 4);
+    ctx.fillStyle = '#232f2b';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(sx + sw / 2, trackY - sh + 14, 2.4, 0, TAU);
+    ctx.fillStyle = '#e2704c';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(85, 190, 170, 0.26)';
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(sx + sw + 2, trackY - 8);
+    ctx.lineTo(cx - half - 3, trackY - 8);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* end stop */
+    const stopX = endX + half + 9;
+    const sg2 = ctx.createLinearGradient(stopX, 0, stopX + 11, 0);
+    sg2.addColorStop(0, '#3a4a43');
+    sg2.addColorStop(0.45, '#242f2a');
+    sg2.addColorStop(1, '#121a17');
+    ctx.fillStyle = sg2;
+    rr(ctx, stopX, trackY - 38, 11, 42, 3);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+    ctx.fillRect(stopX + 2, trackY - 36, 1.5, 34);
+    if (now < state.flashUntil) {
+      const k = (state.flashUntil - now) / 700;
+      ctx.beginPath();
+      ctx.arc(stopX + 5, trackY - 20, 9 * k + 2, 0, TAU);
+      ctx.fillStyle = `rgba(240, 178, 80, ${0.22 * k})`;
+      ctx.fill();
+    }
+
+    /* start line */
+    ctx.strokeStyle = 'rgba(235, 244, 236, 0.16)';
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.moveTo(startX, trackY - 84);
+    ctx.lineTo(startX, trackY + 14);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    /* dimension */
+    if (state.x > 0.015) {
+      const y = trackY + 54;
+      ctx.strokeStyle = 'rgba(229, 154, 47, 0.5)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(startX, y);
+      ctx.lineTo(cx, y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(startX, y - 4);
+      ctx.lineTo(startX, y + 4);
+      ctx.moveTo(cx, y - 4);
+      ctx.lineTo(cx, y + 4);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(240, 202, 143, 0.92)';
+      ctx.font = `600 10px ${MONO}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`x = ${state.x.toFixed(2)} m`, (startX + cx) / 2, y + 17);
+    }
+
+    /* velocity arrow */
+    if (state.v > 0.04 && state.phase === 'running') {
+      const ay = trackY - bodyH * 0.5;
+      const x0 = cx + half + 8;
+      const len = Math.min(w - x0 - 6, 16 + state.v * 36);
+      if (len > 12) {
+        ctx.strokeStyle = '#f0b45a';
+        ctx.fillStyle = '#f0b45a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x0, ay);
+        ctx.lineTo(x0 + len - 8, ay);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x0 + len, ay);
+        ctx.lineTo(x0 + len - 9, ay - 4.5);
+        ctx.lineTo(x0 + len - 9, ay + 4.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = `600 9.5px ${MONO}`;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = 'rgba(247, 206, 145, 0.95)';
+        const av = `${state.v.toFixed(2)} m/s`;
+        ctx.fillText(av, Math.min(x0, w - 8 - ctx.measureText(av).width), ay - 11);
+      }
+    }
+
+    /* cart */
+    const bodyTop = trackY - bodyH;
+    const wheelR = Math.max(3, half * 0.1);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+    ctx.beginPath();
+    ctx.ellipse(cx, trackY + 2, half * 1.1, 4.5, 0, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = '#202a26';
+    ctx.beginPath();
+    ctx.arc(cx - half * 0.62, trackY - wheelR * 0.2, wheelR, 0, TAU);
+    ctx.arc(cx + half * 0.62, trackY - wheelR * 0.2, wheelR, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = '#a8b1ad';
+    rr(ctx, cx - half - 2, bodyTop + bodyH - 5, half * 2 + 4, 5, 2);
+    ctx.fill();
+
+    const cg = ctx.createLinearGradient(0, bodyTop, 0, trackY);
+    cg.addColorStop(0, '#3c4d46');
+    cg.addColorStop(0.55, '#25332d');
+    cg.addColorStop(1, '#141f1a');
+    ctx.fillStyle = cg;
+    rr(ctx, cx - half, bodyTop, half * 2, bodyH, 5);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.13)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+    ctx.fillRect(cx - half + 5, bodyTop + 2, half * 2 - 10, 1);
+
+    ctx.beginPath();
+    ctx.arc(cx + half - 9, bodyTop + bodyH * 0.45, 2.4, 0, TAU);
+    ctx.fillStyle = state.phase === 'running' ? '#ffc36b' : 'rgba(229, 154, 47, 0.75)';
+    ctx.fill();
+    if (state.phase === 'running') {
+      ctx.beginPath();
+      ctx.arc(cx + half - 9, bodyTop + bodyH * 0.45, 6.5, 0, TAU);
+      ctx.fillStyle = 'rgba(255, 195, 107, 0.18)';
+      ctx.fill();
+    }
+
+    for (let i = 0; i < state.added; i++) {
+      const y = bodyTop - (i + 1) * 4.5;
+      const pg = ctx.createLinearGradient(0, y, 0, y + 3.6);
+      pg.addColorStop(0, '#c3cbcd');
+      pg.addColorStop(1, '#7d8a8d');
+      ctx.fillStyle = pg;
+      rr(ctx, cx - half * 0.64, y, half * 1.28, 3.6, 1);
+      ctx.fill();
+    }
+
+    const r = Math.min(32, Math.max(12, half * 0.62));
+    const fanBottom = bodyTop - state.added * 4.5 - 6;
+    const fanY = fanBottom - r;
+    ctx.fillStyle = '#33443c';
+    ctx.fillRect(cx - 2.5, fanY + r - 2, 5, fanBottom - fanY - r + 4);
+    drawFan(ctx, cx, fanY, r, state.phase === 'running' ? state.t * (7 + state.fan * 4) : 0.6, state.phase === 'running');
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(219, 233, 224, 0.32)';
+    ctx.font = `9px ${MONO}`;
+    ctx.fillText('end stop', w - pad, trackY + 30);
+  }
+
+  /* ---------------- graph ---------------- */
+
+  function niceScale(maxVal, targetTicks) {
+    if (!(maxVal > 0)) return { step: 1, max: 1 };
+    const raw = maxVal / targetTicks;
+    const exp = Math.floor(Math.log10(raw));
+    const base = 10 ** exp;
+    const f = raw / base;
+    const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * base;
+    const max = Math.max(step, Math.ceil(maxVal / step - 1e-9) * step);
+    return { step, max };
+  }
+
+  function axisFmt(v, step) {
+    const d = step >= 1 ? (Number.isInteger(step) ? 0 : 1) : step >= 0.1 ? 1 : 2;
+    return v.toFixed(d);
+  }
+
+  function drawGraph() {
+    const cv = $('graph');
+    const { ctx, w, h } = fitCanvas(cv);
+    const P = { l: 58, r: 18, t: 16, b: 42 };
+    const gw = Math.max(20, w - P.l - P.r);
+    const gh = Math.max(20, h - P.t - P.b);
+    const mode = MODE[state.mode];
+
+    const sel = selectedTrial();
+    const series = state.trials.slice();
+    const live = liveTrial();
+    if (live) series.push(live);
+
+    let dataMax = 0;
+    for (const tr of series) {
+      for (const s of tr.samples) {
+        const val = mode.get(s, tr.mass);
+        if (val > dataMax) dataMax = val;
+      }
+    }
+
+    const p = theoryParams();
+    let dataTop = Math.max(dataMax, mode.min);
+    if (state.theory) {
+      for (let i = 0; i <= 20; i++) {
+        const val = mode.theory(p, (i / 20) * CFG.runLength);
+        if (Number.isFinite(val) && val > dataTop) dataTop = val;
+      }
+    }
+    const yScale = niceScale(dataTop * 1.06, 4);
+    const yMax = yScale.max;
+
+    const X = (x) => P.l + (x / CFG.runLength) * gw;
+    const Y = (y) => P.t + gh - (y / yMax) * gh;
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fffdf7';
+    ctx.fillRect(0, 0, w, h);
+
+    const yStep = yScale.step;
+    const nY = Math.round(yMax / yStep);
+    ctx.lineWidth = 1;
+    ctx.font = `9px ${MONO}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+
+    for (let i = 0; i <= nY; i++) {
+      const val = i * yStep;
+      const y = Y(val);
+      ctx.strokeStyle = i === 0 ? '#c9bda3' : '#efe8d7';
+      ctx.beginPath();
+      ctx.moveTo(P.l, y);
+      ctx.lineTo(P.l + gw, y);
+      ctx.stroke();
+      ctx.fillStyle = '#8b9081';
+      ctx.fillText(axisFmt(val, yStep), P.l - 8, y);
+    }
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const denseX = gw / 7 < 40;
+    for (let i = 0; i <= 7; i++) {
+      const xv = i * 0.2;
+      const x = X(xv);
+      ctx.strokeStyle = i === 0 ? '#c9bda3' : '#f2ecdd';
+      ctx.beginPath();
+      ctx.moveTo(x, P.t);
+      ctx.lineTo(x, P.t + gh);
+      ctx.stroke();
+      if (denseX && i % 2 === 1 && i !== 7) continue;
+      ctx.fillStyle = '#8b9081';
+      ctx.fillText(xv === 0 ? '0' : xv.toFixed(1), x, P.t + gh + 7);
+    }
+
+    ctx.strokeStyle = '#b8ab90';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(P.l, P.t);
+    ctx.lineTo(P.l, P.t + gh);
+    ctx.lineTo(P.l + gw, P.t + gh);
+    ctx.stroke();
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(P.l + 1, P.t, gw - 1, gh);
+    ctx.clip();
+
+    const others = series.filter((t) => t !== sel && t !== live);
+    const drawPoints = (tr, alpha, radius) => {
+      ctx.fillStyle = tr.color;
+      ctx.globalAlpha = alpha;
+      for (const s of tr.samples) {
+        ctx.beginPath();
+        ctx.arc(X(s.x), Y(mode.get(s, tr.mass)), radius, 0, TAU);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    others.forEach((tr) => drawPoints(tr, 0.32, 1.5));
+
+    if (sel) {
+      ctx.strokeStyle = sel.color;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      sel.samples.forEach((s, i) => {
+        const px = X(s.x), py = Y(mode.get(s, sel.mass));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      drawPoints(sel, 0.92, 2.2);
+    }
+
+    if (live) drawPoints(live, 0.95, 2.1);
+
+    if (state.theory) {
+      ctx.strokeStyle = '#3f5148';
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const xv = (i / 80) * CFG.runLength;
+        const yv = mode.theory(p, xv);
+        if (i === 0) ctx.moveTo(X(xv), Y(yv));
+        else ctx.lineTo(X(xv), Y(yv));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.globalAlpha = 1;
+    }
+
+
+    ctx.restore();
+
+    ctx.fillStyle = 'rgba(150, 132, 96, 0.62)';
+    ctx.font = `italic 12px ${SERIF}`;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(mode.eq, P.l + gw - 6, P.t + gh - 7);
+
+    ctx.save();
+    ctx.translate(15, P.t + gh / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = '#6f7466';
+    ctx.font = `600 9.5px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(mode.label, 0, 0);
+    ctx.restore();
+
+    ctx.fillStyle = '#6f7466';
+    ctx.font = `600 9.5px ${SANS}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('position  x  (m)', P.l + gw / 2, P.t + gh + 25);
+  }
+
+  /* ---------------- worksheet ---------------- */
+
+  const CORRECT = { p1: 'c', p2: 'b', q1: 'b', q3: 'c', q5: 'a' };
+
+  const EXPLAIN = {
+    p1: {
+      ok: 'Correct — doubling the mass halves the acceleration, and the final speed v = √(2aL) scales as 1/√m ≈ 0.71.',
+      no: 'Not quite. The fan force is unchanged, so a = F/m halves; and because v² = 2ax, the final speed changes by √(1/2) ≈ 0.71.',
+    },
+    p2: {
+      ok: 'Correct — v² = 2ax grows linearly with x, so v ∝ √x. The graph rises steeply then flattens.',
+      no: 'Start from v² = 2ax. Since v² is linear in x, v itself grows like √x — steep at first, then flattening.',
+    },
+    q1: {
+      ok: 'Correct — the net work is Fx, so K grows linearly with x and the slope of the best-fit line is the thrust F.',
+      no: 'Which quantity is proportional to x? The work–energy theorem says W_net = Fx = ΔK, so it is K, not v.',
+    },
+    q3: {
+      ok: 'Correct — v² is linear in x, so v ∝ √x. That square root is exactly the flattening curve you see.',
+      no: 'The energy equation gives v² = 2ax, which is linear in x. Taking the square root gives v ∝ √x.',
+    },
+    q5: {
+      ok: 'Correct — W = Fd depends on the force and the distance, not on the mass, so the same thrust over 1.40 m does the same work.',
+      no: 'Work is F·d. The mass affects the acceleration and the final speed, but not the work done over the same distance.',
+    },
+  };
+
+  function setFeedback(id, ok, msg) {
+    const el = $(id);
+    if (!el) return;
+    el.className = 'feedback show ' + (ok ? 'ok' : 'bad');
+    el.textContent = msg;
+  }
+
+  function checkMC(name, feedbackId) {
+    const chosen = document.querySelector(`input[name="${name}"]:checked`);
+    const box = document.querySelector(`.q[data-q="${name}"]`);
+    if (!box) return 0;
+    box.querySelectorAll('.opt').forEach((o) => o.classList.remove('correct', 'wrong'));
+
+    if (!chosen) {
+      setFeedback(feedbackId, false, 'Choose an option first.');
+      return 0;
+    }
+    const val = chosen.value;
+    const ok = val === CORRECT[name];
+    box.querySelectorAll('.opt').forEach((o) => {
+      if (o.dataset.value === CORRECT[name]) o.classList.add('correct');
+      if (!ok && o.dataset.value === val) o.classList.add('wrong');
+    });
+    setFeedback(feedbackId, ok, ok ? EXPLAIN[name].ok : EXPLAIN[name].no);
+    return ok ? 1 : 0;
+  }
+
+  function expectedAccel() {
+    const tr = selectedTrial();
+    if (!tr) return null;
+    if (tr.fit && Number.isFinite(tr.fit.a)) return Math.abs(tr.fit.a);
+    return tr.accel;
+  }
+
+  function checkNumber(inputId, expected, tol, feedbackId, rightMsg, wrongMsg) {
+    const el = $(inputId);
+    const row = $('row-' + inputId);
+    el.classList.remove('ok', 'bad');
+    if (row) row.classList.remove('ok', 'bad');
+
+    const raw = el.value.trim().replace(',', '.');
+    if (!raw) {
+      setFeedback(feedbackId, false, 'Enter a number first.');
+      return 0;
+    }
+    const num = Number.parseFloat(raw);
+    if (!Number.isFinite(num)) {
+      setFeedback(feedbackId, false, 'That does not look like a number.');
+      return 0;
+    }
+    const ok = Math.abs(num - expected) <= tol;
+    el.classList.add(ok ? 'ok' : 'bad');
+    if (row) row.classList.add(ok ? 'ok' : 'bad');
+    setFeedback(feedbackId, ok, ok ? rightMsg : wrongMsg);
+    return ok ? 1 : 0;
+  }
+
+  function checkAll() {
+    let correct = 0;
+
+    correct += checkMC('q1', 'fb-q1');
+
+    const expA = expectedAccel();
+    if (expA == null) {
+      setFeedback('fb-q2', false, 'Run the cart and select a trial first, then use its v²–x slope.');
+      setFeedback('fb-q4', false, 'Run the cart and select a trial first.');
+    } else {
+      const v12 = Math.sqrt(2 * expA * 1.2);
+      correct += checkNumber(
+        'q2', expA, Math.max(0.06, 0.12 * expA), 'fb-q2',
+        `Correct — the v²–x slope is 2a, so a ≈ ${expA.toFixed(2)} m/s².`,
+        `Not quite. The v²–x slope equals 2a, so a ≈ ${expA.toFixed(2)} m/s².`
+      );
+      correct += checkNumber(
+        'q4', v12, Math.max(0.08, 0.08 * v12), 'fb-q4',
+        `Correct — v = √(2 × ${expA.toFixed(2)} × 1.20) = ${v12.toFixed(2)} m/s.`,
+        `Use v = √(2ax) with your fitted acceleration: about ${v12.toFixed(2)} m/s.`
+      );
+    }
+
+    correct += checkMC('q3', 'fb-q3');
+    correct += checkMC('q5', 'fb-q5');
+
+    const score = $('score');
+    score.textContent = `${correct} / 5`;
+    score.className = 'score ' + (correct === 5 ? 'good' : 'bad');
+    if (correct === 5) toast('All five correct — nice work.');
+    else toast('Answers checked. Read the feedback and try again.');
+  }
+
+  function checkPredictions() {
+    let ok = 0;
+    ok += checkMC('p1', 'fb-p1');
+    ok += checkMC('p2', 'fb-p2');
+    toast(ok === 2 ? 'Both predictions correct — now test them.' : 'Predictions checked. Keep your reasoning, then test it.');
+  }
+
+  function resetAnswers() {
+    document.querySelectorAll('.q').forEach((q) => {
+      q.querySelectorAll('.opt').forEach((o) => o.classList.remove('correct', 'wrong'));
+      q.querySelectorAll('input[type="radio"]').forEach((i) => (i.checked = false));
+      const fb = q.querySelector('.feedback');
+      if (fb) fb.className = 'feedback';
+    });
+    ['q2', 'q4'].forEach((id) => {
+      const el = $(id);
+      el.value = '';
+      el.classList.remove('ok', 'bad');
+      const row = $('row-' + id);
+      if (row) row.classList.remove('ok', 'bad');
+    });
+    const score = $('score');
+    score.textContent = '— / 5';
+    score.className = 'score';
+  }
+
+  /* ---------------- misc ---------------- */
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function exportCSV() {
+    if (!state.trials.length) return;
+    const rows = [
+      ['trial', 'fan_setting', 'thrust_N', 'added_mass_100g', 'mass_kg', 'x_m', 't_s', 'v_m_s', 'v2_m2s2', 'K_J', 'W_J'],
+    ];
+    state.trials.forEach((tr) => {
+      (tr.rows || []).forEach((r) => {
+        rows.push([
+          tr.id, tr.fan, tr.thrust.toFixed(2), tr.added, tr.mass.toFixed(2),
+          r.x.toFixed(2), r.t.toFixed(3), r.v.toFixed(3), r.v2.toFixed(3),
+          r.K.toFixed(4), r.W.toFixed(4),
+        ]);
+      });
+    });
+    const blob = new Blob([rows.map((r) => r.join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'fan-cart-lab-trials.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast('CSV downloaded.');
+  }
+
+  /* ---------------- events ---------------- */
+
+  function onFanChange() {
+    if (state.phase === 'running') return;
+    state.fan = +$('fanSpeed').value;
+    if (state.phase === 'done') resetCart();
+    else {
+      renderUI();
+      drawStage(performance.now());
+      drawGraph();
+    }
+  }
+
+  function onMassChange() {
+    if (state.phase === 'running') return;
+    state.added = +$('massRange').value;
+    if (state.phase === 'done') resetCart();
+    else {
+      renderUI();
+      drawStage(performance.now());
+      drawGraph();
+    }
+  }
+
+  function init() {
+    const mini = $('miniStack');
+    mini.innerHTML = '';
+    for (let i = 0; i < 5; i++) mini.appendChild(document.createElement('i'));
+
+    $('fanSpeed').addEventListener('input', onFanChange);
+    $('massRange').addEventListener('input', onMassChange);
+    $('releaseBtn').addEventListener('click', startRun);
+    $('resetBtn').addEventListener('click', resetCart);
+    $('clearBtn').addEventListener('click', clearTrials);
+    $('csvBtn').addEventListener('click', exportCSV);
+    $('theoryToggle').addEventListener('change', (e) => {
+      state.theory = e.target.checked;
+      renderLegend();
+      drawGraph();
+    });
+
+    [...document.querySelectorAll('.tab')].forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.mode = tab.dataset.mode;
+        renderUI();
+        drawGraph();
+      });
+    });
+
+    $('predBtn').addEventListener('click', checkPredictions);
+    $('checkBtn').addEventListener('click', checkAll);
+    $('resetAnswers').addEventListener('click', resetAnswers);
+
+    document.querySelectorAll('.q input[type="radio"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        const q = input.closest('.q');
+        q.querySelectorAll('.opt').forEach((o) => o.classList.remove('correct', 'wrong'));
+        const fb = q.querySelector('.feedback');
+        if (fb) fb.className = 'feedback';
+      });
+    });
+
+    ['q2', 'q4'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        $(id).classList.remove('ok', 'bad');
+        const row = $('row-' + id);
+        if (row) row.classList.remove('ok', 'bad');
+      });
+    });
+
+    document.querySelectorAll('.feedback').forEach((el) => {
+      el.setAttribute('aria-live', 'polite');
+    });
+
+    const redraw = () => {
+      drawStage(performance.now());
+      drawGraph();
+    };
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(redraw);
+      ro.observe($('stage'));
+      ro.observe($('graph'));
+    }
+    window.addEventListener('resize', redraw);
+
+    renderUI();
+    drawStage(performance.now());
+    drawGraph();
+    updateReadouts();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+
+</script>
+</body>
+</html>
