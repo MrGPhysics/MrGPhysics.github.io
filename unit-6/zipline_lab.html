@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="A design-and-measure physics lab: send a custom rider down a zipline and use energy conservation to find the work done by friction and air resistance.">
+<title>Ridgeline · Zipline Energy Lab</title>
+<style>
+  :root{
+    --bg:#f3efe5;
+    --paper:#fffdf7;
+    --paper-2:#f8f4ea;
+    --ink:#173a30;
+    --ink-2:#35594d;
+    --muted:#7c8177;
+    --muted-2:#9b9d92;
+    --line:#ded6c5;
+    --line-strong:#c9bfa9;
+    --accent:#e56f3d;
+    --accent-dark:#bd5025;
+    --accent-soft:#fae9df;
+    --forest:#1d493b;
+    --forest-deep:#123229;
+    --forest-soft:#eef3ec;
+    --gold:#f2c66d;
+    --gold-soft:#fbf0cf;
+    --sky:#cfe2e4;
+    --cyan:#73aeb2;
+    --danger:#c15b3e;
+    --ok:#5f9272;
+    --radius:20px;
+    --shadow:0 18px 46px -34px rgba(20,51,41,.52);
+    --shadow-soft:0 8px 22px -18px rgba(20,51,41,.4);
+    --display:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --body:"Avenir Next","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    color:var(--ink);
+    font-family:var(--body);
+    background:
+      radial-gradient(circle at 9% 0%,rgba(255,255,255,.74),transparent 34%),
+      radial-gradient(circle at 92% 6%,rgba(232,220,191,.5),transparent 28%),
+      linear-gradient(rgba(29,73,59,.027) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(29,73,59,.027) 1px,transparent 1px),
+      var(--bg);
+    background-size:auto,auto,28px 28px,28px 28px,auto;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  button:disabled{cursor:not-allowed}
+  input{color:var(--ink)}
+  ::selection{background:var(--gold);color:var(--forest-deep)}
+  :focus-visible{outline:3px solid rgba(229,111,61,.34);outline-offset:2px}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+  /* ---------- Header ---------- */
+  .site-header{
+    max-width:1540px;
+    margin:0 auto;
+    padding:20px 28px 18px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:20px;
+  }
+  .brand{display:flex;align-items:center;gap:13px;min-width:0}
+  .brand-mark{
+    width:47px;height:47px;border-radius:15px;
+    background:linear-gradient(145deg,var(--forest),var(--forest-deep));
+    display:grid;place-items:center;
+    box-shadow:0 9px 18px -12px rgba(18,50,41,.75),inset 0 1px 0 rgba(255,255,255,.18);
+    flex:none;
+  }
+  .brand-mark svg{width:33px;height:33px;overflow:visible}
+  .brand-kicker{
+    display:block;font-size:8.5px;font-weight:850;letter-spacing:.19em;
+    text-transform:uppercase;color:var(--accent-dark);margin:0 0 3px;
+  }
+  .brand h1{
+    font-family:var(--display);font-size:24px;line-height:1.04;
+    letter-spacing:-.025em;margin:0;white-space:nowrap;
+  }
+  .header-right{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+  .lab-pill{
+    display:inline-flex;align-items:center;gap:7px;
+    border:1px solid var(--line);background:rgba(255,253,247,.66);
+    color:var(--ink-2);border-radius:999px;padding:8px 12px;
+    font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .lab-pill i{width:6px;height:6px;border-radius:50%;background:var(--accent);display:block}
+  .ghost-btn{
+    border:1px solid var(--line);background:rgba(255,253,247,.8);
+    color:var(--ink-2);border-radius:10px;padding:9px 12px;
+    font-size:11.5px;font-weight:750;display:inline-flex;align-items:center;gap:7px;
+    transition:background .18s,border-color .18s,transform .18s,color .18s;
+    white-space:nowrap;
+  }
+  .ghost-btn:hover{background:#fffdf7;border-color:var(--line-strong);color:var(--ink);transform:translateY(-1px)}
+  .ghost-btn:disabled{opacity:.5;transform:none}
+  .ghost-btn svg{width:14px;height:14px;flex:none}
+
+  /* ---------- Layout ---------- */
+  .lab-layout{
+    max-width:1540px;margin:0 auto;padding:0 28px 26px;
+    display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start;
+  }
+  .workspace{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .card{
+    background:rgba(255,253,247,.96);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+
+  /* ---------- Builder ---------- */
+  .builder{padding:20px 20px 18px}
+  .builder-section + .builder-section{
+    border-top:1px solid var(--line);
+    margin-top:19px;padding-top:18px;
+  }
+  .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .eyebrow{
+    margin:0 0 4px;font-size:8.5px;font-weight:850;letter-spacing:.17em;
+    text-transform:uppercase;color:var(--accent-dark);
+  }
+  .section-head h2,.card-head h2,.mission h2{
+    font-family:var(--display);margin:0;letter-spacing:-.025em;line-height:1.05;
+  }
+  .section-head h2{font-size:23px}
+  .section-head h3{font-family:var(--display);font-size:20px;margin:0;letter-spacing:-.02em}
+  .icon-btn{
+    width:33px;height:33px;flex:none;border-radius:10px;border:1px solid var(--line);
+    background:#fff;color:var(--ink-2);display:grid;place-items:center;
+    transition:transform .18s,background .18s,border-color .18s;
+  }
+  .icon-btn:hover{transform:rotate(-8deg);background:var(--accent-soft);border-color:#edc4af}
+  .icon-btn svg{width:15px;height:15px}
+
+  .field{margin-top:13px}
+  .field-label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .field-label label,.field-label span{font-size:11px;font-weight:750;color:var(--ink-2)}
+  .field-label small{font-size:9px;color:var(--muted)}
+  .text-input{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;
+    padding:9px 11px;font-size:12.5px;font-weight:650;color:var(--ink);
+    transition:border-color .18s,box-shadow .18s;
+  }
+  .text-input:hover{border-color:var(--line-strong)}
+  .text-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(229,111,61,.13)}
+
+  .rider-preview{
+    position:relative;margin-top:13px;border:1px solid #d8cfbd;border-radius:14px;
+    overflow:hidden;background:
+      linear-gradient(rgba(29,73,59,.055) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(29,73,59,.055) 1px,transparent 1px),
+      linear-gradient(150deg,#fbf8ef,#f1ecdf);
+    background-size:15px 15px,15px 15px,auto;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .rider-preview svg{display:block;width:100%;height:auto}
+  .preview-tag{
+    position:absolute;top:8px;left:9px;padding:3px 6px;border-radius:5px;
+    background:rgba(255,253,247,.82);border:1px solid rgba(201,191,169,.55);
+    color:var(--muted);font-size:7.5px;font-weight:850;letter-spacing:.12em;text-transform:uppercase;
+  }
+  .preview-area{
+    position:absolute;top:8px;right:9px;padding:3px 7px;border-radius:6px;
+    background:var(--forest);color:#f9f1dd;font-size:8.5px;font-weight:800;
+    letter-spacing:.04em;box-shadow:0 3px 8px -5px rgba(18,50,41,.8);
+  }
+  .shape-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+  .shape-btn{
+    border:1px solid var(--line);background:#fff;border-radius:10px;
+    padding:7px 3px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;
+    color:var(--ink-2);min-width:0;transition:transform .16s,background .16s,border-color .16s,color .16s;
+  }
+  .shape-btn:hover{transform:translateY(-1px);border-color:var(--line-strong);background:#fffdf8}
+  .shape-btn svg{width:27px;height:22px;overflow:visible}
+  .shape-btn span:not(.aero){font-size:9.5px;font-weight:750;white-space:nowrap;letter-spacing:0}
+  .shape-btn.is-active{background:var(--accent-soft);border-color:#e8ad91;color:var(--accent-dark);box-shadow:inset 0 0 0 1px rgba(229,111,61,.12)}
+  .aero{display:flex;gap:2px;height:3px;margin-top:1px}
+  .aero i{width:3px;height:3px;border-radius:50%;background:#d5cebe;display:block}
+  .aero i.on{background:currentColor}
+
+  .control{margin-top:13px}
+  .control-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .control-head label{font-size:11px;font-weight:750;color:var(--ink-2)}
+  .control-head output{font-size:11.5px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .range{
+    -webkit-appearance:none;appearance:none;width:100%;height:17px;display:block;
+    background:transparent;cursor:pointer;margin:0;--fill:50%;
+  }
+  .range::-webkit-slider-runnable-track{
+    height:5px;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent) 0,var(--accent) var(--fill),#e9e2d4 var(--fill),#e9e2d4 100%);
+  }
+  .range::-moz-range-track{height:5px;border-radius:99px;background:#e9e2d4}
+  .range::-moz-range-progress{height:5px;border-radius:99px;background:var(--accent)}
+  .range::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#fffdf7;border:2px solid var(--accent);margin-top:-5.5px;
+    box-shadow:0 2px 5px rgba(30,56,45,.2);
+    transition:transform .15s;
+  }
+  .range::-moz-range-thumb{width:13px;height:13px;border:2px solid var(--accent);border-radius:50%;background:#fffdf7}
+  .range:hover::-webkit-slider-thumb{transform:scale(1.08)}
+  .range:disabled{opacity:.55;cursor:not-allowed}
+  .range-ends{display:flex;justify-content:space-between;color:var(--muted-2);font-size:8.5px;margin-top:1px}
+  .dimension-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+  .dimension-grid .control{margin-top:10px}
+  .dimension-grid .range-ends{display:none}
+
+  .bearing-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .bearing-btn{
+    text-align:left;border:1px solid var(--line);background:#fff;border-radius:9px;
+    padding:7px 8px;color:var(--ink-2);display:flex;flex-direction:column;gap:1px;
+    transition:background .16s,border-color .16s,color .16s;
+  }
+  .bearing-btn strong{font-size:9.5px;line-height:1.15;font-weight:800}
+  .bearing-btn small{font-size:8px;color:var(--muted);line-height:1.2}
+  .bearing-btn:hover{border-color:var(--line-strong);background:#fffdf8}
+  .bearing-btn.is-active{background:var(--forest-soft);border-color:#aac2b1;color:var(--ink)}
+  .bearing-btn.is-active small{color:var(--ink-2)}
+
+  .color-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}
+  .color-label{font-size:10px;font-weight:750;color:var(--ink-2)}
+  .color-label small{display:block;font-size:8px;font-weight:500;color:var(--muted);margin-top:1px}
+  .swatches{display:flex;gap:6px;align-items:center}
+  .swatch{
+    width:20px;height:20px;padding:0;border-radius:50%;
+    border:2px solid #fffdf7;background:var(--swatch);
+    box-shadow:0 0 0 1px var(--line);transition:transform .15s,box-shadow .15s;
+  }
+  .swatch:hover{transform:scale(1.12)}
+  .swatch.is-active{box-shadow:0 0 0 2px var(--ink);transform:scale(1.08)}
+
+  .preset-row{display:flex;gap:5px;margin-top:9px;flex-wrap:wrap}
+  .preset{
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);
+    border-radius:999px;padding:4px 8px;font-size:8.5px;font-weight:800;
+    letter-spacing:.02em;transition:background .15s,border-color .15s,color .15s;
+  }
+  .preset:hover{background:var(--accent-soft);border-color:#e8ad91;color:var(--accent-dark)}
+  .course-summary{
+    margin-top:13px;padding:9px 10px;border-radius:10px;background:var(--forest-soft);
+    border:1px solid #d7e1d8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  }
+  .course-summary div{min-width:0}
+  .course-summary span{display:block;color:var(--muted);font-size:7.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+  .course-summary b{display:block;margin-top:2px;color:var(--ink);font-size:11px;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* ---------- Stage ---------- */
+  .stage-card{
+    overflow:hidden;background:var(--forest-deep);border-color:#20473a;
+    box-shadow:0 26px 54px -32px rgba(15,42,34,.75);
+  }
+  .scene-stage{position:relative;overflow:hidden;background:var(--sky)}
+  #sceneSvg{display:block;width:100%;height:auto;aspect-ratio:1000/540}
+  .scene-stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse at center,transparent 48%,rgba(14,42,34,.16) 100%);
+  }
+  .scene-brief{
+    position:absolute;z-index:2;top:13px;left:15px;max-width:min(330px,56%);
+    padding:8px 12px 9px;border-radius:11px;
+    background:rgba(17,49,40,.88);border:1px solid rgba(255,255,255,.14);
+    color:#fff9e9;box-shadow:0 8px 24px -18px rgba(7,28,22,.9);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .scene-brief span{
+    display:flex;align-items:center;gap:6px;color:var(--gold);
+    font-size:7.5px;font-weight:850;letter-spacing:.15em;text-transform:uppercase;
+  }
+  .scene-brief span::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(229,111,61,.18)}
+  .scene-brief strong{display:block;font-family:var(--display);font-size:14px;font-weight:600;letter-spacing:-.01em;margin-top:2px;line-height:1.1}
+  .scene-metrics{position:absolute;z-index:2;top:13px;right:15px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:45%}
+  .scene-metrics span{
+    display:flex;flex-direction:column;gap:1px;padding:6px 9px;border-radius:8px;
+    background:rgba(255,253,247,.88);border:1px solid rgba(65,91,80,.16);
+    color:var(--ink);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+    box-shadow:0 4px 12px -10px rgba(15,42,34,.5);
+  }
+  .scene-metrics small{font-size:6.5px;font-weight:850;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);line-height:1}
+  .scene-metrics b{font-size:10px;font-weight:850;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap}
+  .site-credit{
+    position:absolute;z-index:2;left:16px;bottom:12px;color:rgba(17,49,40,.58);
+    font-size:6.5px;font-weight:850;letter-spacing:.13em;text-transform:uppercase;pointer-events:none;
+  }
+
+  /* scene motion */
+  .wind-line{opacity:0;transition:opacity .18s}
+  .scene-stage.is-running .wind-line{opacity:.7}
+  .gate-led{filter:drop-shadow(0 0 0 rgba(242,198,109,0))}
+  .scene-stage.run-flash .gate-led{animation:gatePulse .72s ease-out}
+  @keyframes gatePulse{
+    0%{filter:drop-shadow(0 0 0 rgba(242,198,109,0))}
+    25%{filter:drop-shadow(0 0 9px rgba(242,198,109,1))}
+    100%{filter:drop-shadow(0 0 0 rgba(242,198,109,0))}
+  }
+  .scene-stage.is-stalled .speed-hud{border-color:rgba(229,111,61,.55);animation:stallPulse .55s ease-out 2}
+  @keyframes stallPulse{
+    0%,100%{box-shadow:none}
+    50%{box-shadow:0 0 0 4px rgba(229,111,61,.1)}
+  }
+  @keyframes spinLoader{to{transform:rotate(360deg)}}
+  .btn-run .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spinLoader .7s linear infinite}
+  .btn-run .run-arrow{transition:transform .18s}
+  .btn-run:hover:not(:disabled) .run-arrow{transform:translateX(2px)}
+
+  /* ---------- Console ---------- */
+  .stage-console{
+    display:grid;
+    grid-template-columns:auto auto minmax(100px,1fr) auto auto;
+    grid-template-areas:"run reset status hud slow";
+    align-items:center;gap:10px;
+    padding:11px 13px;
+    background:linear-gradient(180deg,#1c473a 0%,#13372d 100%);
+    color:#f8f3e6;border-top:1px solid rgba(255,255,255,.08);
+  }
+  .btn-run{
+    grid-area:run;border:0;border-radius:10px;background:var(--accent);color:#fffaf2;
+    padding:10px 15px;font-size:12px;font-weight:850;letter-spacing:.01em;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    box-shadow:0 10px 20px -12px rgba(229,111,61,.95);
+    transition:background .18s,transform .18s,box-shadow .18s;
+    white-space:nowrap;
+  }
+  .btn-run:hover:not(:disabled){background:#ed7b48;transform:translateY(-1px);box-shadow:0 12px 24px -12px rgba(229,111,61,1)}
+  .btn-run:active:not(:disabled){transform:translateY(0)}
+  .btn-run:disabled{opacity:.72;transform:none;box-shadow:none}
+  .btn-run svg{width:13px;height:13px;flex:none}
+  .btn-reset{
+    grid-area:reset;width:37px;height:37px;border-radius:9px;border:1px solid rgba(255,255,255,.14);
+    background:rgba(255,255,255,.07);color:#e7eee9;display:grid;place-items:center;
+    transition:background .18s,border-color .18s,transform .18s;
+  }
+  .btn-reset:hover:not(:disabled){background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.25);transform:rotate(-15deg)}
+  .btn-reset:disabled{opacity:.4}
+  .btn-reset svg{width:15px;height:15px}
+  .console-status{
+    grid-area:status;display:flex;align-items:center;gap:7px;min-width:0;
+    color:#c5d7ce;font-size:10px;font-weight:600;line-height:1.3;
+  }
+  .status-light{width:6px;height:6px;flex:none;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(242,198,109,.12)}
+  .console-status .status-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scene-stage.is-running ~ .stage-console .status-light{animation:statusPulse 1s ease-in-out infinite}
+  @keyframes statusPulse{50%{box-shadow:0 0 0 5px rgba(242,198,109,.04);opacity:.6}}
+  .speed-hud{
+    grid-area:hud;display:flex;align-items:center;gap:8px;
+    background:#0c2922;border:1px solid rgba(255,255,255,.1);border-radius:9px;
+    padding:5px 9px 5px 10px;min-height:37px;
+    transition:border-color .2s,box-shadow .2s;
+  }
+  .speed-hud small{display:block;color:#819d92;font-size:6px;font-weight:850;letter-spacing:.13em;line-height:1.2;white-space:nowrap}
+  .speed-hud .digits{
+    display:flex;align-items:baseline;gap:3px;color:var(--gold);
+    font-family:var(--mono);font-size:18px;font-weight:700;line-height:1;
+    letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  .speed-hud .unit{font-family:var(--body);font-size:7.5px;color:#9db3a9;font-weight:700;letter-spacing:.02em}
+  .speed-hud.has-value{border-color:rgba(242,198,109,.42);box-shadow:inset 0 0 14px rgba(242,198,109,.06)}
+  .speed-hud .digits span{display:inline-block;min-width:63px;text-align:right}
+  .slow-toggle{
+    grid-area:slow;display:inline-flex;align-items:center;gap:6px;
+    color:#bdcec5;font-size:9px;font-weight:700;white-space:nowrap;cursor:pointer;user-select:none;
+  }
+  .slow-toggle input{
+    appearance:none;-webkit-appearance:none;width:26px;height:15px;border-radius:999px;
+    background:#0c2922;border:1px solid rgba(255,255,255,.16);position:relative;cursor:pointer;transition:background .18s;
+    margin:0;
+  }
+  .slow-toggle input::after{
+    content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#9bb0a6;
+    top:2px;left:2px;transition:transform .18s,background .18s;
+  }
+  .slow-toggle input:checked{background:rgba(242,198,109,.22);border-color:rgba(242,198,109,.4)}
+  .slow-toggle input:checked::after{transform:translateX(11px);background:var(--gold)}
+
+  /* ---------- Lower panels ---------- */
+  .lower-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:20px;align-items:stretch}
+  .readings,.mission{padding:19px 20px}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .card-head h2{font-size:23px}
+  .state-pill{
+    display:inline-flex;align-items:center;gap:5px;border-radius:999px;
+    border:1px solid var(--line);background:var(--paper-2);color:var(--muted);
+    padding:4px 8px;font-size:7.5px;font-weight:850;letter-spacing:.06em;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .state-pill::before{content:"";width:4px;height:4px;border-radius:50%;background:#b5b4a9}
+  .state-pill.is-live{color:var(--ink-2);border-color:#c5d8ca;background:#edf3ed}
+  .state-pill.is-live::before{background:var(--ok);box-shadow:0 0 0 3px rgba(95,146,114,.12)}
+
+  .reading-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:13px}
+  .reading{
+    background:var(--paper-2);border:1px solid var(--line);border-radius:11px;
+    padding:10px 11px;min-width:0;transition:background .25s,border-color .25s;
+  }
+  .reading span{display:block;color:var(--muted);font-size:7.5px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .reading strong{display:block;margin-top:4px;font-size:20px;font-weight:750;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .reading strong .unit{font-size:9px;font-weight:650;color:var(--muted);letter-spacing:0;margin-left:2px}
+  .reading.highlight{background:var(--forest);border-color:var(--forest);color:#fff9ea;box-shadow:0 9px 20px -18px rgba(18,50,41,.8)}
+  .reading.highlight span{color:#aac6ba}
+  .reading.highlight strong{color:var(--gold)}
+  .reading.highlight strong .unit{color:#b9cec4}
+  .reading.flash{animation:readingFlash .65s ease-out}
+  @keyframes readingFlash{0%{background:var(--gold-soft);border-color:#ecd39a}100%{}}
+  .reading-footer{
+    display:flex;flex-wrap:wrap;gap:4px 13px;align-items:center;
+    margin-top:11px;padding-top:10px;border-top:1px dashed var(--line);
+    color:var(--muted);font-size:9px;
+  }
+  .reading-footer b{color:var(--ink-2);font-weight:800;font-variant-numeric:tabular-nums}
+  .reading-footer i{font-family:var(--display);font-style:italic;font-size:10px;color:var(--ink-2)}
+  .reading-note{margin:9px 0 0;color:var(--muted);font-size:8.5px;line-height:1.4}
+  .reading-note kbd{font-family:var(--body);font-size:8px;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 3px;background:#fff}
+
+  /* ---------- Mission ---------- */
+  .mission{
+    position:relative;overflow:hidden;color:#fcf7e8;border-color:transparent;
+    background:
+      radial-gradient(circle at 103% -10%,rgba(242,198,109,.14),transparent 40%),
+      linear-gradient(145deg,#1e4c3e 0%,#14362c 78%);
+    box-shadow:0 22px 44px -30px rgba(13,41,32,.8);
+  }
+  .mission::before{
+    content:"";position:absolute;right:-73px;top:-87px;width:218px;height:218px;
+    border-radius:50%;border:1px solid rgba(242,198,109,.16);
+    box-shadow:0 0 0 34px rgba(242,198,109,.035),0 0 0 68px rgba(242,198,109,.02);
+    pointer-events:none;
+  }
+  .mission .eyebrow{color:var(--gold)}
+  .mission h2{font-size:23px;color:#fffaf0}
+  .mission-head{display:flex;align-items:flex-start;gap:10px;position:relative;z-index:1}
+  .step-badge{
+    display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;
+    border:1px solid rgba(242,198,109,.4);color:var(--gold);
+    font-family:var(--display);font-size:14px;background:rgba(242,198,109,.08);
+  }
+  .mission-copy{margin:10px 0 0;color:#c8dad1;font-size:10px;line-height:1.5;position:relative;z-index:1}
+  .mission-copy strong{color:#f4e6bd;font-weight:750}
+  .formula-box{
+    margin-top:12px;padding:10px 9px;border-radius:10px;
+    background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.1);
+    text-align:center;position:relative;z-index:1;
+  }
+  .formula-box span{display:block;font-size:7px;font-weight:850;letter-spacing:.14em;text-transform:uppercase;color:#91afa1;margin-bottom:3px}
+  .formula{font-family:var(--display);font-size:17px;letter-spacing:-.01em;color:#fff8e6;line-height:1.25}
+  .formula em{font-style:italic;color:var(--gold)}
+  .formula sub{font-size:9px}
+  .mission-body{position:relative;z-index:1;margin-top:12px}
+  .answer-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:8px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;color:#a8c2b6;margin-bottom:5px}
+  .answer-label span{text-transform:none;letter-spacing:0;font-weight:500;color:#7f9e90;font-size:8px}
+  .answer-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+  .answer-input-wrap{
+    display:flex;align-items:center;background:#fffdf7;border:1px solid rgba(255,255,255,.2);
+    border-radius:9px;padding:0 10px;min-width:0;transition:border-color .18s,box-shadow .18s;
+  }
+  .answer-input-wrap:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,198,109,.14)}
+  .answer-input-wrap input{
+    width:100%;min-width:0;border:0;outline:0;background:transparent;
+    padding:9px 0;color:var(--ink);font-size:18px;font-weight:750;font-variant-numeric:tabular-nums;
+  }
+  .answer-input-wrap input::placeholder{color:#b9b5a7;font-weight:600}
+  .answer-input-wrap input:disabled{color:#7f8b82}
+  .answer-input-wrap .unit{font-size:10px;font-weight:800;color:var(--muted);padding-left:4px}
+  .btn-check{
+    border:0;border-radius:9px;background:var(--gold);color:#17382f;
+    padding:0 14px;font-size:11px;font-weight:850;min-height:40px;
+    transition:background .18s,transform .18s;white-space:nowrap;
+  }
+  .btn-check:hover:not(:disabled){background:#f6d485;transform:translateY(-1px)}
+  .btn-check:disabled{opacity:.46;transform:none}
+  .mission-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:7px}
+  .text-link{
+    border:0;background:transparent;color:#e7cf92;padding:1px 0;
+    font-size:8.5px;font-weight:750;text-decoration:underline;text-underline-offset:2px;
+  }
+  .text-link:hover{color:#fff1bf}
+  .text-link:disabled{color:#6f8c7f;text-decoration:none;cursor:not-allowed}
+  .mission-lock-note{color:#809d8f;font-size:8.5px;margin-left:auto;text-align:right}
+  .feedback{
+    margin-top:9px;border-radius:9px;padding:9px 10px;
+    background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+    color:#e1ece5;font-size:9.5px;line-height:1.5;
+  }
+  .feedback[hidden]{display:none}
+  .feedback.error{background:rgba(229,111,61,.13);border-color:rgba(229,111,61,.32);color:#ffe4d6}
+  .feedback.success{
+    background:rgba(242,198,109,.1);border-color:rgba(242,198,109,.32);color:#fff4d3;
+    animation:successIn .32s ease-out;
+  }
+  @keyframes successIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .feedback strong{display:block;color:#fff8e7;font-size:10px;margin-bottom:2px}
+  .feedback .loss-split{display:grid;gap:6px;margin-top:8px}
+  .loss-line{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:baseline;font-size:8.5px;color:#d8e6dd}
+  .loss-line b{font-size:9px;font-variant-numeric:tabular-nums;color:#fff2c8}
+  .loss-line .bar{grid-column:1/-1;height:4px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:-1px}
+  .loss-line .bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+  .loss-line.air .bar i{background:#80b8b0}
+  .feedback .fine{display:block;color:#9db6a9;font-size:8px;line-height:1.4;margin-top:6px}
+  .feedback .mathline{color:#f2dc9f;font-variant-numeric:tabular-nums}
+  .mission.is-locked .answer-input-wrap{opacity:.58}
+  .mission.is-locked .btn-check{opacity:.46}
+
+  /* ---------- Trials ---------- */
+  .trials{padding:17px 20px 18px}
+  .trials .card-head{align-items:center}
+  .mini-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .mini-btn{
+    border:1px solid var(--line);background:#fff;color:var(--ink-2);border-radius:8px;
+    padding:6px 9px;font-size:9px;font-weight:800;display:inline-flex;align-items:center;gap:4px;
+    transition:background .16s,border-color .16s;
+  }
+  .mini-btn:hover{background:var(--paper-2);border-color:var(--line-strong)}
+  .mini-btn:disabled{opacity:.5}
+  .mini-btn svg{width:12px;height:12px}
+  .table-wrap{margin-top:11px;border:1px solid var(--line);border-radius:11px;overflow:auto;background:#fffdf8}
+  table{width:100%;border-collapse:collapse;min-width:730px;font-size:10px}
+  th{
+    text-align:left;background:#f4efe3;color:var(--muted);font-size:7.5px;font-weight:850;
+    letter-spacing:.08em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line);
+    white-space:nowrap;
+  }
+  td{padding:9px 10px;border-bottom:1px solid #ede6d7;color:var(--ink-2);vertical-align:middle;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr.is-active{background:#fff8e6}
+  tbody tr:hover:not(.empty-row){background:#fcf8ef}
+  .trial-num{font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .rider-cell{display:flex;align-items:center;gap:7px;min-width:0}
+  .rider-dot{width:8px;height:8px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.13)}
+  .rider-cell b{display:block;font-size:10px;font-weight:750;color:var(--ink);max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rider-cell small{display:block;font-size:8px;color:var(--muted);white-space:nowrap}
+  .table-num{font-variant-numeric:tabular-nums}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:3px 7px;
+    font-size:7.5px;font-weight:800;letter-spacing:.02em;border:1px solid transparent;white-space:nowrap;
+  }
+  .badge.ready{background:#f9efd6;color:#8a6821;border-color:#e9d7a7}
+  .badge.solved{background:#eaf3eb;color:#416c52;border-color:#c9ddcd}
+  .badge.unused{background:#f1eee6;color:#858579;border-color:#e4ddcf}
+  .badge.active{background:#fbe6d9;color:#a64a25;border-color:#efc5af}
+  .empty-table{padding:23px 18px;display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:10px;line-height:1.4}
+  .empty-table svg{width:27px;height:27px;color:#baa88c;flex:none}
+  .empty-table strong{display:block;color:var(--ink-2);font-size:11px;margin-bottom:1px}
+  .table-wrap.is-empty table{display:none}
+  .table-wrap:not(.is-empty) .empty-table{display:none}
+
+  /* ---------- Footer ---------- */
+  .site-footer{
+    max-width:1540px;margin:0 auto;padding:0 28px 28px;
+    display:flex;justify-content:space-between;gap:20px;color:var(--muted);
+    font-size:8.5px;line-height:1.5;
+  }
+  .site-footer p{margin:0;max-width:760px}
+  .site-footer a{color:var(--ink-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+  .footer-mark{white-space:nowrap;font-weight:850;letter-spacing:.11em;text-transform:uppercase;color:#a9a294}
+
+  /* ---------- Dialogs ---------- */
+  dialog{
+    width:min(760px,calc(100vw - 30px));max-height:min(86vh,880px);
+    border:1px solid var(--line);border-radius:20px;padding:0;
+    color:var(--ink);background:var(--paper);box-shadow:0 35px 90px -30px rgba(9,27,22,.75);
+    overflow:hidden;
+  }
+  dialog::backdrop{background:rgba(12,35,28,.58);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+  dialog[open]{animation:dialogIn .22s ease-out}
+  @keyframes dialogIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+  .dialog-shell{display:flex;flex-direction:column;max-height:min(86vh,880px)}
+  .dialog-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    padding:20px 22px 15px;border-bottom:1px solid var(--line);background:
+      radial-gradient(circle at 96% 0%,rgba(242,198,109,.17),transparent 35%),
+      var(--paper);
+  }
+  .dialog-head h2{font-family:var(--display);font-size:27px;letter-spacing:-.03em;line-height:1.05;margin:0}
+  .dialog-head p{margin:4px 0 0;color:var(--muted);font-size:10px;line-height:1.45;max-width:560px}
+  .dialog-close{
+    width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    display:grid;place-items:center;color:var(--ink-2);flex:none;
+  }
+  .dialog-close:hover{background:var(--accent-soft);border-color:#e6b59e}
+  .dialog-close svg{width:14px;height:14px}
+  .dialog-body{padding:19px 22px 23px;overflow:auto;flex:1;min-height:0}
+  .help-steps{display:grid;gap:10px;margin:0 0 17px;padding:0;list-style:none}
+  .help-step{display:flex;gap:11px;align-items:flex-start;background:var(--paper-2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .help-num{
+    width:22px;height:22px;border-radius:50%;background:var(--forest);color:var(--gold);
+    display:grid;place-items:center;flex:none;font-family:var(--display);font-size:12px;margin-top:1px;
+  }
+  .help-step strong{display:block;font-size:11px;margin-bottom:1px}
+  .help-step p{margin:0;font-size:10px;line-height:1.5;color:var(--ink-2)}
+  .help-note{border-left:3px solid var(--gold);background:var(--gold-soft);padding:10px 12px;border-radius:0 9px 9px 0;font-size:10px;line-height:1.55;color:#5c542f;margin:0 0 12px}
+  .help-note strong{color:var(--ink)}
+  .modal-section + .modal-section{margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
+  .modal-section h3,.model-section h3{font-family:var(--display);font-size:18px;margin:0 0 7px;letter-spacing:-.02em}
+  .model-section p{margin:0 0 7px;font-size:10px;line-height:1.55;color:var(--ink-2)}
+  .modal-section p{margin:0 0 7px;font-size:10px;line-height:1.55;color:var(--ink-2)}
+  .modal-section p:last-child{margin-bottom:0}
+  .assumption-list{margin:6px 0 0;padding-left:17px;color:var(--ink-2);font-size:10px;line-height:1.6}
+  .assumption-list li{margin-bottom:3px}
+  .model-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+  .model-stat{background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+  .model-stat span{display:block;font-size:7.5px;font-weight:850;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .model-stat b{display:block;margin-top:3px;font-size:17px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .model-stat b small{font-size:8px;color:var(--muted);font-weight:600}
+  .model-table{width:100%;border-collapse:collapse;font-size:10px;min-width:0}
+  .model-table th{background:var(--paper-2);font-size:7.5px}
+  .model-table td,.model-table th{padding:8px 9px;white-space:normal}
+  .model-table td:last-child{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .model-callout{
+    padding:11px 13px;border-radius:10px;background:var(--forest);color:#f7f0dd;
+    font-size:10px;line-height:1.55;margin-top:13px;
+  }
+  .model-callout strong{color:var(--gold)}
+  .model-warning{
+    padding:11px 13px;border-radius:10px;border:1px solid #ebd4a4;background:#fff6e0;
+    color:#715b28;font-size:10px;line-height:1.55;
+  }
+  .equation-block{
+    font-family:var(--display);font-size:14px;line-height:1.65;background:var(--paper-2);
+    border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:9px 0 0;
+    color:var(--ink);overflow:auto;
+  }
+  .equation-block span{color:var(--muted);font-family:var(--body);font-size:8px;display:block;margin-bottom:4px;letter-spacing:.08em;text-transform:uppercase;font-weight:800}
+  .equation-block em{color:var(--accent-dark)}
+  .model-split{margin:8px 0 0}
+  .model-split-line{display:grid;grid-template-columns:1fr auto;gap:10px;font-size:10px;padding:3px 0}
+  .model-split-line b{font-variant-numeric:tabular-nums}
+  .model-split-bar{height:6px;border-radius:99px;background:#e9e3d5;overflow:hidden;display:flex;margin-top:4px}
+  .model-split-bar i{display:block;height:100%}
+  .model-split-bar i.wire{background:var(--accent)}
+  .model-split-bar i.air{background:#79aaa4}
+  .instructor-only-short{display:none}
+  .instructor-tag{display:inline-flex;align-items:center;gap:4px;border:1px solid #e5c895;background:#fff4d8;color:#836021;border-radius:99px;padding:3px 7px;font-size:7px;font-weight:850;letter-spacing:.07em;text-transform:uppercase}
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:22px;z-index:90;transform:translate(-50%,18px);
+    opacity:0;pointer-events:none;background:var(--forest-deep);color:#fff6e1;
+    border:1px solid rgba(242,198,109,.28);border-radius:10px;
+    padding:10px 14px;font-size:11px;font-weight:650;line-height:1.4;
+    box-shadow:0 20px 50px -22px rgba(0,0,0,.6);max-width:min(440px,calc(100vw - 30px));
+    transition:opacity .22s,transform .22s;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.warn{border-color:rgba(229,111,61,.55);color:#ffe9dc}
+
+  /* ---------- SVG scene styles ---------- */
+  .svg-label{font-family:var(--body);font-weight:800;letter-spacing:.06em;fill:#284f43}
+  .svg-label-small{font-family:var(--body);font-weight:850;letter-spacing:.1em;fill:#6c8176;font-size:7px;text-transform:uppercase}
+  .height-pill{filter:drop-shadow(0 2px 3px rgba(23,58,48,.12))}
+  .cable-line{stroke-linecap:round}
+  .trolley{filter:drop-shadow(0 7px 5px rgba(15,42,34,.22))}
+
+  /* ---------- Responsive ---------- */
+  @media (max-width:1280px){
+    .lab-layout{grid-template-columns:310px minmax(0,1fr);gap:16px;padding-left:22px;padding-right:22px}
+    .site-header{padding-left:22px;padding-right:22px}
+    .site-footer{padding-left:22px;padding-right:22px}
+    .builder{padding:17px 16px 16px}
+    .lower-grid{gap:16px}
+    .readings,.mission{padding:16px}
+  }
+  @media (max-width:1080px){
+    .lab-layout{grid-template-columns:minmax(0,1fr)}
+    .builder{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:24px;padding:18px 19px}
+    .builder-section + .builder-section{border-top:0;margin-top:0;padding-top:0;border-left:1px solid var(--line);padding-left:22px}
+    .lower-grid{grid-template-columns:minmax(0,1fr)}
+    .readings,.mission{padding:18px 19px}
+    .scene-brief{max-width:52%}
+    .scene-metrics{max-width:44%}
+  }
+  @media (max-width:780px){
+    .site-header{padding:16px 16px 14px}
+    .lab-layout{padding:0 16px 20px;gap:14px}
+    .site-footer{padding:0 16px 22px;flex-direction:column;gap:6px}
+    .brand h1{font-size:21px}
+    .brand-mark{width:42px;height:42px;border-radius:13px}
+    .brand-mark svg{width:29px;height:29px}
+    .lab-pill{display:none}
+    .builder{grid-template-columns:minmax(0,1fr);padding:17px 16px}
+    .builder-section + .builder-section{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:17px;margin-top:17px}
+    .workspace{gap:14px}
+    .lower-grid{gap:14px}
+    .stage-console{
+      grid-template-columns:auto auto minmax(0,1fr) auto;
+      grid-template-areas:"run reset status hud" "slow slow slow slow";
+      gap:8px;padding:10px;
+    }
+    .slow-toggle{justify-self:end;font-size:8px;margin-top:-2px}
+    .speed-hud{min-width:122px}
+    .console-status{font-size:9px}
+    .scene-brief{top:10px;left:10px;padding:7px 9px}
+    .scene-brief strong{font-size:12px}
+    .scene-brief span{font-size:6.5px}
+    .scene-metrics{top:10px;right:10px;gap:4px}
+    .scene-metrics span{padding:5px 7px}
+    .scene-metrics b{font-size:9px}
+    .site-credit{display:none}
+    .readout-card .card-head h2,.card-head h2{font-size:21px}
+    .model-summary{grid-template-columns:1fr 1fr}
+    .dialog-head{padding:17px 17px 13px}
+    .dialog-body{padding:16px 17px 20px}
+    .dialog-head h2{font-size:23px}
+  }
+  @media (max-width:560px){
+    .header-right{gap:6px}
+    .ghost-btn{padding:8px 9px;font-size:10px}
+    .ghost-btn .optional-text{display:none}
+    .ghost-btn .instructor-only-short{display:inline}
+    .brand-kicker{font-size:7.5px}
+    .brand h1{font-size:19px}
+    .scene-brief{max-width:65%}
+    .scene-metrics{max-width:38%;flex-direction:column;align-items:flex-end}
+    .scene-metrics span{min-width:57px}
+    .scene-metrics small{font-size:5.5px}
+    .scene-metrics b{font-size:8px}
+    .shape-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .reading-grid{grid-template-columns:1fr 1fr}
+    .reading strong{font-size:18px}
+    .stage-console{grid-template-columns:1fr auto;grid-template-areas:"run hud" "status status" "slow reset";gap:7px}
+    .btn-run{width:100%}
+    .btn-reset{justify-self:end}
+    .slow-toggle{justify-self:start}
+    .speed-hud{justify-self:end}
+    .mini-actions{width:100%;justify-content:flex-start}
+    .trials .card-head{flex-wrap:wrap}
+    .answer-row{grid-template-columns:minmax(0,1fr) 76px}
+    .formula{font-size:15px}
+    .mission h2{font-size:20px}
+    .scene-brief strong{max-width:150px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none">
+        <path d="M7 15.5 41 28.5" stroke="#f2c66d" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="26" cy="21.8" r="7.2" fill="#fffdf7" stroke="#173a30" stroke-width="1.6"/>
+        <circle cx="26" cy="21.8" r="2.3" fill="#e56f3d"/>
+        <path d="M26 29v5.5" stroke="#fffdf7" stroke-width="2" stroke-linecap="round"/>
+        <path d="M17.5 38.5h17c1.4 0 2.5-1.1 2.5-2.5 0-2.1-1.7-3.8-3.8-3.8h-14.4c-2.1 0-3.8 1.7-3.8 3.8 0 1.4 1.1 2.5 2.5 2.5Z" fill="#fffdf7"/>
+        <path d="m20 36 2.4-2.5 2.2 2.4 2.3-2.4 2.3 2.5" stroke="#e56f3d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <span class="brand-kicker">Ridgeline Field Lab</span>
+      <h1>Zipline Energy Lab</h1>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="lab-pill"><i></i>Physics · Work &amp; Energy</span>
+    <button class="ghost-btn" id="helpBtn" type="button" aria-label="How it works" title="How it works">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5"/><path d="M7.8 7.4c.2-1.2 1.1-2 2.3-2 1.3 0 2.3.9 2.3 2.1 0 1.8-2.2 1.8-2.2 3.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="10" cy="14.1" r=".9" fill="currentColor"/></svg>
+      <span class="optional-text">How it works</span>
+    </button>
+    <button class="ghost-btn" id="teacherBtn" type="button" aria-label="Instructor model" title="Instructor model">
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 5.5 10 2l7 3.5v5.8c0 3.4-3 5.7-7 6.7-4-1-7-3.3-7-6.7V5.5Z" stroke="currentColor" stroke-width="1.4"/><path d="M7 10.2 9 12l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="optional-text">Instructor model</span><span class="instructor-only-short">Model</span>
+    </button>
+  </div>
+</header>
+
+<main class="lab-layout">
+  <aside class="card builder" id="builder" aria-label="Rider and course setup">
+    <section class="builder-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Design studio</p>
+          <h2>Build your rider</h2>
+        </div>
+        <button class="icon-btn" id="randomizeBtn" type="button" title="Randomize the rider" aria-label="Randomize the rider">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 5h2.6c1.1 0 2.1.6 2.7 1.5L13 12a3.2 3.2 0 0 0 2.7 1.5H18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m15.5 10 2.7 3.5-2.7 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15h2.6c1.1 0 2.1-.6 2.7-1.5l.6-.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m5.5 2.8 1.2 2.2L4.4 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="rider-preview" aria-label="Rider design preview">
+        <svg id="previewSvg" viewBox="0 0 300 180" role="img" aria-label="Side profile of your rider hanging from the zipline"></svg>
+        <span class="preview-tag">Side profile</span>
+        <span class="preview-area" id="previewArea">0.36 m²</span>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><label for="riderName">Rider name</label><small>cosmetic</small></div>
+        <input class="text-input" id="riderName" type="text" maxlength="22" value="Dune Pod" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>Body shape</span><small id="shapeHint">streamlined pod</small></div>
+        <div class="shape-grid" id="shapeGrid" role="group" aria-label="Body shape">
+          <button class="shape-btn" type="button" data-shape="teardrop" title="Teardrop — best aerodynamics">
+            <svg viewBox="0 0 34 24" fill="none" aria-hidden="true"><path d="M2 12c0-4.3 3.2-7.5 8.5-7.5 5.6 0 9.1 2.1 12.1 4.3 2 1.5 3.7 2.7 7.4 3.2-3.7.5-5.4 1.7-7.4 3.2-3 2.2-6.5 4.3-12.1 4.3C5.2 19.5 2 16.3 2 12Z" fill="currentColor" opacity=".2"/><path d="M2 12c0-4.3 3.2-7.5 8.5-7.5 5.6 0 9.1 2.1 12.1 4.3 2 1.5 3.7 2.7 7.4 3.2-3.7.5-5.4 1.7-7.4 3.2-3 2.2-6.5 4.3-12.1 4.3C5.2 19.5 2 16.3 2 12Z" stroke="currentColor" stroke-width="1.5"/><path d="M8 10.2c2.6-1.2 5.6-1.2 8.2 0" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>
+            <span>Teardrop</span><span class="aero" aria-label="Aerodynamic rating 5 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span>
+          </button>
+          <button class="shape-btn" type="button" data-shape="capsule" title="Pod — streamlined and roomy">
+            <svg viewBox="0 0 34 24" fill="none" aria-hidden="true"><rect x="3" y="6.5" width="28" height="11" rx="5.5" fill="currentColor" opacity=".2"/><rect x="3" y="6.5" width="28" height="11" rx="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M8 10h11" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>
+            <span>Pod</span><span class="aero" aria-label="Aerodynamic rating 4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </button>
+          <button class="shape-btn" type="button" data-shape="dart" title="Dart — sharp nose, low drag">
+            <svg viewBox="0 0 34 24" fill="none" aria-hidden="true"><path d="M3 12 13 5h8c2.5 0 4.1 1 6.8 3.2L31 12l-3.2 3.8C25.1 18 23.5 19 21 19h-8L3 12Z" fill="currentColor" opacity=".2"/><path d="M3 12 13 5h8c2.5 0 4.1 1 6.8 3.2L31 12l-3.2 3.8C25.1 18 23.5 19 21 19h-8L3 12Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12h10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>
+            <span>Dart</span><span class="aero" aria-label="Aerodynamic rating 4 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span>
+          </button>
+          <button class="shape-btn" type="button" data-shape="sphere" title="Sphere — simple but draggy">
+            <svg viewBox="0 0 34 24" fill="none" aria-hidden="true"><circle cx="17" cy="12" r="8.2" fill="currentColor" opacity=".2"/><circle cx="17" cy="12" r="8.2" stroke="currentColor" stroke-width="1.5"/><path d="M11.8 8.8c1.4-1.2 3.1-1.8 5.2-1.8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>
+            <span>Sphere</span><span class="aero" aria-label="Aerodynamic rating 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span>
+          </button>
+          <button class="shape-btn" type="button" data-shape="box" title="Crate — easy to build, high drag">
+            <svg viewBox="0 0 34 24" fill="none" aria-hidden="true"><rect x="6.5" y="4.5" width="21" height="15" rx="2" fill="currentColor" opacity=".2"/><rect x="6.5" y="4.5" width="21" height="15" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 9.5h21M15 4.5v15" stroke="currentColor" stroke-width="1" opacity=".55"/><path d="M9.5 7h2M22.5 17h2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".7"/></svg>
+            <span>Crate</span><span class="aero" aria-label="Aerodynamic rating 2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span>
+          </button>
+          <button class="shape-btn" type="button" data-shape="flat" title="Flat panel — most drag">
+            <svg viewBox="0 0 34 24" fill="none" aria-hidden="true"><path d="m3 12 8-5h18l2 5-2 5H11l-8-5Z" fill="currentColor" opacity=".18"/><path d="m3 12 8-5h18l2 5-2 5H11l-8-5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13 9v6" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>
+            <span>Flat panel</span><span class="aero" aria-label="Aerodynamic rating 1 of 5"><i class="on"></i><i></i><i></i><i></i><i></i></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="control">
+        <div class="control-head"><label for="massRange">Mass</label><output id="massOut" for="massRange">8.0 kg</output></div>
+        <input class="range" id="massRange" type="range" min="2" max="20" step="0.5" value="8">
+        <div class="range-ends"><span>2 kg</span><span>20 kg</span></div>
+      </div>
+
+      <div class="dimension-grid">
+        <div class="control">
+          <div class="control-head"><label for="widthRange">Front width</label><output id="widthOut" for="widthRange">0.65 m</output></div>
+          <input class="range" id="widthRange" type="range" min="0.3" max="1.2" step="0.05" value="0.65">
+        </div>
+        <div class="control">
+          <div class="control-head"><label for="heightRange">Front height</label><output id="heightOut" for="heightRange">0.55 m</output></div>
+          <input class="range" id="heightRange" type="range" min="0.25" max="1.2" step="0.05" value="0.55">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="field-label"><span>Wheel &amp; bearings</span><small>sets wire friction</small></div>
+        <div class="bearing-grid" id="bearingGrid" role="group" aria-label="Wheel and bearing type">
+          <button class="bearing-btn" type="button" data-bearing="ceramic"><strong>Ceramic race</strong><small>very low drag · μ 0.015</small></button>
+          <button class="bearing-btn" type="button" data-bearing="steel"><strong>Sealed steel</strong><small>standard · μ 0.040</small></button>
+          <button class="bearing-btn" type="button" data-bearing="worn"><strong>Worn bushing</strong><small>draggy · μ 0.090</small></button>
+          <button class="bearing-btn" type="button" data-bearing="rough"><strong>Dry &amp; rusty</strong><small>very draggy · μ 0.160</small></button>
+        </div>
+      </div>
+
+      <div class="color-row">
+        <div class="color-label">Shell colour<small>cosmetic only</small></div>
+        <div class="swatches" id="colorRow" role="group" aria-label="Shell colour">
+          <button class="swatch" type="button" data-color="#e56f3d" style="--swatch:#e56f3d" aria-label="Ember orange"></button>
+          <button class="swatch" type="button" data-color="#2f7d70" style="--swatch:#2f7d70" aria-label="Juniper green"></button>
+          <button class="swatch" type="button" data-color="#d6a53a" style="--swatch:#d6a53a" aria-label="Signal yellow"></button>
+          <button class="swatch" type="button" data-color="#4b6fa5" style="--swatch:#4b6fa5" aria-label="Lake blue"></button>
+          <button class="swatch" type="button" data-color="#d9d3c5" style="--swatch:#d9d3c5" aria-label="Cloud cream"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="builder-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Course setup</p>
+          <h3>Set the wire</h3>
+        </div>
+      </div>
+      <div class="preset-row" aria-label="Course presets">
+        <button class="preset" type="button" data-preset="classic">Classic</button>
+        <button class="preset" type="button" data-preset="steep">Steep drop</button>
+        <button class="preset" type="button" data-preset="long">Long glide</button>
+      </div>
+
+      <div class="control">
+        <div class="control-head"><label for="startRange">Launch height</label><output id="startOut" for="startRange">12.0 m</output></div>
+        <input class="range" id="startRange" type="range" min="6" max="15" step="0.5" value="12">
+        <div class="range-ends"><span>6 m</span><span>15 m</span></div>
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="finishRange">Finish height</label><output id="finishOut" for="finishRange">2.5 m</output></div>
+        <input class="range" id="finishRange" type="range" min="2.5" max="10.5" step="0.5" value="2.5">
+        <div class="range-ends"><span>2.5 m</span><span id="finishMaxLabel">10.5 m</span></div>
+      </div>
+      <div class="control">
+        <div class="control-head"><label for="spanRange">Cable span</label><output id="spanOut" for="spanRange">30 m</output></div>
+        <input class="range" id="spanRange" type="range" min="15" max="40" step="1" value="30">
+        <div class="range-ends"><span>15 m</span><span>40 m</span></div>
+      </div>
+
+      <div class="course-summary" aria-live="polite">
+        <div><span>Height drop</span><b id="summaryDrop">9.5 m</b></div>
+        <div><span>Slope</span><b id="summarySlope">17.6°</b></div>
+        <div><span>Cable length</span><b id="summaryCable">31.5 m</b></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="workspace">
+    <section class="card stage-card" aria-label="Zipline run">
+      <div class="scene-stage" id="sceneStage">
+        <svg id="sceneSvg" viewBox="0 0 1000 540" role="img" aria-labelledby="sceneTitle sceneDesc">
+          <title id="sceneTitle">A custom rider on a zipline from a high launch tower to a lower finish gate</title>
+          <desc id="sceneDesc">Adjust the rider and course, then release the trolley to record a finish speed and calculate the energy dissipated by friction and air resistance.</desc>
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#d7e9e8"/>
+              <stop offset="55%" stop-color="#e7eee5"/>
+              <stop offset="100%" stop-color="#f3ecd6"/>
+            </linearGradient>
+            <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#789b82"/>
+              <stop offset="100%" stop-color="#3f6855"/>
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f8df9b" stop-opacity=".85"/>
+              <stop offset="55%" stop-color="#f8df9b" stop-opacity=".22"/>
+              <stop offset="100%" stop-color="#f8df9b" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#153a2e" flood-opacity=".24"/>
+            </filter>
+            <pattern id="hazard" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="14" height="14" fill="#e9ba58"/>
+              <rect width="7" height="14" fill="#29493f"/>
+            </pattern>
+            <pattern id="woodgrain" width="26" height="9" patternUnits="userSpaceOnUse">
+              <rect width="26" height="9" fill="#a57243"/>
+              <path d="M0 2.5h26M0 6.5h26" stroke="#8a5d34" stroke-width=".7" opacity=".65"/>
+            </pattern>
+          </defs>
+
+          <rect width="1000" height="540" fill="url(#skyGrad)"/>
+
+          <circle cx="810" cy="95" r="120" fill="url(#sunGlow)"/>
+          <circle cx="810" cy="95" r="31" fill="#f6d789"/>
+
+          <g fill="#fffaf0" opacity=".72">
+            <path d="M126 113c5-16 20-24 35-19 3-17 25-24 38-10 17-8 35 3 36 19 14-2 24 6 26 17H126c-3 0-5-3 0-7Z"/>
+            <path d="M386 77c3-11 14-17 24-13 2-12 18-17 27-7 12-6 25 2 26 13 10-1 17 5 18 12h-98c-2-1-1-5 3-5Z" opacity=".65"/>
+            <path d="M674 154c4-12 15-18 27-14 2-13 19-18 28-8 12-6 26 2 27 14 11-1 18 5 19 13h-104c-2-1 1-5 3-5Z" opacity=".55"/>
+          </g>
+          <g stroke="#55776b" stroke-width="1.1" stroke-linecap="round" opacity=".5" fill="none">
+            <path d="M248 151q7-6 14 0M264 145q5-4 10 0"/>
+            <path d="M584 111q6-5 12 0M597 106q4-3 8 0"/>
+          </g>
+
+          <path d="M0 325 91 244l79 61 75-87 104 91 91-70 98 75 90-80 104 87 93-57 99 63 76-36v147H0Z" fill="#bed6ce"/>
+          <path d="M0 374 108 304l104 61 96-78 112 82 99-54 112 74 93-68 112 64 96-36 78 52v100H0Z" fill="#9dbfb3"/>
+          <path d="M0 421c95-27 171-21 247-6 91 18 155-12 241-4 96 9 144 28 236 13 94-15 184-21 276 2v114H0Z" fill="#6f9680"/>
+          <path d="M0 451c135-15 244 7 370 1 129-6 234-26 360-12 96 11 183 22 270 11v89H0Z" fill="url(#groundGrad)"/>
+
+          <g fill="#315a4a" opacity=".9">
+            <path d="M68 440 52 480h32l-16-40Zm11-36-17 47h34l-17-47Z"/>
+            <path d="M122 448 108 481h28l-14-33Zm9-30-15 40h30l-15-40Z" opacity=".85"/>
+            <path d="M238 435 220 480h36l-18-45Zm12-38-19 52h38l-19-52Z"/>
+            <path d="M328 449 315 481h26l-13-32Zm8-27-15 38h30l-15-38Z" opacity=".8"/>
+            <path d="M534 441 518 482h32l-16-41Zm11-35-18 49h36l-18-49Z" opacity=".85"/>
+            <path d="M625 448 612 481h26l-13-33Zm8-26-14 36h28l-14-36Z" opacity=".75"/>
+            <path d="M908 440 891 482h34l-17-42Zm11-36-18 49h36l-18-49Z" opacity=".86"/>
+            <path d="M965 449 953 481h24l-12-32Zm7-25-13 34h26l-13-34Z" opacity=".7"/>
+          </g>
+          <g stroke="#315a4a" stroke-width="2" stroke-linecap="round" opacity=".65">
+            <path d="M73 472v-11M543 471v-12M917 471v-12"/>
+          </g>
+
+          <g id="rulerLayer"></g>
+          <g id="siteLayer"></g>
+          <g id="fxLayer"></g>
+
+          <g id="trolleyGroup" class="trolley" transform="translate(165 212)">
+            <g class="wind-line" stroke="#fff8dd" stroke-width="1.8" stroke-linecap="round" opacity="0">
+              <path d="M-29 28h-25M-25 37h-18M-32 46h-13" />
+            </g>
+            <circle cx="0" cy="0" r="7.2" fill="#315c50" stroke="#183a30" stroke-width="1.6"/>
+            <g id="wheelSpokes" stroke="#dbe4dc" stroke-width="1.1" opacity=".9">
+              <path d="M0-6V6M-6 0H6M-4.2-4.2 4.2 4.2M4.2-4.2-4.2 4.2"/>
+            </g>
+            <circle cx="0" cy="0" r="1.9" fill="#e9c46e"/>
+            <path d="M0 7.2v11" stroke="#28483d" stroke-width="2.1" stroke-linecap="round"/>
+            <g id="trolleyBody" transform="translate(0 18)"></g>
+          </g>
+
+          <g id="birdLayer" fill="none" stroke="#58796d" stroke-width="1.1" stroke-linecap="round" opacity=".45">
+            <path d="M462 104q5-4 10 0M477 99q4-3 8 0"/>
+          </g>
+        </svg>
+
+        <div class="scene-brief">
+          <span>Investigation 04</span>
+          <strong>Where does the energy go?</strong>
+        </div>
+        <div class="scene-metrics" aria-live="polite">
+          <span><small>Drop</small><b id="dropChip">9.5 m</b></span>
+          <span><small>Slope</small><b id="slopeChip">17.6°</b></span>
+          <span><small>Cable</small><b id="cableChip">31.5 m</b></span>
+        </div>
+        <div class="site-credit">Ridgeline test site · Sector 7</div>
+      </div>
+
+      <div class="stage-console">
+        <button class="btn-run" id="runBtn" type="button">
+          <svg class="run-arrow" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8h8M8 4.5 11.5 8 8 11.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="runBtnLabel">Release trolley</span>
+        </button>
+        <button class="btn-reset" id="resetBtn" type="button" title="Return trolley to the launch deck" aria-label="Return trolley to the launch deck">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4.2 7.3A6.4 6.4 0 1 1 3.6 12" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M3.3 2.8v4.9h4.9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="console-status" aria-live="polite">
+          <span class="status-light"></span>
+          <span class="status-text" id="consoleStatus">Ready on the launch deck</span>
+        </div>
+        <div class="speed-hud" id="speedHud" aria-label="Finish photogate speed">
+          <small>FINISH<br>PHOTOGATE</small>
+          <div class="digits"><span id="speedValue">—.——</span><span class="unit">m/s</span></div>
+        </div>
+        <label class="slow-toggle"><input id="slowmoToggle" type="checkbox"><span>Slow-mo</span></label>
+      </div>
+    </section>
+
+    <div class="lower-grid">
+      <section class="card readings" aria-labelledby="readingsTitle">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Instrument panel</p>
+            <h2 id="readingsTitle">Your measurements</h2>
+          </div>
+          <span class="state-pill" id="readingState">Awaiting run</span>
+        </div>
+        <div class="reading-grid">
+          <div class="reading" id="readMassCard">
+            <span>Rider mass</span>
+            <strong id="readMass">8.0 <span class="unit">kg</span></strong>
+          </div>
+          <div class="reading" id="readDropCard">
+            <span>Height drop Δh</span>
+            <strong id="readDrop">—</strong>
+          </div>
+          <div class="reading highlight" id="readSpeedCard">
+            <span>Final speed v</span>
+            <strong id="readSpeed">—</strong>
+          </div>
+          <div class="reading" id="readTimeCard">
+            <span>Run time t</span>
+            <strong id="readTime">—</strong>
+          </div>
+        </div>
+        <div class="reading-footer">
+          <span><i>h</i> launch <b id="readStart">12.00 m</b></span>
+          <span><i>h</i> finish <b id="readFinish">2.50 m</b></span>
+          <span>cable <b id="readCable">31.47 m</b></span>
+        </div>
+        <p class="reading-note">Heights are ground-referenced. The photogate records speed at the end of the wire. <span aria-hidden="true">±</span> 0.02 m/s instrument precision.</p>
+      </section>
+
+      <section class="card mission is-locked" id="mission" aria-labelledby="missionTitle">
+        <div class="mission-head">
+          <div class="step-badge" aria-hidden="true">3</div>
+          <div>
+            <p class="eyebrow">Your calculation</p>
+            <h2 id="missionTitle">Find the energy lost</h2>
+          </div>
+        </div>
+        <p class="mission-copy">Your measurements reveal the <strong>combined</strong> work done by wire friction and air resistance. Use energy conservation to find it.</p>
+        <div class="formula-box">
+          <span>Energy dissipated</span>
+          <div class="formula"><em>W</em><sub>lost</sub> = m g Δh − ½ m v<sup>2</sup></div>
+        </div>
+        <div class="mission-body">
+          <div class="answer-label">
+            <label for="answerInput">Total work by friction &amp; air</label>
+            <span>magnitude, in joules</span>
+          </div>
+          <div class="answer-row">
+            <div class="answer-input-wrap">
+              <input id="answerInput" type="number" inputmode="decimal" step="0.1" min="0" placeholder="0.0" aria-describedby="missionHelp" disabled>
+              <span class="unit">J</span>
+            </div>
+            <button class="btn-check" id="checkBtn" type="button" disabled>Check</button>
+          </div>
+          <div class="mission-tools">
+            <button class="text-link" id="hintBtn" type="button" disabled>Need a nudge?</button>
+            <span class="mission-lock-note" id="missionHelp">Release the trolley to unlock this calculation.</span>
+          </div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card trials" aria-labelledby="trialsTitle">
+      <div class="card-head">
+        <div>
+          <p class="eyebrow">Lab notebook</p>
+          <h2 id="trialsTitle">Trial log</h2>
+        </div>
+        <div class="mini-actions">
+          <button class="mini-btn" id="exportBtn" type="button" disabled>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7M5.2 7l2.8 2.8L10.8 7M3 11.5v1.2c0 .7.5 1.3 1.2 1.3h7.6c.7 0 1.2-.6 1.2-1.3v-1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export CSV
+          </button>
+          <button class="mini-btn" id="clearBtn" type="button" disabled>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 4.5h10M6 4.5V3h4v1.5M4.2 4.5l.5 8.4c0 .6.5 1.1 1.1 1.1h4.4c.6 0 1.1-.5 1.1-1.1l.5-8.4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Clear
+          </button>
+        </div>
+      </div>
+      <div class="table-wrap is-empty" id="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Trial</th>
+              <th scope="col">Rider</th>
+              <th scope="col">Mass</th>
+              <th scope="col">Δh</th>
+              <th scope="col">v final</th>
+              <th scope="col">W lost · your value</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="trialBody"></tbody>
+        </table>
+        <div class="empty-table" id="emptyTrials">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="4.5" y="6.5" width="23" height="19" rx="3" stroke="currentColor" stroke-width="1.5"/><path d="M9 12h9M9 16h14M9 20h7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="24" cy="7" r="4" fill="#fffdf7" stroke="currentColor" stroke-width="1.5"/><path d="M22.5 7h3M24 5.5v3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          <div><strong>No runs yet</strong>Design a rider, set the course, and release the trolley.</div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <p><strong>Model note:</strong> Taut straight wire, rider starts from rest, g = 9.81 m/s², air density ρ = 1.225 kg/m³. The wire’s effective friction coefficient is set by the wheel and bearing choice. Rotational kinetic energy of the trolley wheels is neglected.</p>
+  <span class="footer-mark">Ridgeline · Physics 11</span>
+</footer>
+
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialog-shell">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Lab guide</p>
+        <h2 id="helpTitle">How the zipline lab works</h2>
+        <p>Design a rider, run the wire, then use the readings to account for the energy that friction and air carry away.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close="helpDialog" aria-label="Close guide">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <ol class="help-steps">
+        <li class="help-step"><span class="help-num">1</span><div><strong>Build a rider</strong><p>Choose a body shape, mass, frontal size, bearings, and colour. Shape affects air drag; size affects frontal area; bearings affect friction on the wire.</p></div></li>
+        <li class="help-step"><span class="help-num">2</span><div><strong>Set the course</strong><p>Change launch height, finish height, and cable span. A steeper or longer course changes how much gravitational energy is available.</p></div></li>
+        <li class="help-step"><span class="help-num">3</span><div><strong>Release and measure</strong><p>The trolley starts from rest. The photogate at the finish records its final speed. Record the height drop and the rider mass from the instrument panel.</p></div></li>
+        <li class="help-step"><span class="help-num">4</span><div><strong>Do the energy audit</strong><p>Gravitational potential energy at the top becomes kinetic energy at the bottom plus energy dissipated by wire friction and air resistance. Find the dissipated amount.</p></div></li>
+      </ol>
+      <div class="help-note"><strong>Key idea:</strong> The measurements cannot separate the two loss mechanisms by themselves. They reveal the <em>total</em> work done by both. After you check your answer, the lab shows how that total splits between the wire and the air.</div>
+      <div class="modal-section">
+        <h3>What the numbers mean</h3>
+        <p>The trolley’s initial gravitational potential energy relative to the finish is <strong>m g Δh</strong>. Its kinetic energy at the finish is <strong>½ m v²</strong>. The difference is the magnitude of the total non-conservative work:</p>
+        <div class="equation-block"><span>Energy ledger</span>m g Δh = ½ m v² + W<sub>wire</sub> + W<sub>air</sub></div>
+        <p style="margin-top:9px">The work done by friction and drag is negative (it removes mechanical energy), so the lab asks for its magnitude. Change one design variable at a time to see how the loss responds.</p>
+      </div>
+      <div class="modal-section">
+        <h3>Model assumptions</h3>
+        <ul class="assumption-list">
+          <li>The wire is taut and straight; air density is constant.</li>
+          <li>The rider is treated as a point mass with a fixed frontal area and drag coefficient.</li>
+          <li>Effective wire friction is modeled as a constant resistive force μN along the cable.</li>
+          <li>The trolley starts from rest and the pulley’s rotational energy is neglected.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="teacherDialog" aria-labelledby="teacherTitle">
+  <div class="dialog-shell">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Instructor model <span class="instructor-tag">reveals answers</span></p>
+        <h2 id="teacherTitle">Physics behind the run</h2>
+        <p>The background model, coefficients, and hidden energy breakdown for the current setup.</p>
+      </div>
+      <button class="dialog-close" type="button" data-close="teacherDialog" aria-label="Close instructor model">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="teacherContent"></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ---------------------------------------------------------------------------
+     Physics constants and design catalog
+     --------------------------------------------------------------------------- */
+  const G = 9.81;
+  const RHO = 1.225;
+  const GROUND = 470;
+  const PX_PER_M = 21.5;
+  const X0 = 165;
+  const X1 = 835;
+  const END_MIN = 2.5;
+
+  const SHAPES = {
+    teardrop: { label: "Teardrop", cd: 0.08, aero: 5, hint: "teardrop · lowest drag" },
+    capsule:  { label: "Pod",      cd: 0.26, aero: 4, hint: "streamlined pod" },
+    dart:     { label: "Dart",     cd: 0.18, aero: 4, hint: "sharp-nosed dart" },
+    sphere:   { label: "Sphere",   cd: 0.47, aero: 3, hint: "sphere · moderate drag" },
+    box:      { label: "Crate",    cd: 0.85, aero: 2, hint: "boxy crate · high drag" },
+    flat:     { label: "Flat panel", cd: 1.25, aero: 1, hint: "flat panel · very high drag" }
+  };
+
+  const BEARINGS = {
+    ceramic: { label: "Ceramic race", short: "Ceramic", mu: 0.015 },
+    steel:   { label: "Sealed steel", short: "Steel",   mu: 0.040 },
+    worn:    { label: "Worn bushing", short: "Worn",    mu: 0.090 },
+    rough:   { label: "Dry & rusty", short: "Rusty",    mu: 0.160 }
+  };
+
+  const COLORS = ["#e56f3d", "#2f7d70", "#d6a53a", "#4b6fa5", "#d9d3c5"];
+  const NAMES = ["Dune Pod", "Juniper", "Brass Dart", "Slipstream", "Moss Rocket", "Sunbeam", "Ridge Runner"];
+
+  const design = {
+    name: "Dune Pod",
+    shape: "capsule",
+    mass: 8,
+    width: 0.65,
+    height: 0.55,
+    bearing: "steel",
+    color: "#e56f3d"
+  };
+
+  const course = {
+    h0: 12,
+    h1: 2.5,
+    span: 30
+  };
+
+  const state = {
+    phase: "idle",
+    currentRun: null,
+    currentTrialId: null,
+    trials: [],
+    attempts: 0,
+    hintLevel: 0,
+    animationFrame: null,
+    toastTimer: null
+  };
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+  const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const fmt = (value, digits = 1) => Number(value).toFixed(digits);
+  const round = (value, digits = 2) => Math.round(value * 10 ** digits) / 10 ** digits;
+
+  /* ---------------------------------------------------------------------------
+     Small SVG helpers
+     --------------------------------------------------------------------------- */
+  function mixColor(hex, amount) {
+    const clean = hex.replace("#", "");
+    const full = clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean;
+    const number = parseInt(full, 16);
+    const target = amount < 0 ? 0 : 255;
+    const t = Math.abs(amount);
+    const r = Math.round(((number >> 16) & 255) * (1 - t) + target * t);
+    const g = Math.round(((number >> 8) & 255) * (1 - t) + target * t);
+    const b = Math.round((number & 255) * (1 - t) + target * t);
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+  }
+
+  function objectMarkup(shape, color, width, height, strokeWidth = 1.6) {
+    const dark = mixColor(color, -0.28);
+    const deeper = mixColor(color, -0.45);
+    const light = mixColor(color, 0.32);
+    const faint = mixColor(color, 0.58);
+    const common = `fill="${color}" stroke="${dark}" stroke-width="${strokeWidth}"`;
+    const shade = `fill="${light}" opacity=".48"`;
+    const line = `stroke="${deeper}" stroke-width="${Math.max(0.8, strokeWidth * 0.72)}" stroke-linecap="round" opacity=".55"`;
+
+    if (shape === "teardrop") {
+      const path = `M ${-width / 2} ${height * 0.5}
+        C ${-width / 2} ${height * 0.12} ${-width * 0.18} 0 ${width * 0.08} 0
+        C ${width * 0.48} 0 ${width * 0.5} ${height * 0.31} ${width * 0.5} ${height * 0.5}
+        C ${width * 0.5} ${height * 0.69} ${width * 0.48} ${height} ${width * 0.08} ${height}
+        C ${-width * 0.18} ${height} ${-width / 2} ${height * 0.88} ${-width / 2} ${height * 0.5} Z`;
+      return `<path d="${path}" ${common}/>
+        <path d="M ${-width * 0.33} ${height * 0.36} C ${-width * 0.15} ${height * 0.14} ${width * 0.1} ${height * 0.1} ${width * 0.28} ${height * 0.2}" fill="none" stroke="${faint}" stroke-width="${Math.max(1, strokeWidth * 0.9)}" stroke-linecap="round" opacity=".7"/>
+        <circle cx="${width * 0.12}" cy="${height * 0.52}" r="${Math.max(1.8, height * 0.09)}" fill="${faint}" opacity=".72"/>`;
+    }
+
+    if (shape === "sphere") {
+      return `<ellipse cx="0" cy="${height / 2}" rx="${width / 2}" ry="${height / 2}" ${common}/>
+        <ellipse cx="${-width * 0.13}" cy="${height * 0.32}" rx="${width * 0.2}" ry="${height * 0.13}" ${shade}/>
+        <path d="M ${-width * 0.3} ${height * 0.69} C ${-width * 0.08} ${height * 0.9} ${width * 0.18} ${height * 0.89} ${width * 0.35} ${height * 0.64}" fill="none" ${line}/>`;
+    }
+
+    if (shape === "dart") {
+      const path = `M ${-width / 2} ${height * 0.5} L ${-width * 0.15} ${height * 0.05}
+        L ${width * 0.22} 0 L ${width * 0.5} ${height * 0.5}
+        L ${width * 0.22} ${height} L ${-width * 0.15} ${height * 0.95} Z`;
+      return `<path d="${path}" ${common} stroke-linejoin="round"/>
+        <path d="M ${-width * 0.32} ${height * 0.5} L ${width * 0.25} ${height * 0.5}" fill="none" ${line}/>
+        <path d="M ${width * 0.03} ${height * 0.2} L ${width * 0.34} ${height * 0.5} L ${width * 0.03} ${height * 0.8}" fill="none" stroke="${faint}" stroke-width="${Math.max(1, strokeWidth * 0.9)}" stroke-linecap="round" opacity=".75"/>`;
+    }
+
+    if (shape === "box") {
+      const x = -width / 2;
+      return `<rect x="${x}" y="0" width="${width}" height="${height}" rx="${Math.min(4, height * 0.12)}" ${common}/>
+        <path d="M ${x + 3} ${height * 0.34} H ${x + width - 3} M ${x + width * 0.42} 1.5 V ${height - 1.5}" fill="none" ${line}/>
+        <rect x="${x + width * 0.1}" y="${height * 0.08}" width="${width * 0.25}" height="${height * 0.11}" rx="1.5" fill="${faint}" opacity=".75"/>
+        <path d="M ${x + 2} ${height - 4} H ${x + width - 2}" stroke="${deeper}" stroke-width="1" opacity=".35"/>`;
+    }
+
+    if (shape === "flat") {
+      return `<path d="M ${-width / 2} ${height * 0.36} L ${width * 0.3} ${height * 0.16} L ${width / 2} ${height * 0.36} L ${width * 0.34} ${height * 0.64} L ${-width / 2} ${height * 0.64} Z" ${common} stroke-linejoin="round"/>
+        <path d="M ${-width * 0.4} ${height * 0.46} L ${width * 0.3} ${height * 0.46}" fill="none" ${line}/>
+        <path d="M ${-width * 0.25} ${height * 0.64} L ${-width * 0.3} ${height * 0.88} L ${-width * 0.12} ${height * 0.64}" fill="${light}" opacity=".46" stroke="${dark}" stroke-width="${Math.max(0.8, strokeWidth * 0.7)}"/>`;
+    }
+
+    // Capsule (default)
+    return `<rect x="${-width / 2}" y="0" width="${width}" height="${height}" rx="${height / 2}" ${common}/>
+      <path d="M ${-width * 0.34} ${height * 0.35} C ${-width * 0.18} ${height * 0.16} ${width * 0.06} ${height * 0.12} ${width * 0.22} ${height * 0.2}" fill="none" stroke="${faint}" stroke-width="${Math.max(1, strokeWidth * 0.9)}" stroke-linecap="round" opacity=".78"/>
+      <circle cx="${width * 0.17}" cy="${height * 0.52}" r="${Math.max(1.6, height * 0.085)}" fill="${faint}" opacity=".8"/>`;
+  }
+
+  /* ---------------------------------------------------------------------------
+     Physics
+     --------------------------------------------------------------------------- */
+  function getSpecs() {
+    const shape = SHAPES[design.shape];
+    const bearing = BEARINGS[design.bearing];
+    const drop = course.h0 - course.h1;
+    const length = Math.hypot(course.span, drop);
+    const theta = Math.atan2(drop, course.span);
+    const sin = drop / length;
+    const cos = course.span / length;
+    const area = design.width * design.height;
+    return {
+      mass: design.mass,
+      shape,
+      bearing,
+      cd: shape.cd,
+      mu: bearing.mu,
+      area,
+      drop,
+      length,
+      theta,
+      sin,
+      cos,
+      k: 0.5 * RHO * shape.cd * area,
+      frictionForce: bearing.mu * design.mass * G * cos,
+      gravityAlong: design.mass * G * sin
+    };
+  }
+
+  function simulate() {
+    const specs = getSpecs();
+    const { mass: m, drop, length: L, sin, cos, mu, k, shape, bearing } = specs;
+    const gravityAlong = m * G * sin;
+    const frictionForce = mu * m * G * cos;
+
+    if (gravityAlong <= frictionForce + 1e-9) {
+      return {
+        stalled: true,
+        specs,
+        reason: `static friction overcomes gravity on a ${fmt(specs.theta * 180 / Math.PI, 1)}° slope`
+      };
+    }
+
+    let s = 0;
+    let v = 0;
+    let t = 0;
+    const dt = 0.0008;
+    let guard = 0;
+    let lastSample = -Infinity;
+    const samples = [{ t: 0, s: 0, v: 0 }];
+
+    const accel = speed => (gravityAlong - frictionForce - k * speed * speed) / m;
+
+    while (s < L && guard < 600000) {
+      guard += 1;
+      const k1v = accel(v);
+      const k2v = accel(v + 0.5 * dt * k1v);
+      const k3v = accel(v + 0.5 * dt * k2v);
+      const k4v = accel(v + dt * k3v);
+
+      const v2 = v + 0.5 * dt * k1v;
+      const v3 = v + 0.5 * dt * k2v;
+      const v4 = v + dt * k3v;
+
+      const ns = s + (dt / 6) * (v + 2 * v2 + 2 * v3 + v4);
+      const nv = v + (dt / 6) * (k1v + 2 * k2v + 2 * k3v + k4v);
+
+      if (ns >= L) {
+        const fraction = (L - s) / (ns - s);
+        const vFinal = v + fraction * (nv - v);
+        const tFinal = t + fraction * dt;
+        samples.push({ t: tFinal, s: L, v: vFinal });
+        s = L;
+        v = vFinal;
+        t = tFinal;
+        break;
+      }
+
+      s = ns;
+      v = nv;
+      t += dt;
+
+      if (t - lastSample > 0.015) {
+        samples.push({ t, s, v });
+        lastSample = t;
+      }
+    }
+
+    if (guard >= 600000) {
+      return { stalled: true, specs, reason: "the run took too long to finish" };
+    }
+
+    const wWire = mu * m * G * specs.length * specs.cos; // = μmg × horizontal span
+    const totalLoss = m * G * drop - 0.5 * m * v * v;
+    const wAir = Math.max(0, totalLoss - wWire);
+
+    return {
+      stalled: false,
+      specs,
+      vFinal: v,
+      tFinal: t,
+      length: L,
+      drop,
+      wWire,
+      wAir,
+      totalLoss,
+      samples,
+      angleDeg: specs.theta * 180 / Math.PI
+    };
+  }
+
+  /* ---------------------------------------------------------------------------
+     UI rendering
+     --------------------------------------------------------------------------- */
+  const els = {};
+
+  function cacheElements() {
+    const ids = [
+      "previewSvg", "previewArea", "riderName", "shapeGrid", "shapeHint",
+      "massRange", "massOut", "widthRange", "widthOut", "heightRange", "heightOut",
+      "bearingGrid", "colorRow", "randomizeBtn", "startRange", "startOut",
+      "finishRange", "finishOut", "finishMaxLabel", "spanRange", "spanOut",
+      "summaryDrop", "summarySlope", "summaryCable", "dropChip", "slopeChip", "cableChip",
+      "sceneStage", "siteLayer", "fxLayer", "rulerLayer", "trolleyGroup", "trolleyBody",
+      "wheelSpokes", "runBtn", "runBtnLabel", "resetBtn", "consoleStatus", "speedHud",
+      "speedValue", "slowmoToggle", "readingState", "readMass", "readDrop", "readSpeed",
+      "readTime", "readStart", "readFinish", "readCable", "readMassCard", "readDropCard",
+      "readSpeedCard", "readTimeCard", "mission", "answerInput", "checkBtn", "hintBtn",
+      "missionHelp", "feedback", "trialBody", "tableWrap", "emptyTrials", "exportBtn",
+      "clearBtn", "helpBtn", "teacherBtn", "helpDialog", "teacherDialog", "teacherContent",
+      "toast", "builder", "sceneTitle", "sceneDesc"
+    ];
+    ids.forEach(id => { els[id] = document.getElementById(id); });
+  }
+
+  function syncRangeFill(input) {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const value = Number(input.value);
+    const percent = max === min ? 0 : ((value - min) / (max - min)) * 100;
+    input.style.setProperty("--fill", `${percent}%`);
+  }
+
+  function updatePreview() {
+    const wPx = 58 + ((design.width - 0.3) / 0.9) * 92;
+    const hPx = 34 + ((design.height - 0.25) / 0.95) * 48;
+    const top = 64;
+    const bottom = top + hPx;
+    const dimY = Math.min(168, bottom + 14);
+    const widthLabel = `${fmt(design.width, 2)} m`;
+    const object = objectMarkup(design.shape, design.color, wPx, hPx, 1.8);
+    const wheel = `
+      <g transform="translate(150 30)" filter="drop-shadow(0 2px 2px rgba(23,58,48,.18))">
+        <circle r="10" fill="#315c50" stroke="#183a30" stroke-width="2"/>
+        <g stroke="#e1e8df" stroke-width="1.3" opacity=".9">
+          <path d="M0-8.3V8.3M-8.3 0H8.3M-5.9-5.9 5.9 5.9M5.9-5.9-5.9 5.9"/>
+        </g>
+        <circle r="2.7" fill="#e9c46e"/>
+      </g>
+      <path d="M150 40v${top - 40}" stroke="#28483d" stroke-width="2.4" stroke-linecap="round"/>
+    `;
+
+    els.previewSvg.innerHTML = `
+      <line x1="34" y1="30" x2="266" y2="30" stroke="#6d8b7d" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="34" cy="30" r="2.2" fill="#efc06a"/>
+      <circle cx="266" cy="30" r="2.2" fill="#efc06a"/>
+      ${wheel}
+      <g transform="translate(150 ${top})">${object}</g>
+      <g stroke="#a9a08c" stroke-width="1" opacity=".9">
+        <path d="M${150 - wPx / 2} ${dimY}h${wPx}M${150 - wPx / 2} ${dimY - 3}v6M${150 + wPx / 2} ${dimY - 3}v6"/>
+      </g>
+      <text x="150" y="${Math.min(178, dimY + 11)}" text-anchor="middle" font-family="Arial, sans-serif" font-size="8.5" font-weight="700" letter-spacing=".08em" fill="#7c8177">${widthLabel.toUpperCase()}</text>
+      <text x="150" y="20" text-anchor="middle" font-family="Arial, sans-serif" font-size="7" font-weight="800" letter-spacing=".14em" fill="#849083">RIDGELINE TEST RIG</text>
+    `;
+    els.previewArea.textContent = `${fmt(design.width * design.height, 2)} m²`;
+  }
+
+  function updateDesignUI() {
+    if (document.activeElement !== els.riderName) {
+      els.riderName.value = design.name;
+    }
+    $$(".shape-btn", els.shapeGrid).forEach(btn => {
+      const active = btn.dataset.shape === design.shape;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    $$(".bearing-btn", els.bearingGrid).forEach(btn => {
+      const active = btn.dataset.bearing === design.bearing;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    $$(".swatch", els.colorRow).forEach(btn => {
+      const active = btn.dataset.color.toLowerCase() === design.color.toLowerCase();
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", String(active));
+    });
+    els.massRange.value = String(design.mass);
+    els.widthRange.value = String(design.width);
+    els.heightRange.value = String(design.height);
+    els.massOut.textContent = `${fmt(design.mass, 1)} kg`;
+    els.widthOut.textContent = `${fmt(design.width, 2)} m`;
+    els.heightOut.textContent = `${fmt(design.height, 2)} m`;
+    els.shapeHint.textContent = SHAPES[design.shape].hint;
+    [els.massRange, els.widthRange, els.heightRange, els.startRange, els.finishRange, els.spanRange].forEach(syncRangeFill);
+    els.readMass.innerHTML = `${fmt(design.mass, 1)} <span class="unit">kg</span>`;
+    updatePreview();
+    updateTrolleyBody();
+  }
+
+  function updateCourseUI(options = {}) {
+    course.h0 = Number(els.startRange.value);
+    const finishMax = Math.max(END_MIN, course.h0 - 1.5);
+    els.finishRange.max = String(finishMax);
+    els.finishMaxLabel.textContent = `${fmt(finishMax, 1)} m`;
+    if (course.h1 > finishMax) {
+      course.h1 = finishMax;
+      els.finishRange.value = String(finishMax);
+    }
+    course.h1 = Number(els.finishRange.value);
+    if (course.h1 < END_MIN) {
+      course.h1 = END_MIN;
+      els.finishRange.value = String(END_MIN);
+    }
+    course.span = Number(els.spanRange.value);
+
+    els.startOut.textContent = `${fmt(course.h0, 1)} m`;
+    els.finishOut.textContent = `${fmt(course.h1, 1)} m`;
+    els.spanOut.textContent = `${fmt(course.span, 0)} m`;
+    [els.massRange, els.widthRange, els.heightRange, els.startRange, els.finishRange, els.spanRange].forEach(syncRangeFill);
+
+    const drop = course.h0 - course.h1;
+    const length = Math.hypot(course.span, drop);
+    const angle = Math.atan2(drop, course.span) * 180 / Math.PI;
+    els.summaryDrop.textContent = `${fmt(drop, 1)} m`;
+    els.summarySlope.textContent = `${fmt(angle, 1)}°`;
+    els.summaryCable.textContent = `${fmt(length, 1)} m`;
+    els.dropChip.textContent = `${fmt(drop, 1)} m`;
+    els.slopeChip.textContent = `${fmt(angle, 1)}°`;
+    els.cableChip.textContent = `${fmt(length, 1)} m`;
+    els.readStart.textContent = `${fmt(course.h0, 2)} m`;
+    els.readFinish.textContent = `${fmt(course.h1, 2)} m`;
+    els.readCable.textContent = `${fmt(length, 2)} m`;
+    els.sceneTitle.textContent = `A custom rider on a zipline dropping ${fmt(drop, 1)} metres over a ${fmt(course.span, 1)} metre span`;
+    els.sceneDesc.textContent = `The launch platform is ${fmt(course.h0, 1)} metres high and the finish is ${fmt(course.h1, 1)} metres high. Release the trolley to measure its final speed.`;
+
+    renderScene();
+    if (!options.preserveTrolley) {
+      setTrolleyPosition(0, 0);
+      hideTraveledLine();
+    }
+    if (state.currentRun && state.phase !== "running") {
+      updateReadingsForRun(state.currentRun);
+    }
+  }
+
+  function renderScene() {
+    const drop = course.h0 - course.h1;
+    const y0 = GROUND - course.h0 * PX_PER_M;
+    const y1 = GROUND - course.h1 * PX_PER_M;
+    const length = Math.hypot(course.span, drop);
+
+    els.rulerLayer.innerHTML = buildRuler();
+    els.siteLayer.innerHTML = `
+      ${buildTower(X0, y0, "start")}
+      ${buildTower(X1, y1, "finish")}
+      <line x1="${X0}" y1="${y0}" x2="${X1}" y2="${y1}" stroke="#203b32" stroke-width="4" stroke-linecap="round"/>
+      <line x1="${X0}" y1="${y0 - 0.6}" x2="${X1}" y2="${y1 - 0.6}" stroke="#d9e2d7" stroke-width="1" opacity=".5" stroke-linecap="round"/>
+      <circle cx="${X0}" cy="${y0}" r="4.2" fill="#233f36" stroke="#dce4d9" stroke-width="1.4"/>
+      <circle cx="${X1}" cy="${y1}" r="4.2" fill="#233f36" stroke="#dce4d9" stroke-width="1.4"/>
+      ${buildHeightTag(X0, y0 - 68, `h = ${fmt(course.h0, 1)} m`, "start")}
+      ${buildHeightTag(X1, y1 - 68, `h = ${fmt(course.h1, 1)} m`, "finish")}
+      <g transform="translate(${X1}, ${y1})" class="finish-gate">
+        <rect x="10" y="-33" width="7" height="36" rx="2.5" fill="#29473d"/>
+        <rect x="7" y="-39" width="13" height="8" rx="2.5" fill="#e56f3d"/>
+        <circle class="gate-led" cx="13.5" cy="-44" r="3.1" fill="#f2c66d"/>
+        <line x1="10" y1="-29" x2="-13" y2="-29" stroke="#e56f3d" stroke-width="1" stroke-dasharray="2 4" opacity=".8"/>
+      </g>
+      <g transform="translate(${(X0 + X1) / 2}, ${(y0 + y1) / 2 - 22})">
+        <rect x="-31" y="-9" width="62" height="18" rx="9" fill="#fffdf7" opacity=".82" stroke="#c5cdbf" stroke-width=".8"/>
+        <text x="0" y="3.2" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.2" font-weight="800" letter-spacing=".08em" fill="#557064">CABLE ${fmt(length, 1)} m</text>
+      </g>
+    `;
+    els.fxLayer.innerHTML = `
+      <line id="traveledLine" x1="${X0}" y1="${y0}" x2="${X0}" y2="${y0}" stroke="#f2c66d" stroke-width="3.6" stroke-linecap="round" opacity="0"/>
+      <circle id="gateFlash" cx="${X1 + 13.5}" cy="${y1 - 44}" r="0" fill="#f2c66d" opacity="0"/>
+    `;
+  }
+
+  function buildRuler() {
+    let marks = "";
+    for (let m = 0; m <= 15; m += 1) {
+      const y = GROUND - m * PX_PER_M;
+      const major = m % 3 === 0;
+      marks += `<line x1="${major ? 48 : 53}" y1="${y}" x2="58" y2="${y}" stroke="#4d6c5e" stroke-width="${major ? 1.2 : 0.7}" opacity="${major ? 0.65 : 0.4}"/>`;
+      if (major) {
+        marks += `<text x="43" y="${y + 3}" text-anchor="end" font-family="Arial, sans-serif" font-size="7.2" font-weight="700" fill="#4d6c5e" opacity=".72">${m}</text>`;
+      }
+    }
+    return `<g opacity=".9">
+      <line x1="58" y1="${GROUND}" x2="58" y2="${GROUND - 15 * PX_PER_M}" stroke="#4d6c5e" stroke-width="1" opacity=".45"/>
+      ${marks}
+      <text transform="translate(27 ${GROUND - 7.5 * PX_PER_M}) rotate(-90)" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.6" font-weight="800" letter-spacing=".14em" fill="#4d6c5e" opacity=".62">HEIGHT (m)</text>
+    </g>`;
+  }
+
+  function buildTower(x, y, side) {
+    const isStart = side === "start";
+    const bottom = GROUND;
+    const segments = Math.max(2, Math.round((bottom - y) / 48));
+    let braces = "";
+    for (let i = 0; i < segments; i += 1) {
+      const t0 = i / segments;
+      const t1 = (i + 1) / segments;
+      const yA = y + 12 + (bottom - y - 13) * t0;
+      const yB = y + 12 + (bottom - y - 13) * t1;
+      const xAL = x - 18 - 18 * t0;
+      const xAR = x + 18 + 18 * t0;
+      const xBL = x - 18 - 18 * t1;
+      const xBR = x + 18 + 18 * t1;
+      braces += `<path d="M${xAL} ${yA} L${xBR} ${yB} M${xAR} ${yA} L${xBL} ${yB}" stroke="#6c4a2d" stroke-width="2.4" opacity=".7"/>`;
+    }
+    const deckLeft = isStart ? x - 52 : x - 38;
+    const deckRight = isStart ? x + 38 : x + 52;
+    const railX = isStart ? deckLeft + 3 : deckRight - 3;
+    return `
+      <g class="tower ${side}">
+        <ellipse cx="${x}" cy="${bottom + 2}" rx="47" ry="5.5" fill="#1e3c31" opacity=".18"/>
+        <path d="M${x - 18} ${y + 8} L${x - 37} ${bottom} M${x + 18} ${y + 8} L${x + 37} ${bottom}" stroke="#5f422c" stroke-width="7" stroke-linecap="round"/>
+        ${braces}
+        <rect x="${deckLeft}" y="${y}" width="${deckRight - deckLeft}" height="9" rx="2.5" fill="url(#woodgrain)" stroke="#68482d" stroke-width="1.2"/>
+        <rect x="${deckLeft + 2}" y="${y + 9}" width="${deckRight - deckLeft - 4}" height="3.5" fill="url(#hazard)" opacity=".82"/>
+        <path d="M${railX} ${y + 1} v-21 M${railX} ${y - 19} h${isStart ? 28 : -28}" stroke="#7d5834" stroke-width="2.2" stroke-linecap="round" opacity=".92"/>
+        <g transform="translate(${x}, ${y - 38})">
+          <rect x="-22" y="-8" width="44" height="16" rx="4" fill="#173a30" stroke="#f2c66d" stroke-width="1"/>
+          <text x="0" y="2.4" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.3" font-weight="900" letter-spacing=".11em" fill="#f2d58f">${isStart ? "LAUNCH" : "FINISH"}</text>
+        </g>
+        ${isStart ? `<g transform="translate(${x + 42}, ${y - 30})"><path d="M0 0h27l-6 5 6 5H0Z" fill="#e56f3d"/><path d="M0 0v28" stroke="#6c4a2d" stroke-width="2.2"/></g>` : ""}
+      </g>`;
+  }
+
+  function buildHeightTag(x, y, text, side) {
+    const width = 62;
+    return `<g class="height-pill" transform="translate(${x}, ${y})">
+      <rect x="${-width / 2}" y="-10" width="${width}" height="19" rx="8" fill="#fffdf7" opacity=".9" stroke="#b7c3b7" stroke-width=".8"/>
+      <circle cx="${-width / 2 + 8}" cy="-.5" r="2.4" fill="${side === "start" ? "#e56f3d" : "#5a8a74"}"/>
+      <text x="${-width / 2 + 14}" y="2.8" font-family="Arial, sans-serif" font-size="7.2" font-weight="800" fill="#3b5e51">${text}</text>
+    </g>`;
+  }
+
+  function updateTrolleyBody() {
+    const w = 24 + ((design.width - 0.3) / 0.9) * 22;
+    const h = 16 + ((design.height - 0.25) / 0.95) * 16;
+    els.trolleyBody.innerHTML = objectMarkup(design.shape, design.color, w, h, 1.2);
+  }
+
+  function setTrolleyPosition(fraction, distance) {
+    const y0 = GROUND - course.h0 * PX_PER_M;
+    const y1 = GROUND - course.h1 * PX_PER_M;
+    const x = X0 + (X1 - X0) * fraction;
+    const y = y0 + (y1 - y0) * fraction;
+    els.trolleyGroup.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
+    if (typeof distance === "number") {
+      els.wheelSpokes.setAttribute("transform", `rotate(${(distance * 160) % 360})`);
+    }
+    const line = document.getElementById("traveledLine");
+    if (line) {
+      line.setAttribute("x2", x.toFixed(2));
+      line.setAttribute("y2", y.toFixed(2));
+    }
+  }
+
+  function showTraveledLine() {
+    const line = document.getElementById("traveledLine");
+    if (line) line.setAttribute("opacity", "0.92");
+  }
+
+  function hideTraveledLine() {
+    const line = document.getElementById("traveledLine");
+    if (line) {
+      line.setAttribute("opacity", "0");
+      line.setAttribute("x2", X0);
+      line.setAttribute("y2", GROUND - course.h0 * PX_PER_M);
+    }
+    const flash = document.getElementById("gateFlash");
+    if (flash) {
+      flash.setAttribute("r", "0");
+      flash.setAttribute("opacity", "0");
+    }
+    const traveled = document.getElementById("traveledLine");
+    if (traveled) {
+      traveled.setAttribute("x2", X0);
+      traveled.setAttribute("y2", GROUND - course.h0 * PX_PER_M);
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+     Run flow
+     --------------------------------------------------------------------------- */
+  function setBuilderDisabled(disabled) {
+    $$("input, button", els.builder).forEach(control => { control.disabled = disabled; });
+    els.teacherBtn.disabled = disabled;
+  }
+
+  function resetMission() {
+    els.mission.classList.add("is-locked");
+    els.answerInput.value = "";
+    els.answerInput.disabled = true;
+    els.checkBtn.disabled = true;
+    els.checkBtn.textContent = "Check";
+    els.hintBtn.disabled = true;
+    els.hintBtn.style.display = "";
+    els.hintBtn.textContent = "Need a nudge?";
+    els.missionHelp.textContent = "Release the trolley to unlock this calculation.";
+    els.missionHelp.style.display = "";
+    els.feedback.hidden = true;
+    els.feedback.className = "feedback";
+    els.feedback.innerHTML = "";
+    state.attempts = 0;
+    state.hintLevel = 0;
+  }
+
+  function invalidateRun(message = "Change logged — release the trolley again.") {
+    if (state.phase === "running") return;
+    state.phase = "idle";
+    state.currentRun = null;
+    state.currentTrialId = null;
+    els.sceneStage.classList.remove("is-running", "is-finished", "is-stalled", "run-flash");
+    cancelAnimationFrame(state.animationFrame);
+    state.animationFrame = null;
+    els.speedHud.classList.remove("has-value");
+    els.speedValue.textContent = "—.——";
+    els.readingState.textContent = "Awaiting run";
+    els.readingState.classList.remove("is-live");
+    els.runBtnLabel.textContent = "Release trolley";
+    els.runBtn.disabled = false;
+    els.resetBtn.disabled = false;
+    els.consoleStatus.textContent = message;
+    els.readMass.innerHTML = `${fmt(design.mass, 1)} <span class="unit">kg</span>`;
+    els.readDrop.innerHTML = "—";
+    els.readSpeed.innerHTML = "—";
+    els.readTime.innerHTML = "—";
+    els.readMassCard.classList.remove("flash");
+    els.readDropCard.classList.remove("flash");
+    els.readSpeedCard.classList.remove("flash");
+    els.readTimeCard.classList.remove("flash");
+    resetMission();
+    setBuilderDisabled(false);
+    setTrolleyPosition(0, 0);
+    hideTraveledLine();
+    renderTrials();
+    updateTeacherIfOpen();
+  }
+
+  function runTrolley() {
+    if (state.phase === "running") return;
+    if (state.phase === "stalled") {
+      state.phase = "idle";
+      els.sceneStage.classList.remove("is-stalled");
+      els.consoleStatus.textContent = "Ready on the launch deck";
+    }
+    const result = simulate();
+    if (result.stalled) {
+      state.phase = "stalled";
+      state.currentRun = null;
+      state.currentTrialId = null;
+      resetMission();
+      els.sceneStage.classList.remove("is-running", "is-finished");
+      els.sceneStage.classList.add("is-stalled");
+      els.speedHud.classList.remove("has-value");
+      els.speedValue.textContent = "—.——";
+      els.readingState.textContent = "No run";
+      els.readingState.classList.remove("is-live");
+      els.readMass.innerHTML = `${fmt(design.mass, 1)} <span class="unit">kg</span>`;
+      els.readDrop.innerHTML = "—";
+      els.readSpeed.innerHTML = "—";
+      els.readTime.innerHTML = "—";
+      els.readMassCard.classList.remove("flash");
+      els.readDropCard.classList.remove("flash");
+      els.readSpeedCard.classList.remove("flash");
+      els.readTimeCard.classList.remove("flash");
+      els.runBtn.disabled = false;
+      els.runBtnLabel.textContent = "Try again";
+      els.resetBtn.disabled = false;
+      els.consoleStatus.textContent = "Stalled: friction wins before the trolley moves.";
+      setTrolleyPosition(0, 0);
+      hideTraveledLine();
+      toast(`The trolley is stuck — ${result.reason}. Reduce bearing drag or steepen the course.`, "warn");
+      return;
+    }
+
+    const trialId = `run-${Date.now()}`;
+    const run = Object.assign({}, result, {
+      trialId,
+      name: design.name.trim() || "Unnamed rider",
+      shapeId: design.shape,
+      shapeLabel: SHAPES[design.shape].label,
+      color: design.color,
+      bearingId: design.bearing,
+      bearingLabel: BEARINGS[design.bearing].label,
+      mass: design.mass,
+      width: design.width,
+      height: design.height,
+      h0: course.h0,
+      h1: course.h1,
+      span: course.span,
+      loss: result.totalLoss,
+      displayDrop: round(course.h0 - course.h1, 2),
+      displaySpeed: round(result.vFinal, 2),
+      displayTime: round(result.tFinal, 2)
+    });
+
+    state.currentRun = run;
+    state.currentTrialId = trialId;
+    state.phase = "running";
+    state.attempts = 0;
+    state.hintLevel = 0;
+    els.sceneStage.classList.remove("is-finished", "is-stalled", "run-flash");
+    els.sceneStage.classList.add("is-running");
+    els.runBtn.disabled = true;
+    els.runBtnLabel.innerHTML = '<span class="spinner" aria-hidden="true"></span>In motion…';
+    els.resetBtn.disabled = true;
+    els.readingState.textContent = "Measuring…";
+    els.readingState.classList.add("is-live");
+    els.consoleStatus.textContent = "Trolley released — finish gate is watching.";
+    els.speedHud.classList.remove("has-value");
+    els.speedValue.textContent = "—.——";
+    setBuilderDisabled(true);
+    resetMission();
+    showTraveledLine();
+    setTrolleyPosition(0, 0);
+    animateRun(run);
+  }
+
+  function animateRun(run) {
+    cancelAnimationFrame(state.animationFrame);
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const slow = els.slowmoToggle.checked;
+    let duration = reducedMotion ? 0.35 : clamp(run.tFinal * 0.82, 2.4, 7.2);
+    if (slow) duration *= 1.65;
+    duration = Math.min(duration, 11);
+    const startTime = performance.now();
+    const simulatedTotal = run.tFinal;
+
+    const frame = now => {
+      if (state.phase !== "running" || state.currentRun !== run) return;
+      const p = Math.min(1, (now - startTime) / (duration * 1000));
+      const simTime = p * simulatedTotal;
+      const distance = interpolateDistance(run.samples, simTime);
+      const fraction = clamp(distance / run.length, 0, 1);
+      setTrolleyPosition(fraction, distance);
+      if (p > 0.008) showTraveledLine();
+      const elapsed = simTime;
+      els.consoleStatus.textContent = p < 1
+        ? `In motion · ${elapsed.toFixed(1)} s simulated${slow ? " · slow-mo" : ""}`
+        : "Crossing the finish gate…";
+      if (p < 1) {
+        state.animationFrame = requestAnimationFrame(frame);
+      } else {
+        setTrolleyPosition(1, run.length);
+        finishRun(run);
+      }
+    };
+    state.animationFrame = requestAnimationFrame(frame);
+  }
+
+  function interpolateDistance(samples, t) {
+    if (!samples.length) return 0;
+    if (t <= samples[0].t) return samples[0].s;
+    if (t >= samples[samples.length - 1].t) return samples[samples.length - 1].s;
+    let low = 0;
+    let high = samples.length - 1;
+    while (low + 1 < high) {
+      const mid = (low + high) >> 1;
+      if (samples[mid].t <= t) low = mid;
+      else high = mid;
+    }
+    const a = samples[low];
+    const b = samples[high];
+    const span = b.t - a.t || 1;
+    const f = (t - a.t) / span;
+    return a.s + (b.s - a.s) * f;
+  }
+
+  function finishRun(run) {
+    if (state.phase !== "running") return;
+    state.phase = "finished";
+    cancelAnimationFrame(state.animationFrame);
+    state.animationFrame = null;
+    setTrolleyPosition(1, run.length);
+    showTraveledLine();
+
+    const trial = {
+      id: run.trialId,
+      name: run.name,
+      shapeLabel: run.shapeLabel,
+      shapeId: run.shapeId,
+      color: run.color,
+      mass: run.mass,
+      bearingLabel: run.bearingLabel,
+      h0: run.h0,
+      h1: run.h1,
+      drop: run.displayDrop,
+      span: run.span,
+      v: run.displaySpeed,
+      t: run.displayTime,
+      loss: run.loss,
+      wWire: run.wWire,
+      wAir: run.wAir,
+      answer: null,
+      solved: false
+    };
+    state.trials.push(trial);
+    state.currentTrialId = trial.id;
+
+    els.sceneStage.classList.remove("is-running", "is-stalled");
+    els.sceneStage.classList.add("is-finished");
+    els.sceneStage.classList.remove("run-flash");
+    void els.sceneStage.offsetWidth;
+    els.sceneStage.classList.add("run-flash");
+    setTimeout(() => {
+      if (state.phase === "finished") els.sceneStage.classList.remove("run-flash");
+    }, 900);
+
+    els.speedHud.classList.add("has-value");
+    els.speedValue.textContent = fmt(run.vFinal, 2);
+    els.readingState.textContent = "Run captured";
+    els.readingState.classList.add("is-live");
+    els.readMass.innerHTML = `${fmt(run.mass, 1)} <span class="unit">kg</span>`;
+    els.readDrop.innerHTML = `${fmt(run.drop, 2)} <span class="unit">m</span>`;
+    els.readSpeed.innerHTML = `${fmt(run.vFinal, 2)} <span class="unit">m/s</span>`;
+    els.readTime.innerHTML = `${fmt(run.tFinal, 2)} <span class="unit">s</span>`;
+    els.readMassCard.classList.remove("flash");
+    els.readDropCard.classList.remove("flash");
+    els.readSpeedCard.classList.remove("flash");
+    els.readTimeCard.classList.remove("flash");
+    void els.readMassCard.offsetWidth;
+    els.readMassCard.classList.add("flash");
+    els.readDropCard.classList.add("flash");
+    els.readSpeedCard.classList.add("flash");
+    els.readTimeCard.classList.add("flash");
+    els.runBtn.disabled = false;
+    els.runBtnLabel.textContent = "Run again";
+    els.resetBtn.disabled = false;
+    els.consoleStatus.textContent = "Run complete — photogate reading captured.";
+    setBuilderDisabled(false);
+    unlockMission(run);
+    renderTrials();
+    toast(`Photogate: ${fmt(run.vFinal, 2)} m/s over a ${fmt(run.drop, 2)} m drop.`);
+    updateTeacherIfOpen();
+  }
+
+  function unlockMission(run) {
+    els.mission.classList.remove("is-locked");
+    els.answerInput.disabled = false;
+    els.checkBtn.disabled = false;
+    els.hintBtn.disabled = false;
+    els.hintBtn.style.display = "";
+    els.missionHelp.textContent = "Use the rounded readings shown above.";
+    els.missionHelp.style.display = "";
+    els.answerInput.placeholder = "0.0";
+    state.attempts = 0;
+    state.hintLevel = 0;
+    els.feedback.hidden = true;
+    els.feedback.className = "feedback";
+    els.feedback.innerHTML = "";
+  }
+
+  function updateReadingsForRun(run) {
+    els.readMass.innerHTML = `${fmt(run.mass, 1)} <span class="unit">kg</span>`;
+    els.readDrop.innerHTML = `${fmt(run.drop, 2)} <span class="unit">m</span>`;
+    els.readSpeed.innerHTML = `${fmt(run.vFinal, 2)} <span class="unit">m/s</span>`;
+    els.readTime.innerHTML = `${fmt(run.tFinal, 2)} <span class="unit">s</span>`;
+  }
+
+  function resetTrolley() {
+    if (state.phase === "running") return;
+    if (state.phase === "stalled") {
+      state.phase = "idle";
+      els.sceneStage.classList.remove("is-stalled", "is-running", "is-finished");
+      els.runBtnLabel.textContent = "Release trolley";
+      els.consoleStatus.textContent = "Ready on the launch deck";
+    }
+    setTrolleyPosition(0, 0);
+    hideTraveledLine();
+    if (state.phase === "finished") {
+      els.consoleStatus.textContent = "Trolley returned — readings retained.";
+    }
+  }
+
+  /* ---------------------------------------------------------------------------
+     Answer checking
+     --------------------------------------------------------------------------- */
+  function checkAnswer() {
+    if (!state.currentRun || state.phase !== "finished") return;
+    const raw = els.answerInput.value.trim();
+    if (!raw) {
+      showFeedback("error", "Enter a value in joules before checking.");
+      els.answerInput.focus();
+      return;
+    }
+    const value = Number(raw);
+    if (!Number.isFinite(value)) {
+      showFeedback("error", "That doesn’t look like a number. Enter a positive value in joules.");
+      els.answerInput.focus();
+      return;
+    }
+    if (value < 0) {
+      showFeedback("error", "The work done by friction is negative, so enter its <strong>magnitude</strong> as a positive number.");
+      return;
+    }
+    const run = state.currentRun;
+    const trueLoss = run.loss;
+    const tolerance = Math.max(2, trueLoss * 0.045);
+    const delta = Math.abs(value - trueLoss);
+
+    if (delta <= tolerance) {
+      solveTrial(run, value);
+      return;
+    }
+
+    state.attempts += 1;
+    const initialPE = run.mass * G * run.drop;
+    const finalKE = 0.5 * run.mass * run.vFinal * run.vFinal;
+    if (state.attempts === 1) {
+      showFeedback("error", "Not quite. Start with the energy ledger: the trolley’s starting gravitational energy becomes kinetic energy plus dissipated energy. What is left over?");
+      state.hintLevel = 1;
+      els.hintBtn.textContent = "Need another nudge?";
+    } else if (state.attempts === 2) {
+      showFeedback("error", `Try calculating the two energies separately. Initial gravitational energy is m g Δh; final kinetic energy is ½ m v². The difference is the total dissipated by friction and air. Your answer is ${delta > 8 ? "some way" : "a little"} off.`);
+      state.hintLevel = 2;
+    } else {
+      showFeedback("error", `Check your arithmetic: initial gravitational energy ≈ <span class="mathline">${fmt(initialPE, 1)} J</span>; final kinetic energy ≈ <span class="mathline">${fmt(finalKE, 1)} J</span>. The energy that left the system is the difference.`);
+      state.hintLevel = 2;
+    }
+    els.answerInput.focus();
+    els.answerInput.select();
+  }
+
+  function solveTrial(run, answer) {
+    const pair = state.trials.find(trial => trial.id === run.trialId);
+    if (pair) {
+      pair.answer = answer;
+      pair.solved = true;
+    }
+    const wWire = run.wWire;
+    const wAir = run.wAir;
+    const total = wWire + wAir || 1;
+    const wirePct = (wWire / total) * 100;
+    const airPct = (wAir / total) * 100;
+    els.checkBtn.disabled = true;
+    els.checkBtn.textContent = "Checked ✓";
+    els.answerInput.disabled = true;
+    els.hintBtn.disabled = true;
+    els.hintBtn.style.display = "none";
+    els.missionHelp.style.display = "none";
+    els.feedback.hidden = false;
+    els.feedback.className = "feedback success";
+    els.feedback.innerHTML = `
+      <strong>✓ Energy audit complete</strong>
+      Your total matches the model within measurement precision. The hidden split is:
+      <div class="loss-split">
+        <div class="loss-line">
+          <span>Wire friction</span><b>${fmt(wWire, 1)} J · ${fmt(wirePct, 0)}%</b>
+          <span class="bar"><i style="width:${wirePct.toFixed(1)}%"></i></span>
+        </div>
+        <div class="loss-line air">
+          <span>Air resistance</span><b>${fmt(wAir, 1)} J · ${fmt(airPct, 0)}%</b>
+          <span class="bar"><i style="width:${airPct.toFixed(1)}%"></i></span>
+        </div>
+      </div>
+      <span class="fine">The measurements alone cannot separate these two losses — this model uses the rider’s shape, size, mass, and bearings.</span>
+    `;
+    els.readingState.textContent = "Analysis complete";
+    renderTrials();
+    updateTeacherIfOpen();
+    toast("Nice work — your energy audit matches the model.");
+  }
+
+  function showFeedback(type, html) {
+    els.feedback.hidden = false;
+    els.feedback.className = `feedback ${type}`;
+    els.feedback.innerHTML = html;
+  }
+
+  function showHint() {
+    if (!state.currentRun || state.phase !== "finished") return;
+    const run = state.currentRun;
+    state.hintLevel = Math.min(3, state.hintLevel + 1);
+    if (state.hintLevel === 1) {
+      showFeedback("", "The trolley starts from rest, so its initial kinetic energy is zero. All the energy it starts with is gravitational potential energy: <span class=\"mathline\">m g Δh</span>.");
+    } else if (state.hintLevel === 2) {
+      showFeedback("", "Final kinetic energy is <span class=\"mathline\">½ m v²</span>. The difference between the starting energy and the final energy is the energy removed by friction and air.");
+    } else {
+      const pe = run.mass * G * run.drop;
+      const ke = 0.5 * run.mass * run.vFinal * run.vFinal;
+      showFeedback("", `The height drop is ${fmt(run.drop, 2)} m, so <span class="mathline">m g Δh = ${fmt(run.mass, 1)} × 9.81 × ${fmt(run.drop, 2)}</span>. The final kinetic energy is <span class="mathline">½ × ${fmt(run.mass, 1)} × ${fmt(run.vFinal, 2)}²</span>. Subtract, keeping the positive difference.`);
+    }
+    els.answerInput.focus();
+  }
+
+  /* ---------------------------------------------------------------------------
+     Trial log
+     --------------------------------------------------------------------------- */
+  function renderTrials() {
+    const empty = state.trials.length === 0;
+    els.tableWrap.classList.toggle("is-empty", empty);
+    els.exportBtn.disabled = empty;
+    els.clearBtn.disabled = empty;
+    if (empty) {
+      els.trialBody.innerHTML = "";
+      return;
+    }
+    els.trialBody.innerHTML = state.trials.map((trial, index) => {
+      const active = trial.id === state.currentTrialId;
+      let statusClass = "unused";
+      let statusText = "Not analyzed";
+      if (trial.solved) {
+        statusClass = "solved";
+        statusText = "Checked";
+      } else if (active && state.phase === "finished") {
+        statusClass = "active";
+        statusText = "Awaiting answer";
+      } else if (active) {
+        statusClass = "ready";
+        statusText = "Ready";
+      }
+      return `<tr class="${active ? "is-active" : ""}">
+        <td class="trial-num">${String(index + 1).padStart(2, "0")}</td>
+        <td>
+          <div class="rider-cell">
+            <span class="rider-dot" style="background:${escapeHTML(trial.color)}"></span>
+            <div><b>${escapeHTML(trial.name)}</b><small>${escapeHTML(trial.shapeLabel)} · ${escapeHTML(trial.bearingLabel)}</small></div>
+          </div>
+        </td>
+        <td class="table-num">${fmt(trial.mass, 1)} kg</td>
+        <td class="table-num">${fmt(trial.drop, 2)} m</td>
+        <td class="table-num">${fmt(trial.v, 2)} m/s</td>
+        <td class="table-num">${trial.solved ? `${fmt(trial.answer, 1)} J` : "—"}</td>
+        <td><span class="badge ${statusClass}">${statusText}</span></td>
+      </tr>`;
+    }).join("");
+  }
+
+  function clearTrials() {
+    if (!state.trials.length) return;
+    if (state.phase === "running") {
+      toast("Wait for the trolley to finish before clearing the notebook.", "warn");
+      return;
+    }
+    if (!window.confirm("Clear every trial from the lab notebook? This cannot be undone.")) return;
+    state.trials = [];
+    state.currentTrialId = null;
+    if (state.currentRun) {
+      invalidateRun("Notebook cleared — release the trolley for a fresh run.");
+    } else {
+      renderTrials();
+    }
+    toast("Trial log cleared.");
+  }
+
+  function exportTrials() {
+    if (!state.trials.length) return;
+    const header = ["trial","rider","shape","bearing","mass_kg","start_height_m","finish_height_m","drop_m","span_m","final_speed_mps","run_time_s","student_answer_J","status"];
+    const rows = state.trials.map((trial, index) => [
+      index + 1,
+      trial.name,
+      trial.shapeLabel,
+      trial.bearingLabel,
+      fmt(trial.mass, 1),
+      fmt(trial.h0, 2),
+      fmt(trial.h1, 2),
+      fmt(trial.drop, 2),
+      fmt(trial.span, 1),
+      fmt(trial.v, 2),
+      fmt(trial.t, 2),
+      trial.solved ? fmt(trial.answer, 1) : "",
+      trial.solved ? "checked" : "not analyzed"
+    ]);
+    const csv = [header, ...rows].map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "zipline-lab-trials.csv";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("Trial log exported as CSV.");
+  }
+
+  /* ---------------------------------------------------------------------------
+     Instructor model
+     --------------------------------------------------------------------------- */
+  function updateTeacherIfOpen() {
+    if (els.teacherDialog.open) renderTeacherContent();
+  }
+
+  function renderTeacherContent() {
+    const specs = getSpecs();
+    const run = state.currentRun;
+    const angle = specs.theta * 180 / Math.PI;
+    let runMarkup = "";
+    if (run) {
+      const wWire = run.wWire;
+      const wAir = run.wAir;
+      const pe = run.mass * G * run.drop;
+      const ke = 0.5 * run.mass * run.vFinal * run.vFinal;
+      const total = wWire + wAir || 1;
+      const wirePct = (wWire / total) * 100;
+      const airPct = (wAir / total) * 100;
+      runMarkup = `
+        <div class="modal-section">
+          <h3>Current run · energy ledger</h3>
+          <div class="model-summary">
+            <div class="model-stat"><span>Final speed</span><b>${fmt(run.vFinal, 2)} <small>m/s</small></b></div>
+            <div class="model-stat"><span>Run time</span><b>${fmt(run.tFinal, 2)} <small>s</small></b></div>
+            <div class="model-stat"><span>Total loss</span><b>${fmt(run.loss, 1)} <small>J</small></b></div>
+          </div>
+          <table class="model-table">
+            <thead><tr><th>Energy term</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>Initial gravitational PE · m g Δh</td><td>${fmt(pe, 1)} J</td></tr>
+              <tr><td>Final kinetic energy · ½ m v²</td><td>${fmt(ke, 1)} J</td></tr>
+              <tr><td>Wire friction · μ m g × span</td><td>${fmt(wWire, 1)} J</td></tr>
+              <tr><td>Air resistance · energy-balance residual</td><td>${fmt(wAir, 1)} J</td></tr>
+              <tr><td><strong>Total dissipated</strong></td><td><strong>${fmt(run.loss, 1)} J</strong></td></tr>
+            </tbody>
+          </table>
+          <div class="model-split">
+            <div class="model-split-line"><span>Wire friction share</span><b>${fmt(wirePct, 1)}%</b></div>
+            <div class="model-split-line"><span>Air resistance share</span><b>${fmt(airPct, 1)}%</b></div>
+            <div class="model-split-bar"><i class="wire" style="width:${wirePct.toFixed(2)}%"></i><i class="air" style="width:${airPct.toFixed(2)}%"></i></div>
+          </div>
+        </div>
+        <div class="model-section">
+          <h3>Worked model</h3>
+          <div class="equation-block"><span>Wire friction</span>f<sub>k</sub> = μ<sub>eff</sub> m g cos θ<br>W<sub>wire</sub> = f<sub>k</sub> L = μ<sub>eff</sub> m g × span</div>
+          <div class="equation-block"><span>Air resistance</span>F<sub>drag</sub> = ½ ρ C<sub>d</sub> A v²<br>W<sub>air</sub> = m g Δh − ½ m v² − W<sub>wire</sub><br><span style="color:var(--muted);font-size:9px">drag law shapes the motion; work recovered from the energy ledger</span></div>
+          <div class="equation-block"><span>Model inputs</span>C<sub>d</sub> = ${fmt(specs.cd, 2)} · A = ${fmt(specs.area, 3)} m² · μ = ${fmt(specs.mu, 3)}<br>θ = ${fmt(angle, 2)}° · L = ${fmt(specs.length, 2)} m · k = ½ρC<sub>d</sub>A = ${fmt(specs.k, 4)}</div>
+          <p style="margin-top:10px">The acceleration is integrated numerically: <strong>a = g sin θ − μg cos θ − (½ρC<sub>d</sub>A/m)v²</strong>. The final speed comes from that motion. The wire work is fixed by μ and the span; the air work is the remaining loss, so W<sub>wire</sub> + W<sub>air</sub> = m g Δh − ½ m v² exactly.</p>
+        </div>
+      `;
+    } else {
+      runMarkup = `
+        <div class="model-section">
+          <h3>Current run</h3>
+          <div class="model-warning">No completed run is loaded. Release the trolley to populate the hidden energy ledger. The design coefficients below are live.</div>
+        </div>
+      `;
+    }
+
+    els.teacherContent.innerHTML = `
+      <div class="model-section">
+        <h3>Live model inputs</h3>
+        <table class="model-table">
+          <thead><tr><th>Quantity</th><th>Value</th></tr></thead>
+          <tbody>
+            <tr><td>Mass · m</td><td>${fmt(specs.mass, 1)} kg</td></tr>
+            <tr><td>Body · C<sub>d</sub></td><td>${fmt(specs.cd, 2)} (${escapeHTML(specs.shape.label)})</td></tr>
+            <tr><td>Frontal area · A</td><td>${fmt(specs.area, 3)} m²</td></tr>
+            <tr><td>Bearing μ<sub>eff</sub></td><td>${fmt(specs.mu, 3)} (${escapeHTML(specs.bearing.label)})</td></tr>
+            <tr><td>Slope · θ</td><td>${fmt(angle, 2)}°</td></tr>
+            <tr><td>Height drop · Δh</td><td>${fmt(specs.drop, 2)} m</td></tr>
+            <tr><td>Cable length · L</td><td>${fmt(specs.length, 2)} m</td></tr>
+            <tr><td>Gravity · g</td><td>9.81 m/s²</td></tr>
+            <tr><td>Air density · ρ</td><td>1.225 kg/m³</td></tr>
+          </tbody>
+        </table>
+      </div>
+      ${runMarkup}
+      <div class="model-callout"><strong>Assessment note:</strong> The student-facing measurements reveal only the total of wire and air losses. The success panel reveals the split after a correct answer; this instructor view reveals it at any time.</div>
+    `;
+  }
+
+  function openTeacherDialog() {
+    if (state.phase === "running") {
+      toast("Finish the run before opening the model view.", "warn");
+      return;
+    }
+    renderTeacherContent();
+    els.teacherDialog.showModal();
+  }
+
+  /* ---------------------------------------------------------------------------
+     Randomizer
+     --------------------------------------------------------------------------- */
+  function randomizeDesign() {
+    const shapeKeys = Object.keys(SHAPES);
+    const bearingKeys = Object.keys(BEARINGS);
+    design.shape = shapeKeys[Math.floor(Math.random() * shapeKeys.length)];
+    design.bearing = bearingKeys[Math.floor(Math.random() * bearingKeys.length)];
+    design.mass = round(2 + Math.random() * 18, 1);
+    design.width = round(0.35 + Math.random() * 0.8, 2);
+    design.height = round(0.3 + Math.random() * 0.8, 2);
+    design.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+    design.name = NAMES[Math.floor(Math.random() * NAMES.length)];
+    updateDesignUI();
+    invalidateRun("New rider loaded — release the trolley when ready.");
+    toast(`Random rider: ${design.name}.`);
+  }
+
+  /* ---------------------------------------------------------------------------
+     Toast + dialogs
+     --------------------------------------------------------------------------- */
+  function toast(message, tone = "") {
+    els.toast.textContent = message;
+    els.toast.className = `toast show ${tone}`.trim();
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      els.toast.classList.remove("show");
+    }, 3400);
+  }
+
+  function openDialog(dialog) {
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function wireDialogs() {
+    $$("[data-close]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const dialog = document.getElementById(btn.dataset.close);
+        if (dialog) dialog.close();
+      });
+    });
+    [els.helpDialog, els.teacherDialog].forEach(dialog => {
+      dialog.addEventListener("click", event => {
+        if (event.target === dialog) dialog.close();
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------------------------
+     Events
+     --------------------------------------------------------------------------- */
+  function bindEvents() {
+    els.shapeGrid.addEventListener("click", event => {
+      const button = event.target.closest(".shape-btn");
+      if (!button || button.disabled) return;
+      design.shape = button.dataset.shape;
+      updateDesignUI();
+      invalidateRun("Body shape changed — release the trolley for a fresh run.");
+    });
+
+    els.bearingGrid.addEventListener("click", event => {
+      const button = event.target.closest(".bearing-btn");
+      if (!button || button.disabled) return;
+      design.bearing = button.dataset.bearing;
+      updateDesignUI();
+      invalidateRun("Bearings changed — release the trolley for a fresh run.");
+    });
+
+    els.colorRow.addEventListener("click", event => {
+      const button = event.target.closest(".swatch");
+      if (!button || button.disabled) return;
+      design.color = button.dataset.color;
+      updateDesignUI();
+      // Colour is cosmetic: do not invalidate a completed run.
+    });
+
+    els.massRange.addEventListener("input", () => {
+      design.mass = Number(els.massRange.value);
+      els.massOut.textContent = `${fmt(design.mass, 1)} kg`;
+      els.readMass.innerHTML = `${fmt(design.mass, 1)} <span class="unit">kg</span>`;
+      syncRangeFill(els.massRange);
+      invalidateRun("Mass changed — release the trolley for a fresh run.");
+    });
+
+    els.widthRange.addEventListener("input", () => {
+      design.width = Number(els.widthRange.value);
+      els.widthOut.textContent = `${fmt(design.width, 2)} m`;
+      syncRangeFill(els.widthRange);
+      updatePreview();
+      updateTrolleyBody();
+      invalidateRun("Front area changed — release the trolley for a fresh run.");
+    });
+
+    els.heightRange.addEventListener("input", () => {
+      design.height = Number(els.heightRange.value);
+      els.heightOut.textContent = `${fmt(design.height, 2)} m`;
+      syncRangeFill(els.heightRange);
+      updatePreview();
+      updateTrolleyBody();
+      invalidateRun("Front area changed — release the trolley for a fresh run.");
+    });
+
+    els.riderName.addEventListener("input", () => {
+      design.name = els.riderName.value.slice(0, 22);
+    });
+
+    els.startRange.addEventListener("input", () => {
+      course.h0 = Number(els.startRange.value);
+      updateCourseUI();
+      const finishMax = Math.max(END_MIN, course.h0 - 1.5);
+      if (course.h1 > finishMax) {
+        course.h1 = finishMax;
+        els.finishRange.value = String(finishMax);
+        updateCourseUI();
+      }
+      invalidateRun("Course changed — release the trolley for a fresh run.");
+    });
+
+    els.finishRange.addEventListener("input", () => {
+      course.h1 = Number(els.finishRange.value);
+      updateCourseUI();
+      invalidateRun("Course changed — release the trolley for a fresh run.");
+    });
+
+    els.spanRange.addEventListener("input", () => {
+      course.span = Number(els.spanRange.value);
+      updateCourseUI();
+      invalidateRun("Course changed — release the trolley for a fresh run.");
+    });
+
+    $$(".preset").forEach(button => {
+      button.addEventListener("click", () => {
+        const preset = button.dataset.preset;
+        if (preset === "classic") {
+          course.h0 = 12;
+          course.h1 = 2.5;
+          course.span = 30;
+        } else if (preset === "steep") {
+          course.h0 = 14;
+          course.h1 = 4.5;
+          course.span = 22;
+        } else {
+          course.h0 = 10;
+          course.h1 = 3;
+          course.span = 40;
+        }
+        els.startRange.value = String(course.h0);
+        els.finishRange.value = String(course.h1);
+        els.spanRange.value = String(course.span);
+        updateCourseUI();
+        invalidateRun(`${button.textContent.trim()} course loaded — release the trolley.`);
+      });
+    });
+
+    els.randomizeBtn.addEventListener("click", randomizeDesign);
+    els.runBtn.addEventListener("click", runTrolley);
+    els.resetBtn.addEventListener("click", resetTrolley);
+    els.checkBtn.addEventListener("click", checkAnswer);
+    els.hintBtn.addEventListener("click", showHint);
+    els.answerInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (!els.checkBtn.disabled) checkAnswer();
+      }
+    });
+
+    els.exportBtn.addEventListener("click", exportTrials);
+    els.clearBtn.addEventListener("click", clearTrials);
+
+    els.helpBtn.addEventListener("click", () => openDialog(els.helpDialog));
+    els.teacherBtn.addEventListener("click", openTeacherDialog);
+
+    els.helpDialog.addEventListener("close", () => {});
+    els.teacherDialog.addEventListener("close", () => {});
+  }
+
+  /* ---------------------------------------------------------------------------
+     Boot
+     --------------------------------------------------------------------------- */
+  function init() {
+    cacheElements();
+    bindEvents();
+    wireDialogs();
+
+    // Seed the course sliders before the first render.
+    els.startRange.value = String(course.h0);
+    els.finishRange.value = String(course.h1);
+    els.spanRange.value = String(course.span);
+    els.massRange.value = String(design.mass);
+    els.widthRange.value = String(design.width);
+    els.heightRange.value = String(design.height);
+    els.riderName.value = design.name;
+
+    updateDesignUI();
+    updateCourseUI();
+    els.finishRange.max = String(Math.max(END_MIN, course.h0 - 1.5));
+    els.finishRange.value = String(course.h1);
+    syncRangeFill(els.finishRange);
+    renderTrials();
+    resetMission();
+    setTrolleyPosition(0, 0);
+    hideTraveledLine();
+
+    // Update the window title with the current course for print/save clarity.
+    document.title = "Ridgeline · Zipline Energy Lab";
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

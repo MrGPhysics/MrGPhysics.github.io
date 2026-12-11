@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tower Launch: Honors Physics Challenge</title>
+  <!-- Tailwind CSS for clean, responsive UI -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter & JetBrains Mono fonts with system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --accent-blue: #2563eb;
+      --accent-amber: #d97706;
+      --accent-emerald: #059669;
+      --accent-rose: #e11d48;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    /* Crisp blueprint-inspired canvas container */
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      background: linear-gradient(180deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+
+    canvas#simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Tactile launch button */
+    .btn-launch {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+    }
+    .btn-launch:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-launch:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-launch:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Smooth modal fade-in */
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.96) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-pop {
+      animation: modalPop 0.18s ease-out forwards;
+    }
+
+    /* Hide number input spinners for cleaner numeric entry */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Print styling for clean Lab Report PDF/Printout */
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #reportModal, #reportModal * {
+        visibility: visible;
+      }
+      #reportModal {
+        position: absolute;
+        inset: 0;
+        background: white !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #reportCardContent {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center shadow-inner shrink-0">
+          <!-- Inline SVG Launcher Icon -->
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20h16" />
+            <path d="M6 20V10h4v10" />
+            <path d="M10 11l7-5" />
+            <circle cx="19" cy="5" r="2" fill="currentColor" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight leading-tight">Tower Launch</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 font-medium">Honors Physics Energy &amp; Projectile Lab</p>
+        </div>
+      </div>
+
+      <!-- Live HUD Stats (visible during active session) -->
+      <div id="headerHud" class="hidden items-center gap-2 sm:gap-4 text-xs sm:text-sm">
+        <div class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+          <span class="text-slate-400 font-medium">Round</span>
+          <span id="hudRound" class="font-mono-num font-bold text-white">1/5</span>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+          <span class="text-slate-400 font-medium">Score</span>
+          <span id="hudScore" class="font-mono-num font-bold text-emerald-400">0</span>
+        </div>
+        <div class="bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-1.5">
+          <span class="text-slate-400 font-medium">Streak</span>
+          <span id="hudStreak" class="font-mono-num font-bold text-amber-400">0 (1x)</span>
+        </div>
+      </div>
+
+      <!-- Utility Controls -->
+      <div class="flex items-center gap-2">
+        <button id="btnFormulaSheet" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-semibold text-blue-300 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+          </svg>
+          <span>Formula Sheet</span>
+        </button>
+
+        <button id="btnMute" type="button" title="Toggle Sound Effects" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 transition" aria-label="Toggle Sound">
+          <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+          <svg id="iconSoundOff" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <line x1="23" y1="9" x2="17" y2="15" />
+            <line x1="17" y1="9" x2="23" y2="15" />
+          </svg>
+        </button>
+
+        <button id="btnEndSession" type="button" class="hidden px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-xs sm:text-sm font-semibold text-white transition">
+          End Session
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== START / SETUP SCREEN ==================== -->
+  <main id="startScreen" class="flex-1 flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 p-6 sm:p-8 text-white">
+        <span class="inline-block px-2.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/30 text-blue-200 text-xs font-semibold uppercase tracking-wider mb-3">
+          Conservation of Energy &bull; 2D Kinematics
+        </span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Tower Launch Challenge</h2>
+        <p class="mt-2 text-slate-300 text-sm sm:text-base leading-relaxed">
+          Calculate the exact spring compression <span class="font-mono-num font-bold text-white">x</span> (in cm) required to launch a ball from a tower of height <span class="font-mono-num font-bold text-white">H</span> and hit a target at distance <span class="font-mono-num font-bold text-white">D</span>. Every shot is a brand-new problem&mdash;no guessing, no trajectory previews.
+        </p>
+      </div>
+
+      <div class="p-6 sm:p-8 space-y-6">
+        <!-- Student Name -->
+        <div>
+          <label for="inputStudentName" class="block text-sm font-bold text-slate-700 mb-1.5">
+            Student Name <span class="text-slate-400 font-normal">(displayed on your final Lab Report)</span>
+          </label>
+          <input id="inputStudentName" type="text" maxlength="40" placeholder="e.g., Alex Rivera (optional)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none text-slate-900 font-medium transition" />
+        </div>
+
+        <!-- Level / Difficulty Selector -->
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Select Difficulty Mode</label>
+          <div id="modeGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button type="button" data-mode="level1" class="mode-btn text-left p-3.5 rounded-xl border-2 border-blue-600 bg-blue-50/70 transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">Level 1: Horizontal</span>
+                <span class="text-xs font-mono-num font-bold text-blue-700 bg-blue-100 px-2 py-0.5 rounded-md">&theta; = 0&deg;</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Horizontal launches from height H. Ideal for energy + horizontal projectiles.</p>
+            </button>
+
+            <button type="button" data-mode="level2" class="mode-btn text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">Level 2: Angled</span>
+                <span class="text-xs font-mono-num font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-md">15&deg;&ndash;40&deg;</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Upward angled launches from the tower. Requires 2D quadratic kinematics.</p>
+            </button>
+
+            <button type="button" data-mode="level3" class="mode-btn text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">Level 3: Honors Mastery</span>
+                <span class="text-xs font-mono-num font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md">20&deg;&ndash;55&deg;</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Steeper angles, wider ranges, and tighter bullseye tolerances (&plusmn;0.25 m).</p>
+            </button>
+
+            <button type="button" data-mode="progressive" class="mode-btn text-left p-3.5 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white transition">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-900 text-sm">Progressive Lab</span>
+                <span class="text-xs font-mono-num font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md">L1 &rarr; L3</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Starts at Level 1 and automatically advances every 3 successful hits.</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- Session Length Selector -->
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Session Length</label>
+          <div id="lengthGrid" class="grid grid-cols-3 gap-3">
+            <button type="button" data-rounds="5" class="length-btn py-2.5 px-3 rounded-xl border-2 border-blue-600 bg-blue-50/70 font-bold text-sm text-blue-900 transition">
+              5 Rounds
+            </button>
+            <button type="button" data-rounds="10" class="length-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-bold text-sm text-slate-700 transition">
+              10 Rounds
+            </button>
+            <button type="button" data-rounds="0" class="length-btn py-2.5 px-3 rounded-xl border-2 border-slate-200 hover:border-slate-300 bg-white font-bold text-sm text-slate-700 transition">
+              Practice (Endless)
+            </button>
+          </div>
+        </div>
+
+        <!-- Start Button -->
+        <button id="btnStartGame" type="button" class="btn-launch w-full py-3.5 rounded-xl text-white font-extrabold text-base tracking-wide flex items-center justify-center gap-2">
+          <span>Start Physics Challenge</span>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+            <polyline points="12 5 19 12 12 19" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MAIN GAMEPLAY WORKSPACE ==================== -->
+  <main id="gameScreen" class="hidden flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 flex flex-col gap-4">
+
+    <!-- Top Parameter Cards Row -->
+    <section aria-label="Problem Parameters" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tower Height (H)</div>
+        <div id="valH" class="font-mono-num text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">-- m</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Target Dist (D)</div>
+        <div id="valD" class="font-mono-num text-lg sm:text-xl font-extrabold text-rose-600 mt-0.5">-- m</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Ball Mass (m)</div>
+        <div id="valM" class="font-mono-num text-lg sm:text-xl font-extrabold text-slate-900 mt-0.5">-- kg</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Spring Const (k)</div>
+        <div id="valK" class="font-mono-num text-lg sm:text-xl font-extrabold text-blue-700 mt-0.5">-- N/m</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Launch Angle (&theta;)</div>
+        <div id="valTheta" class="font-mono-num text-lg sm:text-xl font-extrabold text-amber-600 mt-0.5">0&deg;</div>
+      </div>
+      <div class="bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Gravity (g)</div>
+        <div class="font-mono-num text-lg sm:text-xl font-extrabold text-slate-700 mt-0.5">9.8 m/s&sup2;</div>
+      </div>
+    </section>
+
+    <!-- Interactive Simulation Canvas -->
+    <section class="canvas-shell h-[320px] sm:h-[400px] lg:h-[440px]">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- Level Badge Overlay (Top Left) -->
+      <div class="absolute top-3 left-3 flex items-center gap-2 pointer-events-none">
+        <span id="badgeLevel" class="px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-xs font-bold shadow">
+          Level 1: Horizontal
+        </span>
+        <span id="badgeTolerance" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200 text-slate-700 text-xs font-mono-num font-semibold shadow-sm">
+          Bullseye: &plusmn;0.40 m
+        </span>
+      </div>
+
+      <!-- Live Telemetry Overlay during Flight (Top Right) -->
+      <div id="telemetryBox" class="hidden absolute top-3 right-3 bg-slate-900/90 text-white rounded-xl px-3.5 py-2 text-xs font-mono-num shadow-lg border border-slate-700 space-y-0.5 pointer-events-none">
+        <div class="flex justify-between gap-4"><span class="text-slate-400">t:</span><span id="telTime">0.00 s</span></div>
+        <div class="flex justify-between gap-4"><span class="text-slate-400">x:</span><span id="telX">0.00 m</span></div>
+        <div class="flex justify-between gap-4"><span class="text-slate-400">y:</span><span id="telY">0.00 m</span></div>
+        <div class="flex justify-between gap-4"><span class="text-slate-400">|v|:</span><span id="telV">0.00 m/s</span></div>
+      </div>
+    </section>
+
+    <!-- Controls & Result Bar (Outside Canvas) -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+
+        <!-- Spring Compression Input Form -->
+        <form id="launchForm" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1">
+          <div class="flex-1 max-w-md">
+            <label for="inputCompression" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+              Calculated Spring Compression (x)
+            </label>
+            <div class="relative flex items-center">
+              <input
+                id="inputCompression"
+                type="number"
+                step="0.01"
+                min="0.1"
+                max="500"
+                placeholder="Enter value in cm..."
+                autocomplete="off"
+                class="font-mono-num w-full pl-4 pr-14 py-2.5 rounded-xl border-2 border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 outline-none text-lg font-bold text-slate-900 transition"
+              />
+              <span class="absolute right-3.5 text-sm font-mono-num font-bold text-slate-500 select-none">cm</span>
+            </div>
+            <p id="inputErrorMsg" class="hidden text-xs text-rose-600 font-semibold mt-1"></p>
+          </div>
+
+          <button id="btnLaunch" type="submit" class="btn-launch sm:mt-5 px-7 py-3 rounded-xl text-white font-extrabold text-base tracking-wide flex items-center justify-center gap-2 shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="5 3 19 12 5 21 5 3" />
+            </svg>
+            <span>LAUNCH</span>
+          </button>
+        </form>
+
+        <!-- Post-Shot Action & Result Banner -->
+        <div id="resultBanner" class="hidden flex-1 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-3.5 rounded-xl border">
+          <div>
+            <div id="resultTitle" class="font-extrabold text-base sm:text-lg leading-tight"></div>
+            <div id="resultDetail" class="text-xs sm:text-sm font-medium mt-0.5"></div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+            <button id="btnShowSolution" type="button" class="flex-1 sm:flex-none px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs sm:text-sm font-bold transition">
+              Worked Solution
+            </button>
+            <button id="btnNextChallenge" type="button" class="flex-1 sm:flex-none px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+              <span id="btnNextText">Next Challenge</span>
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FORMULA SHEET MODAL ==================== -->
+  <div id="formulaModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="modal-pop bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Honors Physics Reference Sheet</h3>
+          <p class="text-xs text-slate-400">Ideal Mechanics &bull; Neglect Air Resistance &amp; Barrel Height Change</p>
+        </div>
+        <button id="closeFormulaModal" type="button" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition" aria-label="Close Formula Sheet">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+        <!-- Energy -->
+        <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4">
+          <h4 class="font-bold text-blue-900 mb-1.5">1. Conservation of Mechanical Energy (Spring &rarr; Launch)</h4>
+          <div class="font-mono-num text-base font-bold text-slate-900 bg-white rounded-lg p-3 border border-blue-100 text-center">
+            &frac12; k x&sup2; = &frac12; m v<sub>0</sub>&sup2; &nbsp;&nbsp;&rArr;&nbsp;&nbsp; x = v<sub>0</sub> &radic;(m / k)
+          </div>
+          <p class="text-xs text-slate-600 mt-2">
+            *Assumes massless spring, frictionless barrel, and neglects the small vertical height change inside the barrel during decompression. Remember to convert <strong>meters (m)</strong> to <strong>centimeters (cm)</strong>: <span class="font-mono-num font-bold">1 m = 100 cm</span>.
+          </p>
+        </div>
+
+        <!-- Kinematics -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <h4 class="font-bold text-slate-900 mb-1.5">2. 2D Projectile Kinematics</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono-num text-xs sm:text-sm">
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+              <span class="text-slate-400 block text-[11px] font-sans font-semibold">Horizontal Position</span>
+              <strong>D = (v<sub>0</sub> cos&theta;) &middot; t</strong>
+            </div>
+            <div class="bg-white p-2.5 rounded-lg border border-slate-200">
+              <span class="text-slate-400 block text-[11px] font-sans font-semibold">Vertical Position (lands at y = 0)</span>
+              <strong>0 = H + (v<sub>0</sub> sin&theta;)t &minus; &frac12;gt&sup2;</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Launch Speed Equations -->
+        <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-4 space-y-3">
+          <h4 class="font-bold text-amber-950">3. Solving for Required Launch Speed (v<sub>0</sub>)</h4>
+          <div class="bg-white p-3 rounded-lg border border-amber-100">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-1">Level 1: Horizontal Launch (&theta; = 0&deg;)</div>
+            <div class="font-mono-num text-sm font-bold text-slate-900">
+              t = &radic;(2H / g) &nbsp;&nbsp;and&nbsp;&nbsp; v<sub>0</sub> = D / t
+            </div>
+          </div>
+          <div class="bg-white p-3 rounded-lg border border-amber-100">
+            <div class="text-xs font-bold text-slate-500 uppercase mb-1">Level 2 &amp; 3: Angled Launch (&theta; &gt; 0&deg;)</div>
+            <div class="font-mono-num text-sm font-bold text-slate-900">
+              v<sub>0</sub> = &radic;[ (g &middot; D&sup2;) / (2 cos&sup2;&theta; &middot; (H + D tan&theta;)) ]
+            </div>
+          </div>
+        </div>
+
+        <!-- Constants -->
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-200">
+          <span><strong>Constant:</strong> g = 9.8 m/s&sup2;</span>
+          <span><strong>Units:</strong> H, D in m &bull; m in kg &bull; k in N/m &bull; x in cm</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== WORKED SOLUTION MODAL ==================== -->
+  <div id="solutionModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="modal-pop bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden my-auto">
+      <div id="solutionHeader" class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Worked Solution Breakdown</h3>
+          <p id="solutionSubtitle" class="text-xs text-slate-300">Step-by-step physics analysis for this setup</p>
+        </div>
+        <button id="closeSolutionModal" type="button" class="p-1.5 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition" aria-label="Close Solution">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="solutionBody" class="p-6 space-y-4 text-sm text-slate-700 max-h-[75vh] overflow-y-auto">
+        <!-- Populated dynamically via JS -->
+      </div>
+
+      <div class="bg-slate-50 border-t border-slate-200 px-6 py-3.5 flex justify-end gap-2">
+        <button id="btnSolutionCloseBottom" type="button" class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 text-sm font-bold transition">
+          Back to Canvas
+        </button>
+        <button id="btnSolutionNext" type="button" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+          Next Challenge &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== END-OF-ROUND LAB REPORT MODAL ==================== -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div id="reportCardContent" class="modal-pop bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden my-auto">
+      <!-- Report Header -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-blue-900 text-white px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-300">Honors Physics Lab Report</div>
+          <h2 id="repStudentName" class="text-2xl font-extrabold mt-0.5">Physics Student</h2>
+          <div id="repMeta" class="text-xs text-slate-300 mt-1"></div>
+        </div>
+        <div class="text-right bg-white/10 border border-white/15 rounded-xl px-4 py-2.5">
+          <div class="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Total Score</div>
+          <div id="repScore" class="font-mono-num text-3xl font-extrabold text-emerald-400 leading-none mt-0.5">0</div>
+        </div>
+      </div>
+
+      <!-- Summary Metrics Grid -->
+      <div class="p-6 space-y-5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">Accuracy</div>
+            <div id="repAccuracy" class="font-mono-num text-xl font-extrabold text-slate-900 mt-0.5">0%</div>
+            <div id="repHitsRatio" class="text-[11px] text-slate-500">0 / 0 hits</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">Bullseyes</div>
+            <div id="repBullseyes" class="font-mono-num text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
+            <div class="text-[11px] text-slate-500">Direct center</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">Best Streak</div>
+            <div id="repBestStreak" class="font-mono-num text-xl font-extrabold text-amber-600 mt-0.5">0</div>
+            <div class="text-[11px] text-slate-500">Consecutive hits</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+            <div class="text-xs font-bold text-slate-500">Avg % Error (x)</div>
+            <div id="repAvgError" class="font-mono-num text-xl font-extrabold text-blue-700 mt-0.5">0.0%</div>
+            <div class="text-[11px] text-slate-500">Spring calculation</div>
+          </div>
+        </div>
+
+        <!-- Round-by-Round Log Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <div class="bg-slate-100 px-4 py-2 text-xs font-bold uppercase tracking-wider text-slate-600 border-b border-slate-200">
+            Round-by-Round Data Log
+          </div>
+          <div class="overflow-x-auto max-h-64 overflow-y-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-2 px-3">#</th>
+                  <th class="py-2 px-3">Angle</th>
+                  <th class="py-2 px-3">Target D</th>
+                  <th class="py-2 px-3">Your x</th>
+                  <th class="py-2 px-3">Exact x</th>
+                  <th class="py-2 px-3">Result</th>
+                </tr>
+              </thead>
+              <tbody id="repTableBody" class="divide-y divide-slate-100 font-mono-num">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Action Buttons (hidden when printing) -->
+        <div class="no-print flex flex-wrap items-center justify-between gap-3 pt-2">
+          <p class="text-xs text-slate-500">Tip: Screenshot this card or click Print / Save PDF to submit for lab credit.</p>
+          <div class="flex items-center gap-2.5 w-full sm:w-auto">
+            <button id="btnPrintReport" type="button" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold transition">
+              Print / Save PDF
+            </button>
+            <button id="btnNewSession" type="button" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition">
+              Start New Session
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         1. CONSTANTS & PHYSICS CONFIGURATION
+         ============================================================ */
+      const G = 9.8; // m/s^2 (standard Honors Physics value)
+
+      const LEVEL_CONFIG = {
+        1: {
+          name: 'Level 1: Horizontal',
+          angles: [0],
+          bullseye: 0.40,
+          direct: 1.00,
+          grazing: 1.60,
+          minH: 6.0, maxH: 20.0,
+          minD: 12.0, maxD: 36.0
+        },
+        2: {
+          name: 'Level 2: Angled',
+          angles: [15, 20, 25, 30, 35, 40],
+          bullseye: 0.40,
+          direct: 1.00,
+          grazing: 1.60,
+          minH: 6.0, maxH: 22.0,
+          minD: 14.0, maxD: 38.0
+        },
+        3: {
+          name: 'Level 3: Honors Mastery',
+          angles: [20, 25, 30, 35, 40, 45, 50, 55],
+          bullseye: 0.25,
+          direct: 0.65,
+          grazing: 1.10,
+          minH: 6.0, maxH: 24.0,
+          minD: 15.0, maxD: 42.0
+        }
+      };
+
+      /* ============================================================
+         2. WEB AUDIO SYNTHESIZER (Zero External Assets)
+         ============================================================ */
+      const SoundFX = {
+        ctx: null,
+        muted: false,
+        init() {
+          if (!this.ctx && (window.AudioContext || window.webkitAudioContext)) {
+            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+        playClick() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.04);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.045);
+        },
+        playLaunch() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(420, now + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(90, now + 0.22);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        },
+        playBullseye() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + i * 0.075);
+            gain.gain.setValueAtTime(0.14, now + i * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.35);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.075);
+            osc.stop(now + i * 0.075 + 0.36);
+          });
+        },
+        playHit() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          [440, 554.37, 659.25].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.07);
+            gain.gain.setValueAtTime(0.12, now + i * 0.07);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now + i * 0.07);
+            osc.stop(now + i * 0.07 + 0.26);
+          });
+        },
+        playMiss() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      };
+
+      /* ============================================================
+         3. APPLICATION STATE
+         ============================================================ */
+      const state = {
+        studentName: 'Physics Student',
+        selectedMode: 'level1', // 'level1', 'level2', 'level3', 'progressive'
+        totalRounds: 5,         // 5, 10, or 0 (endless)
+        currentLevel: 1,
+        roundIndex: 0,          // 1-based during play
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        totalHits: 0,
+        bullseyes: 0,
+        history: [],
+
+        // Current physics problem
+        problem: null,
+        // Current student shot & animation state
+        phase: 'ready', // 'ready' | 'flying' | 'landed'
+        typedCompressionCm: 0,
+        shot: null,
+        animTime: 0,
+        lastFrameTs: 0,
+        trail: [],
+        particles: [],
+        cameraMaxX: 45,
+        cameraMaxY: 28
+      };
+
+      /* ============================================================
+         4. DOM REFERENCES
+         ============================================================ */
+      const el = {
+        startScreen: document.getElementById('startScreen'),
+        gameScreen: document.getElementById('gameScreen'),
+        headerHud: document.getElementById('headerHud'),
+        hudRound: document.getElementById('hudRound'),
+        hudScore: document.getElementById('hudScore'),
+        hudStreak: document.getElementById('hudStreak'),
+        btnEndSession: document.getElementById('btnEndSession'),
+        btnFormulaSheet: document.getElementById('btnFormulaSheet'),
+        btnMute: document.getElementById('btnMute'),
+        iconSoundOn: document.getElementById('iconSoundOn'),
+        iconSoundOff: document.getElementById('iconSoundOff'),
+
+        inputStudentName: document.getElementById('inputStudentName'),
+        btnStartGame: document.getElementById('btnStartGame'),
+
+        valH: document.getElementById('valH'),
+        valD: document.getElementById('valD'),
+        valM: document.getElementById('valM'),
+        valK: document.getElementById('valK'),
+        valTheta: document.getElementById('valTheta'),
+        badgeLevel: document.getElementById('badgeLevel'),
+        badgeTolerance: document.getElementById('badgeTolerance'),
+
+        canvas: document.getElementById('simCanvas'),
+        telemetryBox: document.getElementById('telemetryBox'),
+        telTime: document.getElementById('telTime'),
+        telX: document.getElementById('telX'),
+        telY: document.getElementById('telY'),
+        telV: document.getElementById('telV'),
+
+        launchForm: document.getElementById('launchForm'),
+        inputCompression: document.getElementById('inputCompression'),
+        inputErrorMsg: document.getElementById('inputErrorMsg'),
+        btnLaunch: document.getElementById('btnLaunch'),
+
+        resultBanner: document.getElementById('resultBanner'),
+        resultTitle: document.getElementById('resultTitle'),
+        resultDetail: document.getElementById('resultDetail'),
+        btnShowSolution: document.getElementById('btnShowSolution'),
+        btnNextChallenge: document.getElementById('btnNextChallenge'),
+        btnNextText: document.getElementById('btnNextText'),
+
+        formulaModal: document.getElementById('formulaModal'),
+        closeFormulaModal: document.getElementById('closeFormulaModal'),
+
+        solutionModal: document.getElementById('solutionModal'),
+        solutionHeader: document.getElementById('solutionHeader'),
+        solutionSubtitle: document.getElementById('solutionSubtitle'),
+        solutionBody: document.getElementById('solutionBody'),
+        closeSolutionModal: document.getElementById('closeSolutionModal'),
+        btnSolutionCloseBottom: document.getElementById('btnSolutionCloseBottom'),
+        btnSolutionNext: document.getElementById('btnSolutionNext'),
+
+        reportModal: document.getElementById('reportModal'),
+        repStudentName: document.getElementById('repStudentName'),
+        repMeta: document.getElementById('repMeta'),
+        repScore: document.getElementById('repScore'),
+        repAccuracy: document.getElementById('repAccuracy'),
+        repHitsRatio: document.getElementById('repHitsRatio'),
+        repBullseyes: document.getElementById('repBullseyes'),
+        repBestStreak: document.getElementById('repBestStreak'),
+        repAvgError: document.getElementById('repAvgError'),
+        repTableBody: document.getElementById('repTableBody'),
+        btnPrintReport: document.getElementById('btnPrintReport'),
+        btnNewSession: document.getElementById('btnNewSession')
+      };
+
+      const ctx = el.canvas.getContext('2d');
+
+      /* ============================================================
+         5. SMART PROBLEM GENERATOR
+         ============================================================ */
+      function randStep(min, max, step) {
+        const count = Math.round((max - min) / step);
+        const idx = Math.floor(Math.random() * (count + 1));
+        return Number((min + idx * step).toFixed(4));
+      }
+
+      function generateProblem(level) {
+        const cfg = LEVEL_CONFIG[level];
+
+        // Try up to 80 times to guarantee clean values with exact x in [10.0, 45.0] cm
+        for (let attempt = 0; attempt < 80; attempt++) {
+          const H = randStep(cfg.minH, cfg.maxH, 0.5);
+          const D = randStep(cfg.minD, cfg.maxD, 0.5);
+          const m = randStep(0.25, 2.00, 0.05);
+          const thetaDeg = cfg.angles[Math.floor(Math.random() * cfg.angles.length)];
+          const thetaRad = (thetaDeg * Math.PI) / 180;
+
+          let v0, tFlight;
+          if (thetaDeg === 0) {
+            tFlight = Math.sqrt((2 * H) / G);
+            v0 = D / tFlight;
+          } else {
+            const cosT = Math.cos(thetaRad);
+            const tanT = Math.tan(thetaRad);
+            const denom = 2 * cosT * cosT * (H + D * tanT);
+            v0 = Math.sqrt((G * D * D) / denom);
+            tFlight = D / (v0 * cosT);
+          }
+
+          // Find all clean k values (multiples of 25 in [150, 1500]) yielding x in [10.0, 45.0] cm
+          const validKs = [];
+          for (let k = 150; k <= 1500; k += 25) {
+            const xMeters = v0 * Math.sqrt(m / k);
+            const xCm = xMeters * 100;
+            if (xCm >= 10.0 && xCm <= 45.0) {
+              validKs.push(k);
+            }
+          }
+
+          if (validKs.length > 0) {
+            const k = validKs[Math.floor(Math.random() * validKs.length)];
+            const exactXMeters = v0 * Math.sqrt(m / k);
+            const exactXCm = exactXMeters * 100;
+            return {
+              level,
+              H,
+              D,
+              m,
+              k,
+              thetaDeg,
+              thetaRad,
+              exactV0: v0,
+              exactT: tFlight,
+              exactXMeters,
+              exactXCm,
+              tolerances: {
+                bullseye: cfg.bullseye,
+                direct: cfg.direct,
+                grazing: cfg.grazing
+              }
+            };
+          }
+        }
+
+        // Guaranteed fallback (should rarely/never trigger)
+        const H = 12.0, D = 20.0, m = 0.50, k = 400, thetaDeg = 0, thetaRad = 0;
+        const exactT = Math.sqrt((2 * H) / G);
+        const exactV0 = D / exactT;
+        const exactXMeters = exactV0 * Math.sqrt(m / k);
+        return {
+          level, H, D, m, k, thetaDeg, thetaRad,
+          exactV0, exactT, exactXMeters, exactXCm: exactXMeters * 100,
+          tolerances: { bullseye: cfg.bullseye, direct: cfg.direct, grazing: cfg.grazing }
+        };
+      }
+
+      /* ============================================================
+         6. STREAK MULTIPLIER & SCORING
+         ============================================================ */
+      function getStreakMultiplier(streak) {
+        if (streak >= 4) return 2.0;
+        if (streak === 3) return 1.5;
+        if (streak === 2) return 1.25;
+        return 1.0;
+      }
+
+      function evaluateShot(xInputCm) {
+        const p = state.problem;
+        const xMeters = xInputCm / 100;
+        const v0 = xMeters * Math.sqrt(p.k / p.m);
+        const v0x = v0 * Math.cos(p.thetaRad);
+        const v0y = v0 * Math.sin(p.thetaRad);
+        const tFlight = (v0y + Math.sqrt(v0y * v0y + 2 * G * p.H)) / G;
+        const dLand = v0x * tFlight;
+        const diff = dLand - p.D; // positive = overshoot, negative = short
+        const absErr = Math.abs(diff);
+        const maxHeight = p.H + (v0y > 0 ? (v0y * v0y) / (2 * G) : 0);
+        const pctErrX = (Math.abs(xInputCm - p.exactXCm) / p.exactXCm) * 100;
+
+        let tier = 'miss';
+        let basePts = 0;
+        if (absErr <= p.tolerances.bullseye) {
+          tier = 'bullseye';
+          basePts = 100;
+        } else if (absErr <= p.tolerances.direct) {
+          tier = 'direct';
+          basePts = 75;
+        } else if (absErr <= p.tolerances.grazing) {
+          tier = 'grazing';
+          basePts = 50;
+        }
+
+        return {
+          xInputCm,
+          xMeters,
+          v0,
+          v0x,
+          v0y,
+          tFlight,
+          dLand,
+          diff,
+          absErr,
+          maxHeight,
+          pctErrX,
+          tier,
+          basePts
+        };
+      }
+
+      /* ============================================================
+         7. SESSION & ROUND FLOW
+         ============================================================ */
+      function startSession() {
+        const rawName = el.inputStudentName.value.trim();
+        state.studentName = rawName.length > 0 ? rawName : 'Physics Student';
+        state.score = 0;
+        state.streak = 0;
+        state.bestStreak = 0;
+        state.totalHits = 0;
+        state.bullseyes = 0;
+        state.roundIndex = 0;
+        state.history = [];
+
+        if (state.selectedMode === 'level1') state.currentLevel = 1;
+        else if (state.selectedMode === 'level2') state.currentLevel = 2;
+        else if (state.selectedMode === 'level3') state.currentLevel = 3;
+        else state.currentLevel = 1; // progressive starts at 1
+
+        el.startScreen.classList.add('hidden');
+        el.gameScreen.classList.remove('hidden');
+        el.headerHud.classList.remove('hidden');
+        el.headerHud.classList.add('flex');
+        el.btnEndSession.classList.remove('hidden');
+
+        resizeCanvas();
+        loadNextRound();
+      }
+
+      function loadNextRound() {
+        // Check if fixed session is complete
+        if (state.totalRounds > 0 && state.roundIndex >= state.totalRounds) {
+          showLabReport();
+          return;
+        }
+
+        state.roundIndex += 1;
+
+        // Progressive mode advances every 3 hits
+        if (state.selectedMode === 'progressive') {
+          if (state.totalHits >= 6) state.currentLevel = 3;
+          else if (state.totalHits >= 3) state.currentLevel = 2;
+          else state.currentLevel = 1;
+        }
+
+        state.problem = generateProblem(state.currentLevel);
+        state.phase = 'ready';
+        state.shot = null;
+        state.trail = [];
+        state.particles = [];
+        state.typedCompressionCm = 0;
+
+        // Frame camera nicely for the problem
+        state.cameraMaxX = Math.max(state.problem.D * 1.25, 24);
+        state.cameraMaxY = Math.max(state.problem.H * 1.45, 16);
+
+        // Update UI cards
+        const p = state.problem;
+        el.valH.textContent = `${p.H.toFixed(1)} m`;
+        el.valD.textContent = `${p.D.toFixed(1)} m`;
+        el.valM.textContent = `${p.m.toFixed(2)} kg`;
+        el.valK.textContent = `${p.k} N/m`;
+        el.valTheta.textContent = `${p.thetaDeg}°`;
+
+        el.badgeLevel.textContent = LEVEL_CONFIG[p.level].name;
+        el.badgeTolerance.textContent = `Bullseye: ±${p.tolerances.bullseye.toFixed(2)} m`;
+
+        // Reset input & banners
+        el.inputCompression.value = '';
+        el.inputCompression.disabled = false;
+        el.btnLaunch.disabled = false;
+        el.inputErrorMsg.classList.add('hidden');
+        el.resultBanner.classList.add('hidden');
+        el.telemetryBox.classList.add('hidden');
+        el.solutionModal.classList.add('hidden');
+
+        updateHud();
+        el.inputCompression.focus();
+      }
+
+      function updateHud() {
+        el.hudRound.textContent = state.totalRounds > 0
+          ? `${state.roundIndex}/${state.totalRounds}`
+          : `#${state.roundIndex}`;
+        el.hudScore.textContent = state.score.toLocaleString();
+        const mult = getStreakMultiplier(state.streak);
+        el.hudStreak.textContent = `${state.streak} (${mult}x)`;
+      }
+
+      function handleLaunch(e) {
+        e.preventDefault();
+        if (state.phase !== 'ready') return;
+
+        const val = parseFloat(el.inputCompression.value);
+        if (isNaN(val) || val <= 0 || val > 500) {
+          el.inputErrorMsg.textContent = 'Please enter a valid positive spring compression in cm (e.g., 24.5).';
+          el.inputErrorMsg.classList.remove('hidden');
+          return;
+        }
+
+        el.inputErrorMsg.classList.add('hidden');
+        state.typedCompressionCm = val;
+        state.shot = evaluateShot(val);
+        state.phase = 'flying';
+        state.animTime = 0;
+        state.lastFrameTs = performance.now();
+        state.trail = [];
+        state.particles = [];
+
+        // Lock controls during flight
+        el.inputCompression.disabled = true;
+        el.btnLaunch.disabled = true;
+        el.telemetryBox.classList.remove('hidden');
+
+        // Dynamically adjust camera so trajectory fits nicely (cap extreme overshoots at 2.4x target)
+        const maxVisualX = Math.min(Math.max(state.problem.D * 1.25, state.shot.dLand * 1.12), state.problem.D * 2.4);
+        state.cameraMaxX = Math.max(maxVisualX, 24);
+        state.cameraMaxY = Math.max(state.problem.H * 1.4, state.shot.maxHeight * 1.22, 16);
+
+        SoundFX.playLaunch();
+      }
+
+      function finishShot() {
+        state.phase = 'landed';
+        const s = state.shot;
+        const p = state.problem;
+
+        let earnedPts = 0;
+        let isHit = s.tier !== 'miss';
+
+        if (isHit) {
+          state.streak += 1;
+          if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+          state.totalHits += 1;
+          if (s.tier === 'bullseye') state.bullseyes += 1;
+          const mult = getStreakMultiplier(state.streak);
+          earnedPts = Math.round(s.basePts * mult);
+          state.score += earnedPts;
+        } else {
+          state.streak = 0;
+        }
+
+        // Record round history
+        state.history.push({
+          round: state.roundIndex,
+          level: p.level,
+          thetaDeg: p.thetaDeg,
+          D: p.D,
+          xInputCm: s.xInputCm,
+          exactXCm: p.exactXCm,
+          dLand: s.dLand,
+          pctErrX: s.pctErrX,
+          tier: s.tier,
+          earnedPts
+        });
+
+        updateHud();
+
+        // Spawn celebration particles on hit
+        if (s.tier === 'bullseye') {
+          SoundFX.playBullseye();
+          spawnParticles(s.dLand, 0, 36, ['#10b981', '#f59e0b', '#3b82f6', '#ef4444']);
+        } else if (isHit) {
+          SoundFX.playHit();
+          spawnParticles(s.dLand, 0, 18, ['#10b981', '#3b82f6']);
+        } else {
+          SoundFX.playMiss();
+          spawnParticles(s.dLand, 0, 10, ['#94a3b8', '#64748b']);
+        }
+
+        // Update Result Banner
+        el.resultBanner.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-amber-50', 'border-amber-200', 'bg-rose-50', 'border-rose-200');
+        el.resultTitle.classList.remove('text-emerald-800', 'text-amber-800', 'text-rose-800');
+
+        const dirLabel = s.diff >= 0 ? `${s.absErr.toFixed(2)} m long` : `${s.absErr.toFixed(2)} m short`;
+
+        if (s.tier === 'bullseye') {
+          el.resultBanner.classList.add('bg-emerald-50', 'border-emerald-200');
+          el.resultTitle.classList.add('text-emerald-800');
+          el.resultTitle.textContent = `BULLSEYE! +${earnedPts} pts`;
+          el.resultDetail.textContent = `Landed at ${s.dLand.toFixed(2)} m (off by only ${s.absErr.toFixed(2)} m). Exact x = ${p.exactXCm.toFixed(2)} cm.`;
+        } else if (s.tier === 'direct') {
+          el.resultBanner.classList.add('bg-emerald-50', 'border-emerald-200');
+          el.resultTitle.classList.add('text-emerald-800');
+          el.resultTitle.textContent = `DIRECT HIT! +${earnedPts} pts`;
+          el.resultDetail.textContent = `Landed at ${s.dLand.toFixed(2)} m (${dirLabel}). Exact x = ${p.exactXCm.toFixed(2)} cm.`;
+        } else if (s.tier === 'grazing') {
+          el.resultBanner.classList.add('bg-amber-50', 'border-amber-200');
+          el.resultTitle.classList.add('text-amber-800');
+          el.resultTitle.textContent = `GRAZING HIT! +${earnedPts} pts`;
+          el.resultDetail.textContent = `Landed at ${s.dLand.toFixed(2)} m (${dirLabel}). Exact x = ${p.exactXCm.toFixed(2)} cm.`;
+        } else {
+          el.resultBanner.classList.add('bg-rose-50', 'border-rose-200');
+          el.resultTitle.classList.add('text-rose-800');
+          el.resultTitle.textContent = `MISS (0 pts) — Streak Reset`;
+          el.resultDetail.textContent = `Landed at ${s.dLand.toFixed(2)} m (${dirLabel}). Exact x = ${p.exactXCm.toFixed(2)} cm.`;
+        }
+
+        const isLastRound = state.totalRounds > 0 && state.roundIndex >= state.totalRounds;
+        el.btnNextText.textContent = isLastRound ? 'View Lab Report' : 'Next Challenge';
+        el.btnSolutionNext.textContent = isLastRound ? 'View Lab Report →' : 'Next Challenge →';
+
+        // Automatically show Worked Solution Breakdown on a miss
+        if (!isHit) {
+          setTimeout(() => {
+            if (state.phase === 'landed') openWorkedSolution();
+          }, 650);
+        }
+      }
+
+      /* ============================================================
+         8. WORKED SOLUTION BREAKDOWN BUILDER
+         ============================================================ */
+      function openWorkedSolution() {
+        const p = state.problem;
+        const s = state.shot;
+        if (!p || !s) return;
+
+        const dirText = s.diff >= 0 ? `${s.absErr.toFixed(2)} m past the target` : `${s.absErr.toFixed(2)} m short of the target`;
+
+        el.solutionSubtitle.textContent = `H = ${p.H.toFixed(1)} m, D = ${p.D.toFixed(1)} m, m = ${p.m.toFixed(2)} kg, k = ${p.k} N/m, θ = ${p.thetaDeg}°`;
+
+        let step1Html = '';
+        let step2Html = '';
+
+        if (p.thetaDeg === 0) {
+          step1Html = `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="font-bold text-slate-900 mb-1">Step 1: Find Time of Flight (t)</div>
+              <div class="font-mono-num text-xs sm:text-sm space-y-1">
+                <div class="text-slate-500">Formula: t = &radic;(2H / g)</div>
+                <div>Substitute: t = &radic;(2 &times; ${p.H.toFixed(1)} / ${G})</div>
+                <div class="font-bold text-blue-700">Result: t = ${p.exactT.toFixed(3)} s</div>
+              </div>
+            </div>`;
+          step2Html = `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="font-bold text-slate-900 mb-1">Step 2: Find Required Launch Speed (v<sub>0</sub>)</div>
+              <div class="font-mono-num text-xs sm:text-sm space-y-1">
+                <div class="text-slate-500">Formula: v<sub>0</sub> = D / t</div>
+                <div>Substitute: v<sub>0</sub> = ${p.D.toFixed(1)} / ${p.exactT.toFixed(3)}</div>
+                <div class="font-bold text-blue-700">Result: v<sub>0</sub> = ${p.exactV0.toFixed(3)} m/s</div>
+              </div>
+            </div>`;
+        } else {
+          const cosT = Math.cos(p.thetaRad);
+          const tanT = Math.tan(p.thetaRad);
+          step1Html = `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="font-bold text-slate-900 mb-1">Step 1: Find Required Launch Speed (v<sub>0</sub>)</div>
+              <div class="font-mono-num text-xs sm:text-sm space-y-1">
+                <div class="text-slate-500">Formula: v<sub>0</sub> = &radic;[ (g &middot; D&sup2;) / (2 cos&sup2;&theta; &middot; (H + D tan&theta;)) ]</div>
+                <div>Substitute: v<sub>0</sub> = &radic;[ (${G} &times; ${p.D.toFixed(1)}&sup2;) / (2 &times; (${cosT.toFixed(4)})&sup2; &times; (${p.H.toFixed(1)} + ${p.D.toFixed(1)} &times; ${tanT.toFixed(4)})) ]</div>
+                <div class="font-bold text-blue-700">Result: v<sub>0</sub> = ${p.exactV0.toFixed(3)} m/s</div>
+              </div>
+            </div>`;
+          step2Html = `
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="font-bold text-slate-900 mb-1">Step 2: Verify Flight Time (t)</div>
+              <div class="font-mono-num text-xs sm:text-sm space-y-1">
+                <div class="text-slate-500">Formula: t = D / (v<sub>0</sub> cos&theta;)</div>
+                <div>Substitute: t = ${p.D.toFixed(1)} / (${p.exactV0.toFixed(3)} &times; ${cosT.toFixed(4)})</div>
+                <div class="font-bold text-blue-700">Result: t = ${p.exactT.toFixed(3)} s</div>
+              </div>
+            </div>`;
+        }
+
+        const step3Html = `
+          <div class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-4">
+            <div class="font-bold text-emerald-950 mb-1">Step 3: Solve for Spring Compression (x) via Conservation of Energy</div>
+            <div class="font-mono-num text-xs sm:text-sm space-y-1">
+              <div class="text-slate-600">Formula: &frac12;kx&sup2; = &frac12;mv<sub>0</sub>&sup2; &rArr; x = v<sub>0</sub> &radic;(m / k)</div>
+              <div>Substitute: x = ${p.exactV0.toFixed(3)} &times; &radic;(${p.m.toFixed(2)} / ${p.k})</div>
+              <div class="font-bold text-emerald-700 text-sm sm:text-base">
+                Result: x = ${p.exactXMeters.toFixed(4)} m = ${p.exactXCm.toFixed(2)} cm
+              </div>
+            </div>
+          </div>`;
+
+        const yourShotHtml = `
+          <div class="bg-rose-50/70 border border-rose-200 rounded-xl p-4">
+            <div class="font-bold text-rose-950 mb-1">Your Shot Summary</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono-num text-xs mt-2">
+              <div class="bg-white p-2 rounded-lg border border-rose-100">
+                <span class="text-slate-400 block font-sans">Entered x</span>
+                <strong>${s.xInputCm.toFixed(2)} cm</strong>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-rose-100">
+                <span class="text-slate-400 block font-sans">Your v<sub>0</sub></span>
+                <strong>${s.v0.toFixed(2)} m/s</strong>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-rose-100">
+                <span class="text-slate-400 block font-sans">Landed At</span>
+                <strong>${s.dLand.toFixed(2)} m</strong>
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-rose-100">
+                <span class="text-slate-400 block font-sans">Error on x</span>
+                <strong>${s.pctErrX.toFixed(1)}%</strong>
+              </div>
+            </div>
+            <p class="text-xs text-rose-800 mt-2 font-medium">Your ball landed ${dirText}.</p>
+          </div>`;
+
+        el.solutionBody.innerHTML = yourShotHtml + step1Html + step2Html + step3Html;
+        el.solutionModal.classList.remove('hidden');
+      }
+
+      /* ============================================================
+         9. END-OF-ROUND LAB REPORT
+         ============================================================ */
+      function showLabReport() {
+        const attempts = state.history.length;
+        const acc = attempts > 0 ? Math.round((state.totalHits / attempts) * 100) : 0;
+        const avgErr = attempts > 0
+          ? state.history.reduce((sum, r) => sum + r.pctErrX, 0) / attempts
+          : 0;
+
+        const nowStr = new Date().toLocaleString(undefined, {
+          year: 'numeric', month: 'short', day: 'numeric',
+          hour: '2-digit', minute: '2-digit'
+        });
+
+        const modeNames = {
+          level1: 'Level 1 (Horizontal)',
+          level2: 'Level 2 (Angled)',
+          level3: 'Level 3 (Honors Mastery)',
+          progressive: 'Progressive Lab (L1 → L3)'
+        };
+
+        el.repStudentName.textContent = state.studentName;
+        el.repMeta.textContent = `${modeNames[state.selectedMode]} • ${nowStr}`;
+        el.repScore.textContent = state.score.toLocaleString();
+        el.repAccuracy.textContent = `${acc}%`;
+        el.repHitsRatio.textContent = `${state.totalHits} / ${attempts} hits`;
+        el.repBullseyes.textContent = state.bullseyes;
+        el.repBestStreak.textContent = state.bestStreak;
+        el.repAvgError.textContent = `${avgErr.toFixed(1)}%`;
+
+        if (attempts === 0) {
+          el.repTableBody.innerHTML = `<tr><td colspan="6" class="py-4 px-3 text-center text-slate-400 font-sans">No shots completed yet.</td></tr>`;
+        } else {
+          el.repTableBody.innerHTML = state.history.map((r) => {
+            const badgeMap = {
+              bullseye: '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-sans font-bold text-[11px]">Bullseye</span>',
+              direct: '<span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-sans font-bold text-[11px]">Direct Hit</span>',
+              grazing: '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-sans font-bold text-[11px]">Grazing</span>',
+              miss: '<span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-sans font-bold text-[11px]">Miss</span>'
+            };
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2 px-3 font-bold text-slate-700">${r.round}</td>
+                <td class="py-2 px-3">${r.thetaDeg}°</td>
+                <td class="py-2 px-3">${r.D.toFixed(1)} m</td>
+                <td class="py-2 px-3">${r.xInputCm.toFixed(2)} cm</td>
+                <td class="py-2 px-3 text-slate-500">${r.exactXCm.toFixed(2)} cm</td>
+                <td class="py-2 px-3">${badgeMap[r.tier]}</td>
+              </tr>`;
+          }).join('');
+        }
+
+        el.solutionModal.classList.add('hidden');
+        el.reportModal.classList.remove('hidden');
+      }
+
+      /* ============================================================
+         10. PARTICLE SYSTEM (Celebration / Impact)
+         ============================================================ */
+      function spawnParticles(worldX, worldY, count, colors) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.PI * (0.1 + Math.random() * 0.8);
+          const speed = 3 + Math.random() * 9;
+          state.particles.push({
+            x: worldX,
+            y: worldY + 0.2,
+            vx: Math.cos(angle) * speed * (Math.random() < 0.5 ? 1 : -1),
+            vy: Math.sin(angle) * speed,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1.0,
+            size: 2.5 + Math.random() * 3
+          });
+        }
+      }
+
+      /* ============================================================
+         11. HIGH-DPI CANVAS RENDERING ENGINE
+         ============================================================ */
+      let canvasW = 800;
+      let canvasH = 400;
+
+      function resizeCanvas() {
+        const rect = el.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvasW = Math.max(300, rect.width);
+        canvasH = Math.max(260, rect.height);
+        el.canvas.width = Math.round(canvasW * dpr);
+        el.canvas.height = Math.round(canvasH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function getTransform() {
+        const padLeft = 58;
+        const padRight = 32;
+        const padTop = 36;
+        const padBottom = 46;
+        const plotW = canvasW - padLeft - padRight;
+        const plotH = canvasH - padTop - padBottom;
+
+        // Uniform scale in pixels per meter so angles look true-to-life
+        const scaleX = plotW / state.cameraMaxX;
+        const scaleY = plotH / state.cameraMaxY;
+        const scale = Math.min(scaleX, scaleY);
+
+        const originX = padLeft;
+        const originY = canvasH - padBottom;
+
+        return {
+          scale,
+          originX,
+          originY,
+          toPxX: (mx) => originX + mx * scale,
+          toPxY: (my) => originY - my * scale
+        };
+      }
+
+      function drawScene() {
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        if (!state.problem) return;
+
+        const p = state.problem;
+        const T = getTransform();
+
+        // 1. Blueprint Grid & Meter Ticks
+        drawGrid(T);
+
+        // 2. Ground Surface
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, T.originY, canvasW, canvasH - T.originY);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, T.originY);
+        ctx.lineTo(canvasW, T.originY);
+        ctx.stroke();
+
+        // 3. Target Pad (scaled accurately to hit zones)
+        drawTargetPad(T, p);
+
+        // 4. Tower & Height Dimension Line (H)
+        drawTower(T, p);
+
+        // 5. Distance Dimension Line (D)
+        drawDistanceDimension(T, p);
+
+        // 6. Spring Launcher Barrel & Coiled Spring
+        drawLauncher(T, p);
+
+        // 7. Trajectory Dotted Trail
+        if (state.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#2563eb';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([5, 5]);
+          ctx.beginPath();
+          state.trail.forEach((pt, idx) => {
+            const px = T.toPxX(pt.x);
+            const py = T.toPxY(pt.y);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 8. Projectile Ball (during flight or landed)
+        if (state.phase === 'flying' && state.shot) {
+          const t = state.animTime;
+          const bx = state.shot.v0x * t;
+          const by = Math.max(0, p.H + state.shot.v0y * t - 0.5 * G * t * t);
+          drawBall(T.toPxX(bx), T.toPxY(by), 7);
+        } else if (state.phase === 'landed' && state.shot) {
+          const landPxX = T.toPxX(state.shot.dLand);
+          const clampedX = Math.min(landPxX, canvasW - 22);
+          drawBall(clampedX, T.originY - 6, 6.5);
+
+          // Impact Marker Label
+          ctx.save();
+          const label = `Landed: ${state.shot.dLand.toFixed(2)} m`;
+          ctx.font = 'bold 11px "JetBrains Mono", monospace';
+          const tw = ctx.measureText(label).width;
+          const lx = Math.min(Math.max(clampedX - tw / 2 - 6, 8), canvasW - tw - 18);
+          const ly = T.originY - 34;
+
+          ctx.fillStyle = state.shot.tier === 'miss' ? '#e11d48' : '#059669';
+          ctx.beginPath();
+          ctx.roundRect(lx, ly, tw + 12, 20, 5);
+          ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(label, lx + 6, ly + 14);
+          ctx.restore();
+        }
+
+        // 9. Particles
+        state.particles.forEach((pt) => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pt.life);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(T.toPxX(pt.x), T.toPxY(pt.y), pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function drawGrid(T) {
+        const step = state.cameraMaxX > 55 ? 10 : 5;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#64748b';
+
+        // Vertical meter lines
+        const maxM = Math.ceil((canvasW - T.originX) / T.scale);
+        for (let m = 0; m <= maxM; m += step) {
+          const px = T.toPxX(m);
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, T.originY);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.fillText(`${m}m`, px, T.originY + 14);
+        }
+
+        // Horizontal meter lines
+        const maxY = Math.ceil(T.originY / T.scale);
+        for (let y = step; y <= maxY; y += step) {
+          const py = T.toPxY(y);
+          ctx.beginPath();
+          ctx.moveTo(T.originX, py);
+          ctx.lineTo(canvasW, py);
+          ctx.stroke();
+
+          ctx.textAlign = 'right';
+          ctx.fillText(`${y}m`, T.originX - 8, py + 3);
+        }
+        ctx.restore();
+      }
+
+      function drawTower(T, p) {
+        const topY = T.toPxY(p.H);
+        const towerW = Math.max(18, Math.min(28, T.scale * 1.4));
+        const tx = T.originX - towerW / 2;
+        const th = T.originY - topY;
+
+        ctx.save();
+        // Tower body
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(tx, topY, towerW, th);
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(tx, topY, towerW, th);
+
+        // Cross-bracing
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = 1;
+        const segs = Math.max(2, Math.floor(th / 26));
+        const segH = th / segs;
+        for (let i = 0; i < segs; i++) {
+          const y1 = topY + i * segH;
+          const y2 = y1 + segH;
+          ctx.beginPath();
+          ctx.moveTo(tx, y1);
+          ctx.lineTo(tx + towerW, y2);
+          ctx.moveTo(tx + towerW, y1);
+          ctx.lineTo(tx, y2);
+          ctx.stroke();
+        }
+
+        // Top platform
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(tx - 4, topY - 4, towerW + 8, 6);
+
+        // Height dimension label (H)
+        const dimX = tx - 14;
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(dimX, topY);
+        ctx.lineTo(dimX, T.originY);
+        ctx.moveTo(dimX - 4, topY);
+        ctx.lineTo(dimX + 4, topY);
+        ctx.moveTo(dimX - 4, T.originY);
+        ctx.lineTo(dimX + 4, T.originY);
+        ctx.stroke();
+
+        ctx.fillStyle = '#1d4ed8';
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.save();
+        ctx.translate(dimX - 10, (topY + T.originY) / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(`H = ${p.H.toFixed(1)}m`, 0, 0);
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      function drawTargetPad(T, p) {
+        const cx = T.toPxX(p.D);
+        const y = T.originY;
+        const rGrazing = Math.max(10, p.tolerances.grazing * T.scale);
+        const rDirect = Math.max(6, p.tolerances.direct * T.scale);
+        const rBull = Math.max(3.5, p.tolerances.bullseye * T.scale);
+
+        ctx.save();
+        // Grazing zone (amber)
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(cx - rGrazing, y - 5, rGrazing * 2, 5);
+        // Direct zone (blue)
+        ctx.fillStyle = '#3b82f6';
+        ctx.fillRect(cx - rDirect, y - 6, rDirect * 2, 6);
+        // Bullseye zone (emerald/red center)
+        ctx.fillStyle = '#e11d48';
+        ctx.fillRect(cx - rBull, y - 7, rBull * 2, 7);
+
+        // Target flag pole
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, y - 7);
+        ctx.lineTo(cx, y - 24);
+        ctx.stroke();
+        ctx.fillStyle = '#e11d48';
+        ctx.beginPath();
+        ctx.moveTo(cx, y - 24);
+        ctx.lineTo(cx + 10, y - 20);
+        ctx.lineTo(cx, y - 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawDistanceDimension(T, p) {
+        const x1 = T.toPxX(0);
+        const x2 = T.toPxX(p.D);
+        const y = T.originY + 30;
+
+        ctx.save();
+        ctx.strokeStyle = '#e11d48';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.moveTo(x1, y - 4);
+        ctx.lineTo(x1, y + 4);
+        ctx.moveTo(x2, y - 4);
+        ctx.lineTo(x2, y + 4);
+        ctx.stroke();
+
+        const label = `D = ${p.D.toFixed(1)} m`;
+        ctx.font = 'bold 11px "JetBrains Mono", monospace';
+        const tw = ctx.measureText(label).width;
+        const midX = (x1 + x2) / 2;
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(midX - tw / 2 - 4, y - 7, tw + 8, 14);
+        ctx.fillStyle = '#be123c';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, midX, y + 4);
+        ctx.restore();
+      }
+
+      function drawLauncher(T, p) {
+        const pivotX = T.toPxX(0);
+        const pivotY = T.toPxY(p.H);
+        const barrelLen = 46;
+        const barrelH = 14;
+
+        // Visual spring compression ratio based on typed cm (max visual at 50 cm)
+        const compRatio = state.phase === 'ready'
+          ? Math.min(Math.max(state.typedCompressionCm / 50, 0), 0.78)
+          : 0;
+
+        ctx.save();
+        ctx.translate(pivotX, pivotY);
+        ctx.rotate(-p.thetaRad);
+
+        // Barrel housing (semi-transparent cut-away so spring is visible)
+        ctx.fillStyle = 'rgba(30, 41, 59, 0.14)';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-12, -barrelH / 2, barrelLen, barrelH, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Coiled spring inside barrel
+        const springStart = -10;
+        const relaxedLen = 28;
+        const springLen = Math.max(6, relaxedLen * (1 - compRatio));
+        const coils = 7;
+
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(springStart, 0);
+        for (let i = 1; i <= coils; i++) {
+          const sx = springStart + (springLen * (i - 0.5)) / coils;
+          const sy = i % 2 === 0 ? -4.5 : 4.5;
+          ctx.lineTo(sx, sy);
+        }
+        ctx.lineTo(springStart + springLen, 0);
+        ctx.stroke();
+
+        // Plunger plate
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(springStart + springLen, -barrelH / 2 + 2, 3, barrelH - 4);
+
+        // Ball sitting against plunger when ready
+        if (state.phase === 'ready') {
+          drawBall(springStart + springLen + 9, 0, 6);
+        }
+
+        // Angle arc indicator if theta > 0
+        ctx.restore();
+        if (p.thetaDeg > 0) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(217, 119, 6, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(pivotX, pivotY, 26, -p.thetaRad, 0);
+          ctx.stroke();
+
+          ctx.fillStyle = '#b45309';
+          ctx.font = 'bold 10px "JetBrains Mono", monospace';
+          ctx.fillText(`${p.thetaDeg}°`, pivotX + 30, pivotY - 4);
+          ctx.restore();
+        }
+      }
+
+      function drawBall(x, y, r) {
+        ctx.save();
+        const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+        grad.addColorStop(0, '#60a5fa');
+        grad.addColorStop(0.6, '#2563eb');
+        grad.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      /* ============================================================
+         12. ANIMATION LOOP (requestAnimationFrame)
+         ============================================================ */
+      function animate(now) {
+        const dt = Math.min((now - (state.lastFrameTs || now)) / 1000, 0.05);
+        state.lastFrameTs = now;
+
+        if (state.phase === 'flying' && state.shot && state.problem) {
+          state.animTime += dt;
+          const t = Math.min(state.animTime, state.shot.tFlight);
+          const bx = state.shot.v0x * t;
+          const by = Math.max(0, state.problem.H + state.shot.v0y * t - 0.5 * G * t * t);
+          const vy = state.shot.v0y - G * t;
+          const speed = Math.hypot(state.shot.v0x, vy);
+
+          // Record dotted trail
+          const last = state.trail[state.trail.length - 1];
+          if (!last || Math.hypot(bx - last.x, by - last.y) > 0.35) {
+            state.trail.push({ x: bx, y: by });
+          }
+
+          // Update live telemetry HUD
+          el.telTime.textContent = `${t.toFixed(2)} s`;
+          el.telX.textContent = `${bx.toFixed(2)} m`;
+          el.telY.textContent = `${by.toFixed(2)} m`;
+          el.telV.textContent = `${speed.toFixed(2)} m/s`;
+
+          if (state.animTime >= state.shot.tFlight) {
+            state.trail.push({ x: state.shot.dLand, y: 0 });
+            finishShot();
+          }
+        }
+
+        // Update particles
+        if (state.particles.length > 0) {
+          state.particles.forEach((pt) => {
+            pt.x += pt.vx * dt;
+            pt.y += pt.vy * dt;
+            pt.vy -= G * dt;
+            if (pt.y < 0) { pt.y = 0; pt.vy *= -0.35; }
+            pt.life -= dt * 0.9;
+          });
+          state.particles = state.particles.filter((pt) => pt.life > 0);
+        }
+
+        drawScene();
+        requestAnimationFrame(animate);
+      }
+
+      /* ============================================================
+         13. EVENT LISTENERS
+         ============================================================ */
+      // Start screen mode buttons
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.selectedMode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((b) => {
+            b.classList.remove('border-blue-600', 'bg-blue-50/70');
+            b.classList.add('border-slate-200', 'bg-white');
+          });
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-blue-600', 'bg-blue-50/70');
+        });
+      });
+
+      // Start screen session length buttons
+      document.querySelectorAll('.length-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          SoundFX.playClick();
+          state.totalRounds = parseInt(btn.dataset.rounds, 10);
+          document.querySelectorAll('.length-btn').forEach((b) => {
+            b.classList.remove('border-blue-600', 'bg-blue-50/70', 'text-blue-900');
+            b.classList.add('border-slate-200', 'bg-white', 'text-slate-700');
+          });
+          btn.classList.remove('border-slate-200', 'bg-white', 'text-slate-700');
+          btn.classList.add('border-blue-600', 'bg-blue-50/70', 'text-blue-900');
+        });
+      });
+
+      el.btnStartGame.addEventListener('click', () => {
+        SoundFX.playClick();
+        startSession();
+      });
+
+      // Live spring compression visual update as student types
+      el.inputCompression.addEventListener('input', () => {
+        const v = parseFloat(el.inputCompression.value);
+        state.typedCompressionCm = !isNaN(v) && v > 0 ? v : 0;
+        el.inputErrorMsg.classList.add('hidden');
+      });
+
+      el.launchForm.addEventListener('submit', handleLaunch);
+
+      el.btnNextChallenge.addEventListener('click', () => {
+        SoundFX.playClick();
+        loadNextRound();
+      });
+
+      el.btnShowSolution.addEventListener('click', () => {
+        SoundFX.playClick();
+        openWorkedSolution();
+      });
+
+      // Formula Sheet Modal
+      el.btnFormulaSheet.addEventListener('click', () => {
+        SoundFX.playClick();
+        el.formulaModal.classList.remove('hidden');
+      });
+      el.closeFormulaModal.addEventListener('click', () => el.formulaModal.classList.add('hidden'));
+      el.formulaModal.addEventListener('click', (e) => {
+        if (e.target === el.formulaModal) el.formulaModal.classList.add('hidden');
+      });
+
+      // Worked Solution Modal
+      el.closeSolutionModal.addEventListener('click', () => el.solutionModal.classList.add('hidden'));
+      el.btnSolutionCloseBottom.addEventListener('click', () => el.solutionModal.classList.add('hidden'));
+      el.btnSolutionNext.addEventListener('click', () => {
+        SoundFX.playClick();
+        el.solutionModal.classList.add('hidden');
+        loadNextRound();
+      });
+      el.solutionModal.addEventListener('click', (e) => {
+        if (e.target === el.solutionModal) el.solutionModal.classList.add('hidden');
+      });
+
+      // End Session & Report Modal
+      el.btnEndSession.addEventListener('click', () => {
+        SoundFX.playClick();
+        showLabReport();
+      });
+      el.btnPrintReport.addEventListener('click', () => window.print());
+      el.btnNewSession.addEventListener('click', () => {
+        SoundFX.playClick();
+        el.reportModal.classList.add('hidden');
+        el.gameScreen.classList.add('hidden');
+        el.headerHud.classList.add('hidden');
+        el.btnEndSession.classList.add('hidden');
+        el.startScreen.classList.remove('hidden');
+      });
+
+      // Mute / Unmute Audio
+      el.btnMute.addEventListener('click', () => {
+        SoundFX.muted = !SoundFX.muted;
+        el.iconSoundOn.classList.toggle('hidden', SoundFX.muted);
+        el.iconSoundOff.classList.toggle('hidden', !SoundFX.muted);
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // Start animation loop on window load
+      window.onload = function () {
+        resizeCanvas();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
