@@ -1,0 +1,2941 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blowgun Lab · Paperflight Field Lab</title>
+<meta name="description" content="A paper-blowgun physics lab: use projectile motion and the work–kinetic energy theorem to recover the average force on a dart.">
+<style>
+  :root{
+    --bg:#f3efe5;
+    --paper:#fffdf7;
+    --paper-2:#f8f4ea;
+    --ink:#173a30;
+    --ink-2:#35594d;
+    --muted:#7c8177;
+    --muted-2:#9b9d92;
+    --line:#ded6c5;
+    --line-strong:#c9bfa9;
+    --accent:#e56f3d;
+    --accent-dark:#bd5025;
+    --accent-soft:#fae9df;
+    --forest:#1d493b;
+    --forest-deep:#123229;
+    --forest-soft:#eef3ec;
+    --gold:#f2c66d;
+    --gold-soft:#fbf0cf;
+    --sky:#cfe2e4;
+    --cyan:#73aeb2;
+    --danger:#c15b3e;
+    --ok:#5f9272;
+    --radius:20px;
+    --shadow:0 18px 46px -34px rgba(20,51,41,.52);
+    --shadow-soft:0 8px 22px -18px rgba(20,51,41,.4);
+    --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --body:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:12px;
+    line-height:1.4;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 12% 8%,rgba(255,255,255,.9),transparent 32%),
+      radial-gradient(circle at 88% 18%,rgba(240,229,208,.65),transparent 35%),
+      linear-gradient(rgba(23,58,48,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(23,58,48,.035) 1px,transparent 1px);
+    background-size:auto,auto,28px 28px,28px 28px;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#f7d9c6;color:var(--ink)}
+  button{font:inherit}
+  button,input,textarea{font-family:inherit}
+  button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  h1,h2,h3,h4,p{margin:0}
+  svg{display:block}
+
+  /* ---------- header ---------- */
+  .site-header{
+    max-width:1540px;margin:0 auto;padding:18px 22px 12px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .brand-mark{
+    width:48px;height:48px;border-radius:14px;background:var(--forest);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;flex:none;
+    box-shadow:0 9px 18px -10px rgba(18,50,41,.65);
+  }
+  .brand-mark svg{width:28px;height:28px}
+  .brand-copy{min-width:0}
+  .brand-kicker{font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-2);font-weight:700}
+  .brand h1{font-family:var(--display);font-size:27px;line-height:1.05;color:var(--ink);font-weight:400;letter-spacing:-.015em;margin-top:1px}
+  .header-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .subject-pill{
+    display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--line);
+    border-radius:6px;background:rgba(255,253,247,.65);font-size:8px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);white-space:nowrap;
+  }
+  .subject-pill::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
+  .ghost-btn{
+    display:inline-flex;align-items:center;gap:5px;padding:7px 10px;border:1px solid var(--line);
+    border-radius:6px;background:rgba(255,253,247,.65);font-size:8px;font-weight:700;
+    color:var(--ink-2);cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap;
+  }
+  .ghost-btn:hover{background:var(--paper);border-color:var(--line-strong)}
+  .ghost-btn svg{width:11px;height:11px}
+
+  /* ---------- layout + cards ---------- */
+  .lab-layout{
+    max-width:1540px;margin:0 auto;padding:0 22px 10px;
+    display:grid;grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start;
+  }
+  .workspace{display:flex;flex-direction:column;gap:20px;min-width:0}
+  .card{
+    position:relative;background:rgba(255,253,247,.96);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;
+  }
+  .eyebrow{
+    font-size:7px;line-height:1.4;letter-spacing:.15em;text-transform:uppercase;
+    color:var(--muted);font-weight:700;
+  }
+  .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .section-head h2{font-family:var(--display);font-size:22px;line-height:1.08;font-weight:400;color:var(--ink);margin-top:2px;letter-spacing:-.01em}
+  .section-head h3{font-family:var(--display);font-size:17px;line-height:1.1;font-weight:400;color:var(--ink);margin-top:2px}
+  .card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .card-head h2{font-family:var(--display);font-size:23px;line-height:1.05;font-weight:400;color:var(--ink);margin-top:2px}
+
+  /* ---------- builder ---------- */
+  .builder{display:flex;flex-direction:column;gap:0;align-items:stretch;overflow:visible}
+  .builder-section{min-width:0}
+  .builder-section + .builder-section{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+  .preview-shell{
+    position:relative;aspect-ratio:300/180;margin-top:8px;border:1px solid var(--line);
+    border-radius:11px;overflow:hidden;background-color:var(--paper);
+    background-image:linear-gradient(rgba(23,58,48,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(23,58,48,.055) 1px,transparent 1px);
+    background-size:15px 15px;
+  }
+  .preview-shell svg{width:100%;height:100%}
+  .preview-tag{
+    position:absolute;top:7px;left:8px;font-size:6.5px;font-weight:700;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--muted);background:rgba(255,253,247,.86);padding:2px 4px;border-radius:3px;
+  }
+  .preview-area{
+    position:absolute;top:7px;right:8px;padding:3px 6px;border-radius:4px;
+    background:rgba(23,58,48,.9);color:var(--paper);font-family:var(--mono);font-size:7.5px;letter-spacing:.02em;
+  }
+  .dart-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .dart-btn{
+    display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 5px 6px;
+    border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink-2);
+    cursor:pointer;transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .dart-btn svg{width:35px;height:21px;margin-bottom:1px}
+  .dart-btn b{font-size:8.5px;font-weight:700;letter-spacing:.01em;line-height:1.2;text-align:center}
+  .dart-btn small{font-size:7px;color:var(--muted);line-height:1.2}
+  .dart-btn:hover{border-color:#d8b9a0;background:#fffaf3}
+  .dart-btn.active{border-color:#d98a64;background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(217,138,100,.35)}
+  .dart-btn:disabled{opacity:.55;cursor:default}
+  .control{margin-top:10px}
+  .control-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:9px;font-weight:600;color:var(--ink-2)}
+  .control-line small{font-size:7.5px;font-weight:400;color:var(--muted)}
+  .control-line output{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--ink);white-space:nowrap}
+  .control input[type=range]{
+    -webkit-appearance:none;appearance:none;display:block;width:100%;height:18px;margin:1px 0 0;
+    background:transparent;cursor:pointer;
+  }
+  .control input[type=range]::-webkit-slider-runnable-track{
+    height:5px;border-radius:99px;
+    background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%);
+  }
+  .control input[type=range]::-moz-range-track{
+    height:5px;border-radius:99px;
+    background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--fill,50%),var(--line) var(--fill,50%),var(--line) 100%);
+  }
+  .control input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:16px;height:16px;margin-top:-5.5px;border-radius:50%;
+    background:var(--paper);border:2px solid var(--accent);box-shadow:0 1px 3px rgba(18,50,41,.18);cursor:grab;
+  }
+  .control input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:var(--paper);border:2px solid var(--accent);
+    box-shadow:0 1px 3px rgba(18,50,41,.18);cursor:grab;
+  }
+  .control input[type=range]:disabled{opacity:.55;cursor:default}
+  .range-limits{display:flex;justify-content:space-between;margin-top:1px;font-size:7px;color:var(--muted-2)}
+  .color-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
+  .color-row b{display:block;font-size:9px;font-weight:600;color:var(--ink-2)}
+  .color-row small{display:block;font-size:7px;color:var(--muted)}
+  .swatches{display:flex;gap:6px}
+  .swatch{
+    width:20px;height:20px;border-radius:50%;border:1px solid rgba(23,58,48,.18);
+    cursor:pointer;padding:0;transition:box-shadow .15s,transform .15s;
+  }
+  .swatch:hover{transform:scale(1.08)}
+  .swatch.active{box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--accent)}
+  .swatch:disabled{opacity:.55;cursor:default}
+  .icon-btn{
+    width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:var(--paper);
+    color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;
+    transition:transform .25s,background .15s,border-color .15s;flex:none;
+  }
+  .icon-btn:hover{background:var(--paper-2);border-color:var(--line-strong);transform:rotate(90deg)}
+  .icon-btn svg{width:13px;height:13px}
+  .preset-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+  .preset{
+    padding:6px 3px;border:1px solid var(--line);border-radius:99px;background:var(--paper);
+    font-size:7.5px;font-weight:700;color:var(--muted);cursor:pointer;text-align:center;
+    white-space:nowrap;transition:background .15s,border-color .15s,color .15s;
+  }
+  .preset:hover{border-color:var(--line-strong);color:var(--ink-2)}
+  .preset.active{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+  .preset:disabled{opacity:.55;cursor:default}
+  .breath-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:5px}
+  .breath-btn{
+    display:flex;align-items:center;justify-content:center;gap:4px;padding:7px 3px;
+    border:1px solid var(--line);border-radius:8px;background:var(--paper);
+    font-size:8px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:background .15s,border-color .15s;
+  }
+  .breath-btn:hover{border-color:var(--line-strong)}
+  .breath-btn.active{border-color:#8fb3a1;background:var(--forest-soft);color:var(--ink)}
+  .breath-btn:disabled{opacity:.55;cursor:default}
+  .breath-bars{display:flex;gap:1.5px;align-items:flex-end;height:9px}
+  .breath-bars i{display:block;width:2px;border-radius:1px;background:currentColor;opacity:.25}
+  .breath-bars i:nth-child(1){height:3px}
+  .breath-bars i:nth-child(2){height:6px}
+  .breath-bars i:nth-child(3){height:9px}
+  .breath-btn.active .breath-bars i{background:var(--accent);opacity:1}
+  .switch-row{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;
+    padding:8px 9px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2);
+    cursor:pointer;position:relative;
+  }
+  .switch-row b{display:block;font-size:8.5px;font-weight:600;color:var(--ink-2)}
+  .switch-row small{display:block;font-size:7px;color:var(--muted);margin-top:1px}
+  .switch-row input{position:absolute;opacity:0;pointer-events:none}
+  .switch-ui{width:34px;height:19px;border-radius:99px;background:var(--line-strong);position:relative;transition:background .18s;flex:none}
+  .switch-ui::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .18s}
+  .switch-row input:checked + .switch-ui{background:var(--accent)}
+  .switch-row input:checked + .switch-ui::after{transform:translateX(15px)}
+  .switch-row input:focus-visible + .switch-ui{outline:2px solid var(--accent);outline-offset:2px}
+  .range-summary{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px;padding:8px;
+    border-radius:9px;background:var(--forest-soft);border:1px solid #d9e3d7;
+  }
+  .range-summary span{display:block;font-size:6.2px;letter-spacing:.11em;text-transform:uppercase;color:#6b8379;font-weight:700}
+  .range-summary b{display:block;font-family:var(--mono);font-size:9px;color:var(--ink);margin-top:2px;white-space:nowrap}
+  .range-note{font-size:7.5px;line-height:1.5;color:var(--muted);margin-top:6px}
+  .builder-section + .builder-section .section-head{margin-top:0}
+
+  /* ---------- stage ---------- */
+  .stage-card{
+    border-radius:var(--radius);background:var(--forest-deep);overflow:hidden;
+    box-shadow:var(--shadow-soft);border:1px solid rgba(18,50,41,.25);
+  }
+  .scene-stage{position:relative;overflow:hidden;background:#d9e8e6}
+  .scene-stage svg{width:100%;height:auto;aspect-ratio:1000/620}
+  .scene-stage::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(18,50,41,0) 64%,rgba(18,50,41,.17) 100%);
+  }
+  .scene-brief{
+    position:absolute;top:16px;left:18px;z-index:2;padding:9px 13px 10px;
+    border:1px solid rgba(255,253,247,.24);border-radius:7px;background:rgba(18,50,41,.93);
+    color:var(--paper);box-shadow:0 8px 18px -12px rgba(0,0,0,.65);backdrop-filter:blur(4px);
+  }
+  .scene-brief span{display:block;font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:#b9d0c2;margin-bottom:3px}
+  .scene-brief span::before{content:"";display:inline-block;width:5px;height:5px;margin-right:5px;border-radius:50%;background:var(--accent);vertical-align:1px}
+  .scene-brief strong{display:block;font-size:13px;font-weight:700;letter-spacing:.01em;line-height:1.25}
+  .scene-metrics{position:absolute;top:16px;right:18px;z-index:2;display:flex;gap:6px}
+  .scene-metrics span{
+    display:block;min-width:58px;padding:6px 8px 7px;border:1px solid rgba(23,58,48,.14);
+    border-radius:6px;background:rgba(255,253,247,.88);backdrop-filter:blur(4px);text-align:left;
+  }
+  .scene-metrics small{display:block;font-size:6.2px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .scene-metrics b{display:block;font-family:var(--mono);font-size:8.5px;color:var(--ink);margin-top:2px;white-space:nowrap}
+  .site-credit{
+    position:absolute;left:18px;bottom:12px;z-index:2;font-size:6.8px;letter-spacing:.14em;
+    text-transform:uppercase;color:rgba(23,58,48,.5);font-weight:700;
+  }
+  .stage-console{
+    display:grid;grid-template-columns:auto auto minmax(92px,1fr) auto auto;gap:8px;align-items:center;
+    padding:10px 12px;background:var(--forest-deep);border-top:1px solid rgba(255,253,247,.08);
+  }
+  .btn-run{
+    background:var(--accent);color:#fff;border:none;border-radius:6px;padding:9px 15px;
+    font-size:10px;font-weight:700;letter-spacing:.02em;cursor:pointer;display:inline-flex;
+    align-items:center;gap:7px;box-shadow:0 8px 16px -10px rgba(189,80,37,.8);white-space:nowrap;
+  }
+  .btn-run:hover{background:var(--accent-dark)}
+  .btn-run:disabled{opacity:.6;cursor:wait}
+  .btn-run svg{width:12px;height:12px}
+  .console-btn{
+    width:30px;height:30px;border-radius:6px;border:1px solid rgba(255,253,247,.16);
+    background:rgba(255,253,247,.03);color:#dce9e1;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;flex:none;
+  }
+  .console-btn:hover:not(:disabled){background:rgba(255,253,247,.1)}
+  .console-btn:disabled{opacity:.35;cursor:default}
+  .console-btn svg{width:12px;height:12px}
+  .console-status{display:flex;align-items:center;gap:7px;min-width:0;font-size:9px;font-weight:600;color:#dce9e1}
+  .console-status span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status-dot{width:6px;height:6px;border-radius:50%;background:#93bb9e;box-shadow:0 0 0 3px rgba(147,187,158,.12);flex:none}
+  .stage-card.is-running .status-dot{background:var(--accent);box-shadow:0 0 0 3px rgba(229,111,61,.18);animation:statusPulse 1s ease-in-out infinite}
+  .console-hud{
+    display:flex;align-items:baseline;gap:6px;justify-content:flex-end;padding:0 4px 0 10px;
+    border-left:1px solid rgba(255,253,247,.12);
+  }
+  .hud-label{font-size:6.2px;line-height:1.4;letter-spacing:.12em;text-transform:uppercase;color:#9eb8a8;text-align:right;white-space:nowrap}
+  .hud-digits{
+    font-family:var(--mono);font-size:21px;font-weight:400;line-height:1;color:var(--gold);
+    letter-spacing:-.04em;min-width:66px;text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .hud-unit{font-size:8px;color:#b9d0c2}
+  .slow-toggle{display:flex;align-items:center;gap:6px;font-size:8px;color:#cfe0d5;letter-spacing:.04em;white-space:nowrap;cursor:pointer;position:relative}
+  .slow-toggle input{position:absolute;opacity:0;pointer-events:none}
+  .toggle-ui{width:28px;height:16px;border-radius:99px;background:rgba(255,253,247,.18);position:relative;transition:background .18s;flex:none}
+  .toggle-ui::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#dce9e1;transition:transform .18s}
+  .slow-toggle input:checked + .toggle-ui{background:var(--accent)}
+  .slow-toggle input:checked + .toggle-ui::after{transform:translateX(12px)}
+  .slow-toggle input:focus-visible + .toggle-ui{outline:2px solid var(--accent);outline-offset:2px}
+  .stage-card.run-flash{animation:runFlash .8s ease}
+  .scene-stage.is-launching .puff{animation:puffOut .75s ease-out forwards}
+  .scene-stage.is-launching .muzzle-flash{animation:muzzleFlash .35s ease-out forwards}
+  .puff,.muzzle-flash{opacity:0;transform-box:fill-box;transform-origin:center}
+
+  /* ---------- lower grid ---------- */
+  .lower-grid{display:grid;grid-template-columns:1.04fr .96fr;gap:20px;align-items:stretch}
+  .readings{display:flex;flex-direction:column}
+  .reading-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px;margin-top:10px;flex:1}
+  .reading{display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:9px 10px;border:1px solid var(--line);border-radius:7px;background:var(--paper-2);min-height:54px}
+  .reading strong{margin-top:auto}
+  .reading-sub{font-family:var(--mono);font-size:6.8px;line-height:1.3;letter-spacing:.02em;color:var(--muted)}
+  .reading.is-highlight .reading-sub{color:rgba(242,198,109,.78)}
+  .reading span{display:block;font-size:6.8px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .reading strong{display:flex;align-items:baseline;gap:2px;margin-top:5px;font-size:20px;line-height:1;color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+  .reading strong small{font-size:8px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+  .reading.is-highlight{background:var(--forest);border-color:var(--forest)}
+  .reading.is-highlight span{color:#a9c5b7}
+  .reading.is-highlight strong{color:var(--gold)}
+  .reading.is-highlight strong small{color:#b9d0c2}
+  .reading.flash{animation:readingFlash .7s ease}
+  .reading-foot{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:8px;font-size:7.2px;color:var(--muted)}
+  .reading-note{margin-top:8px;padding-top:10px;border-top:1px dashed var(--line);font-size:7.5px;line-height:1.55;color:var(--muted)}
+  .reading-note b{color:var(--ink-2);font-weight:700}
+  .state-pill{
+    display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid var(--line);
+    border-radius:99px;background:var(--paper);font-size:6.2px;font-weight:700;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);white-space:nowrap;
+  }
+  .state-pill i{width:4px;height:4px;border-radius:50%;background:var(--accent);display:inline-block;flex:none}
+  .state-pill.is-live{background:#e9f2e9;border-color:#cfe0d0;color:#3f7356}
+  .state-pill.is-live i{background:var(--ok)}
+
+  /* ---------- mission ---------- */
+  .mission{
+    position:relative;overflow:hidden;display:flex;flex-direction:column;
+    background:radial-gradient(120% 120% at 100% 0%,#245844 0%,var(--forest) 55%,var(--forest-deep) 100%);
+    color:var(--paper);border-color:var(--forest);padding:18px 20px;
+  }
+  .mission .eyebrow{color:var(--gold)}
+  .mission h2{font-family:var(--display);font-size:23px;line-height:1.05;font-weight:400;color:var(--paper);margin-top:2px}
+  .mission.is-solved{border-color:rgba(242,198,109,.55)}
+  .mission-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .step-badge{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;
+    border-radius:50%;background:rgba(242,198,109,.16);border:1px solid rgba(242,198,109,.4);
+    color:var(--gold);font-family:var(--mono);font-size:11px;font-weight:700;
+  }
+  .mission-copy{font-size:9px;line-height:1.6;color:#cfe0d5;margin-top:5px;min-height:28px}
+  .mission-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:9px}
+  .mission-step{height:4px;border-radius:99px;background:rgba(255,253,247,.14);transition:background .2s}
+  .mission-step.is-current{background:rgba(242,198,109,.55)}
+  .mission-step.is-done{background:var(--gold)}
+  .formula-box{margin-top:10px;padding:9px 12px;border:1px solid rgba(255,253,247,.14);border-radius:8px;background:rgba(255,253,247,.065)}
+  .formula-label{font-size:6.8px;letter-spacing:.14em;text-transform:uppercase;color:#a9c5b7;font-weight:700}
+  .formula-main{margin-top:3px;font-family:var(--display);font-size:22px;line-height:1.2;color:var(--gold);letter-spacing:.01em;white-space:nowrap;overflow-x:auto}
+  .formula-main sub,.formula-main sup{font-size:.55em}
+  .formula-main i{font-style:italic}
+  .answer-row{display:flex;gap:6px;margin-top:9px}
+  .answer-field{position:relative;flex:1;display:flex;align-items:center;min-width:0}
+  .answer-field input{
+    width:100%;height:40px;border:1px solid transparent;border-radius:6px;background:var(--paper);
+    padding:0 48px 0 11px;font-family:var(--mono);font-size:15px;color:var(--ink);outline:none;
+  }
+  .answer-field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,198,109,.22)}
+  .answer-field input:disabled{opacity:.55}
+  .answer-field span{position:absolute;right:11px;font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .btn-check{
+    height:40px;padding:0 15px;border:none;border-radius:6px;background:var(--gold);color:var(--ink);
+    font-size:9px;font-weight:800;letter-spacing:.04em;cursor:pointer;white-space:nowrap;
+  }
+  .btn-check:hover{background:#f7d78c}
+  .btn-check:disabled{opacity:.5;cursor:default}
+  .mission.is-locked .answer-row{opacity:.55}
+  .ledger{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px}
+  .ledger div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:6px 8px;border:1px solid rgba(255,253,247,.09);border-radius:6px;background:rgba(255,253,247,.045)}
+  .ledger span{font-size:6.8px;letter-spacing:.12em;text-transform:uppercase;color:#a9c5b7;font-weight:700}
+  .ledger b{font-family:var(--mono);font-size:10px;color:var(--paper);font-weight:400;font-variant-numeric:tabular-nums}
+  .ledger b.is-set{color:var(--gold)}
+  .mission-tools{display:flex;align-items:center;gap:8px;margin-top:8px;min-height:16px;flex-wrap:wrap}
+  .hint-btn{
+    background:none;border:none;padding:0;color:var(--gold);font-size:8px;font-weight:700;
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap;
+  }
+  .hint-btn:disabled{color:#7e9a8c;text-decoration:none;cursor:default}
+  .mission-help{font-size:7.2px;line-height:1.45;color:#a9c5b7}
+  .mission-feedback{min-height:12px;margin-top:4px;font-size:8px;line-height:1.5;color:var(--gold)}
+  .mission-feedback.is-error{color:#ffd0b0}
+  .mission-feedback.is-ok{color:#bfe3c6}
+  .mission-success{
+    margin-top:8px;padding:10px 11px;border:1px solid rgba(242,198,109,.35);border-radius:8px;
+    background:rgba(242,198,109,.08);animation:successIn .35s ease both;
+  }
+  .success-kicker{font-size:6.8px;letter-spacing:.14em;text-transform:uppercase;color:#a9c5b7;font-weight:700}
+  .success-value{font-family:var(--display);font-size:27px;line-height:1.1;color:var(--gold);margin-top:2px}
+  .success-value span{font-size:12px}
+  .success-copy{font-size:7.5px;line-height:1.5;color:#cfe0d5;margin-top:3px}
+  .next-trial{
+    display:inline-flex;align-items:center;gap:5px;margin-top:7px;padding:0;border:none;background:none;
+    color:var(--gold);font-size:8px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left;
+  }
+
+  /* ---------- trials ---------- */
+  .trials-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .trials-head h2{font-family:var(--display);font-size:23px;font-weight:400;line-height:1.05;color:var(--ink);margin-top:2px}
+  .trials-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .mini-btn{
+    display:inline-flex;align-items:center;gap:4px;padding:6px 9px;border:1px solid var(--line-strong);
+    border-radius:6px;background:var(--paper);font-size:7.5px;font-weight:700;color:var(--ink-2);
+    cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap;
+  }
+  .mini-btn:hover{background:var(--paper-2);border-color:var(--line-strong)}
+  .mini-btn:disabled{opacity:.4;cursor:default}
+  .mini-btn svg{width:10px;height:10px}
+  .mini-btn.danger{color:var(--danger)}
+  .notebook-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .notebook-meta label{font-size:6.8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .notebook-meta input{
+    display:block;width:100%;margin-top:3px;height:28px;border:1px solid var(--line);
+    border-radius:5px;background:var(--paper);padding:0 8px;font-size:9px;color:var(--ink);outline:none;
+  }
+  .notebook-meta input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .table-wrap{margin-top:9px;overflow:auto;position:relative;border-top:1px solid var(--line)}
+  .table-hint{display:none;font-family:var(--mono);font-size:7.2px;letter-spacing:.02em;color:var(--muted);padding:7px 2px 0}
+  .trials table{width:100%;min-width:900px;border-collapse:collapse}
+  .trials thead th{
+    position:sticky;top:0;background:var(--paper);text-align:left;padding:7px 8px;
+    font-size:6.2px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+    font-weight:700;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1;
+  }
+  .trials tbody td{padding:8px;border-bottom:1px solid #ece5d7;font-size:8.2px;color:var(--ink-2);white-space:nowrap;vertical-align:top}
+  .trials tbody tr:last-child td{border-bottom:none}
+  .trials tbody tr.is-active{background:var(--gold-soft)}
+  .trial-id{font-family:var(--mono);font-size:9px;color:var(--ink);font-weight:700}
+  .setup{display:flex;align-items:center;gap:4px;font-size:6.8px;color:var(--muted);margin-top:2px}
+  .setup-dot{display:inline-block;width:5px;height:5px;border-radius:50%;flex:none}
+  .num{font-family:var(--mono);font-variant-numeric:tabular-nums;color:var(--ink)}
+  .num.is-empty{color:var(--muted-2)}
+  .trial-badge{
+    display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:99px;
+    font-size:6.2px;font-weight:700;letter-spacing:.04em;white-space:nowrap;
+  }
+  .trial-badge::before{content:"";width:4px;height:4px;border-radius:50%;background:currentColor;flex:none}
+  .trial-badge.checked{background:#e5efe4;color:#3f7356}
+  .trial-badge.awaiting{background:var(--gold-soft);color:#8a6420}
+  .trial-badge.inprogress{background:#fae9df;color:var(--accent-dark)}
+  .trial-badge.incomplete{background:#eee9dd;color:#7c6b50}
+  .trial-badge.notanalyzed{background:#f1ede4;color:var(--muted)}
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;text-align:center;color:var(--muted)}
+  .empty-state svg{width:26px;height:26px;color:var(--line-strong)}
+  .empty-state strong{font-family:var(--display);font-size:17px;color:var(--ink);font-weight:400;margin-top:6px}
+  .empty-state p{font-size:8px;line-height:1.6;max-width:280px;margin-top:3px}
+
+  /* ---------- analysis ---------- */
+  .analysis-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .analysis-head h2{font-family:var(--display);font-size:25px;font-weight:400;line-height:1.05;color:var(--ink);margin-top:2px}
+  .analysis .eyebrow{font-size:8px;letter-spacing:.13em}
+  .analysis-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .analysis .state-pill{font-size:8.5px;padding:5px 10px;gap:6px}
+  .analysis .state-pill i{width:5px;height:5px}
+  .analysis .mini-btn{font-size:9px;padding:7px 11px;gap:5px}
+  .analysis .mini-btn svg{width:12px;height:12px}
+  .analysis-intro{font-size:10.5px;line-height:1.65;color:var(--muted);margin-top:6px;max-width:820px}
+  .tabs{display:flex;gap:6px;margin-top:14px;border-bottom:1px solid var(--line);padding-bottom:7px;flex-wrap:wrap}
+  .tab{
+    display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border:1px solid transparent;
+    border-radius:7px;background:none;font-size:10px;font-weight:700;letter-spacing:.02em;
+    color:var(--muted);cursor:pointer;transition:background .15s,color .15s;
+  }
+  .tab:hover{background:var(--paper-2);color:var(--ink-2)}
+  .tab.is-active{background:var(--forest);color:var(--paper)}
+  .tab .count{
+    display:inline-flex;align-items:center;justify-content:center;min-width:17px;height:17px;
+    padding:0 4px;border-radius:99px;background:rgba(23,58,48,.08);font-family:var(--mono);
+    font-size:7.5px;color:inherit;
+  }
+  .tab.is-active .count{background:rgba(255,253,247,.16)}
+  .analysis-panels{margin-top:14px}
+  .tab-panel[hidden]{display:none}
+  .panel-intro{font-size:10px;line-height:1.6;color:var(--muted);margin-bottom:10px}
+  .panel-intro b{color:var(--ink-2)}
+  .symbolic-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sym-card{padding:13px 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2)}
+  .sym-card.is-solved{border-color:#b9d3bd;background:#f2f8f1}
+  .sym-qhead{display:flex;gap:8px;align-items:flex-start}
+  .qnum{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;
+    border-radius:5px;background:var(--gold-soft);color:var(--ink);font-family:var(--mono);
+    font-size:9px;font-weight:700;margin-top:1px;
+  }
+  .sym-qhead p{font-size:11.5px;font-weight:600;line-height:1.45;color:var(--ink)}
+  .sym-check{margin-left:auto;color:#3f7356;font-size:15px;font-weight:700;line-height:1}
+  .expr-list{display:grid;gap:5px;margin-top:9px}
+  .expr-option{
+    display:flex;align-items:center;gap:8px;text-align:left;padding:8px 10px;border:1px solid var(--line);
+    border-radius:6px;background:var(--paper);color:var(--ink);cursor:pointer;
+    transition:border-color .15s,background .15s,box-shadow .15s;
+  }
+  .expr-option:hover{border-color:#c7b79b}
+  .expr-option.is-selected{border-color:var(--accent);background:#fff6ef;box-shadow:inset 0 0 0 1px rgba(229,111,61,.25)}
+  .expr-option.is-correct{border-color:#8fb99a;background:#eef7ef}
+  .expr-option.is-wrong{border-color:#d18a73;background:#fdf1ec}
+  .expr-option:disabled{cursor:default}
+  .sym-card.is-solved .expr-option:not(.is-correct){opacity:.55}
+  .expr-letter{
+    flex:none;width:18px;height:18px;border-radius:4px;background:var(--paper-2);
+    display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:7.5px;color:var(--muted);
+  }
+  .expr{font-size:11px;line-height:1.4;min-width:0}
+  .expr i{font-family:var(--display);font-size:1.12em;font-style:italic}
+  .expr sub,.expr sup{font-size:.65em}
+  .sym-foot{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
+  .sym-check-btn{
+    padding:6px 12px;border:none;border-radius:6px;background:var(--forest);color:var(--paper);
+    font-size:9.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  }
+  .sym-check-btn:hover{background:var(--forest-deep)}
+  .sym-check-btn:disabled{opacity:.45;cursor:default}
+  .sym-feedback{font-size:9.5px;line-height:1.5;color:var(--muted);flex:1;min-width:140px}
+  .sym-feedback.is-error{color:var(--danger)}
+  .sym-feedback.is-ok{color:#3f7356}
+  .graph-controls{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+  .view-btn{
+    padding:6px 11px;border:1px solid var(--line);border-radius:5px;background:var(--paper);
+    font-size:9.5px;font-weight:700;color:var(--muted);cursor:pointer;
+  }
+  .view-btn:hover{border-color:var(--line-strong);color:var(--ink-2)}
+  .view-btn.is-active{background:var(--forest);border-color:var(--forest);color:var(--paper)}
+  .chart-wrap{
+    border:1px solid var(--line);border-radius:9px;background:var(--paper-2);padding:10px;
+    min-height:300px;display:flex;align-items:center;justify-content:center;
+  }
+  .chart-wrap svg{width:100%;height:auto}
+  .chart-empty{text-align:center;padding:40px 20px;color:var(--muted)}
+  .chart-empty svg{width:32px;height:32px;margin:0 auto 8px;color:var(--line-strong)}
+  .chart-empty strong{display:block;font-family:var(--display);font-size:19px;font-weight:400;color:var(--ink)}
+  .chart-empty p{font-size:9.5px;line-height:1.6;max-width:320px;margin:4px auto 0}
+  .graph-note{
+    display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:10px;padding:10px 12px;
+    border:1px solid #d9e3d7;border-radius:7px;background:var(--forest-soft);
+    font-size:10px;line-height:1.6;color:var(--ink-2);
+  }
+  .graph-note b{font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#3f7356;white-space:nowrap;padding-top:2px}
+  .discussion-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .disc-card{padding:13px 14px;border:1px solid var(--line);border-radius:9px;background:var(--paper-2)}
+  .disc-card .sym-qhead p{font-size:11.5px}
+  .disc-card textarea{
+    display:block;width:100%;min-height:100px;margin-top:9px;padding:10px;border:1px solid var(--line);
+    border-radius:6px;background:var(--paper);font-size:11px;line-height:1.6;color:var(--ink);
+    resize:vertical;outline:none;
+  }
+  .disc-card textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .disc-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .text-btn{
+    background:none;border:none;padding:0;color:var(--ink-2);font-size:9.5px;font-weight:700;
+    text-decoration:underline;text-underline-offset:3px;cursor:pointer;
+  }
+  .word-count{font-size:8.5px;color:var(--muted);font-family:var(--mono);white-space:nowrap}
+  .checklist{margin-top:8px;padding:9px 10px;border:1px dashed var(--line-strong);border-radius:6px;background:var(--paper);display:grid;gap:6px}
+  .checklist label{display:flex;align-items:flex-start;gap:7px;font-size:9.5px;line-height:1.5;color:var(--ink-2);cursor:pointer}
+  .checklist input{margin-top:2px;accent-color:var(--forest);width:12px;height:12px;flex:none}
+
+  /* ---------- footer ---------- */
+  .site-footer{
+    max-width:1540px;margin:8px auto 0;padding:16px 22px 22px;display:flex;align-items:center;
+    justify-content:space-between;gap:16px;border-top:1px solid var(--line);flex-wrap:wrap;
+  }
+  .footer-brandline{display:flex;align-items:center;gap:8px}
+  .footer-mark{
+    width:24px;height:24px;border-radius:7px;background:var(--forest);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-family:var(--display);font-size:11px;flex:none;
+  }
+  .site-footer p{font-size:8px;line-height:1.5;color:var(--muted)}
+  .site-footer strong{color:var(--ink-2)}
+  .footer-note{max-width:680px}
+  .footer-brand{font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+  /* ---------- dialogs ---------- */
+  dialog{border:none;padding:0;background:transparent;max-width:none;max-height:none;color:var(--ink)}
+  dialog::backdrop{background:rgba(18,50,41,.46);backdrop-filter:blur(3px)}
+  .dialog-shell{
+    width:min(760px,calc(100vw - 30px));max-height:86vh;overflow:auto;background:var(--paper);
+    border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px -30px rgba(18,50,41,.55);
+    animation:dialogIn .22s ease both;
+  }
+  .dialog-head{
+    position:sticky;top:0;z-index:2;display:flex;align-items:flex-start;justify-content:space-between;
+    gap:12px;padding:18px 20px 14px;background:var(--paper);border-bottom:1px solid var(--line);
+  }
+  .dialog-head h2{font-family:var(--display);font-size:24px;line-height:1.05;font-weight:400;color:var(--ink);margin-top:2px}
+  .dialog-close{
+    width:30px;height:30px;border:1px solid var(--line);border-radius:50%;background:var(--paper-2);
+    color:var(--ink-2);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;
+  }
+  .dialog-close:hover{background:var(--paper);border-color:var(--line-strong)}
+  .dialog-close svg{width:12px;height:12px}
+  .dialog-body{padding:16px 20px 20px}
+  .dialog-body h3{font-family:var(--display);font-size:17px;font-weight:400;color:var(--ink);margin:16px 0 5px}
+  .dialog-body h3:first-child{margin-top:0}
+  .dialog-body p{font-size:10.5px;line-height:1.65;color:var(--ink-2);margin-bottom:6px}
+  .dialog-body ul,.dialog-body ol{margin:4px 0 8px 18px;font-size:10px;line-height:1.6;color:var(--ink-2)}
+  .dialog-body li{margin-bottom:4px}
+  .help-step{display:grid;grid-template-columns:24px 1fr;gap:10px;margin:12px 0}
+  .help-step > span{
+    width:24px;height:24px;border-radius:50%;background:var(--forest);color:var(--gold);
+    display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:8px;font-weight:700;
+  }
+  .help-step h3{margin:0 0 2px;font-size:15px}
+  .help-step p{font-size:9.8px;line-height:1.55;margin:0}
+  .help-note{
+    padding:10px 12px;border:1px solid #e8d39a;border-radius:8px;background:var(--gold-soft);
+    font-size:9.5px;line-height:1.6;color:#6b5524;margin-top:12px;
+  }
+  .help-note strong{color:#4d3d18}
+  .brief-q{font-size:10px;line-height:1.55;color:var(--ink-2);margin:4px 0;padding-left:13px;position:relative}
+  .brief-q::before{content:"?";position:absolute;left:0;top:0;font-family:var(--mono);font-size:9px;color:var(--accent);font-weight:700}
+  .dialog-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;padding:12px 20px 18px;background:var(--paper);border-top:1px solid var(--line)}
+  .dialog-btn{
+    padding:8px 14px;border:none;border-radius:6px;background:var(--forest);color:var(--paper);
+    font-size:9px;font-weight:700;cursor:pointer;
+  }
+  .dialog-btn:hover{background:var(--forest-deep)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:18px;z-index:40;transform:translateX(-50%) translateY(12px);
+    max-width:min(460px,calc(100vw - 28px));padding:8px 12px;border:1px solid rgba(242,198,109,.35);
+    border-radius:6px;background:#173a30;color:#fffdf7;font-size:9px;font-weight:600;
+    box-shadow:0 12px 28px -12px rgba(0,0,0,.55);opacity:0;pointer-events:none;
+    transition:opacity .18s,transform .18s;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.warn{border-color:rgba(229,111,61,.5);color:#ffd0b0}
+
+  .noscript{margin:20px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);font-size:11px}
+
+  /* ---------- animations ---------- */
+  @keyframes readingFlash{0%{box-shadow:0 0 0 0 rgba(229,111,61,.4)}100%{box-shadow:0 0 0 12px rgba(229,111,61,0)}}
+  @keyframes statusPulse{0%,100%{opacity:1}50%{opacity:.35}}
+  @keyframes impactPulse{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.9);opacity:0}}
+  @keyframes puffOut{0%{opacity:.75;transform:translate(0,0) scale(.45)}100%{opacity:0;transform:translate(16px,0) scale(1.5)}}
+  @keyframes muzzleFlash{0%{opacity:.95;transform:scale(.35)}100%{opacity:0;transform:scale(2.4)}}
+  @keyframes dialogIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  @keyframes successIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  @keyframes runFlash{0%{box-shadow:0 0 0 0 rgba(229,111,61,.5)}100%{box-shadow:0 0 0 16px rgba(229,111,61,0)}}
+  @keyframes spinLoader{to{transform:rotate(360deg)}}
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1280px){
+    .lab-layout{grid-template-columns:310px minmax(0,1fr)}
+  }
+  @media (max-width:940px){
+    .table-hint{display:block}
+  }
+  @media (max-width:1080px){
+    .lab-layout{grid-template-columns:1fr}
+    .builder{grid-template-columns:1.05fr .95fr}
+    .lower-grid{grid-template-columns:1fr}
+    .scene-metrics span{min-width:54px}
+  }
+  @media (max-width:780px){
+    .site-header{padding:14px 14px 10px}
+    .lab-layout{padding:0 14px 8px;gap:14px}
+    .workspace{gap:14px}
+    .site-footer{padding:14px}
+    .builder{grid-template-columns:1fr;gap:14px}
+    .builder-section + .builder-section{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:14px}
+    .stage-console{grid-template-columns:auto auto 1fr auto;grid-template-areas:"run reset status hud" "slow slow slow slow"}
+    .btn-run{grid-area:run}
+    .console-btn{grid-area:reset}
+    .console-status{grid-area:status}
+    .console-hud{grid-area:hud}
+    .slow-toggle{grid-area:slow;justify-self:end}
+    .symbolic-grid,.discussion-grid{grid-template-columns:1fr}
+    .notebook-meta{grid-template-columns:1fr}
+    .scene-brief{top:12px;left:12px;padding:8px 10px}
+    .scene-brief strong{font-size:12px}
+    .scene-metrics{top:12px;right:12px}
+    .scene-metrics span{padding:5px 6px;min-width:50px}
+    .scene-metrics b{font-size:7.5px}
+    .scene-metrics small{font-size:5.8px}
+  }
+  @media (max-width:560px){
+    .site-header{padding:12px 11px 9px;gap:10px}
+    .brand-mark{width:40px;height:40px;border-radius:11px}
+    .brand-mark svg{width:23px;height:23px}
+    .brand h1{font-size:22px}
+    .header-actions{width:100%;gap:5px}
+    .subject-pill,.ghost-btn{padding:6px 8px;font-size:7px}
+    .lab-layout{padding:0 11px 8px;gap:12px}
+    .card{padding:13px;border-radius:16px}
+    .scene-stage svg{aspect-ratio:1000/620}
+    .scene-brief{padding:7px 9px;max-width:62%}
+    .scene-brief span{font-size:6px}
+    .scene-brief strong{font-size:10.5px}
+    .scene-metrics{display:none}
+    .site-credit{left:10px;bottom:7px;font-size:5.6px}
+    .stage-console{grid-template-columns:1fr auto;grid-template-areas:"run reset" "status status" "hud slow";padding:10px 12px;gap:8px 10px}
+    .console-hud{justify-self:start;border-left:0;padding-left:0}
+    .console-status{grid-area:status}
+    .slow-toggle{justify-self:end}
+    .table-hint{display:block}
+    .hud-digits{font-size:19px;min-width:58px}
+    .btn-run{padding:8px 12px;font-size:9px}
+    .scene-brief strong{line-height:1.2}
+    .reading strong{font-size:18px}
+    .mission{padding:15px 14px}
+    .mission h2{font-size:21px}
+    .formula-main{font-size:20px}
+    .trials-head,.analysis-head{flex-direction:column;align-items:stretch}
+    .trials-actions,.analysis-actions{justify-content:flex-start}
+    .empty-state{padding:18px 12px}
+    .tab{padding:5px 8px;font-size:8px}
+    .analysis-intro{font-size:10px}
+    .footer-brand{display:none}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M5 16h13" stroke="#f2c66d" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M18 16h6" stroke="#e56f3d" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="m22 10 6 6-6 6Z" fill="#e56f3d"/>
+        <circle cx="9" cy="16" r="2.4" fill="#fffdf7"/>
+      </svg>
+    </div>
+    <div class="brand-copy">
+      <p class="brand-kicker">Paperflight Field Lab</p>
+      <h1>Blowgun Lab</h1>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="subject-pill">Physics · Projectiles &amp; Work</span>
+    <button class="ghost-btn" id="helpBtn" type="button">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.2" stroke="currentColor" stroke-width="1.3"/><path d="M6.4 6.2a1.7 1.7 0 1 1 2.6 1.5c-.6.4-1 .8-1 1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="11.7" r=".9" fill="currentColor"/></svg>
+      How it works
+    </button>
+    <button class="ghost-btn" id="briefBtn" type="button">
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.5h6l3 3v8H4Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 2.5v3h3M6 8h5M6 10.5h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Assignment brief
+    </button>
+  </div>
+</header>
+
+<noscript><div class="noscript">This lab needs JavaScript enabled to run the simulation and calculations.</div></noscript>
+
+<main class="lab-layout">
+
+  <!-- ============ BUILDER ============ -->
+  <aside class="card builder" id="builder" aria-label="Dart and launcher setup">
+
+    <section class="builder-section">
+      <div class="preview-shell">
+        <svg id="previewSvg" viewBox="0 0 300 180" role="img" aria-label="Preview of the paper blowgun and dart"></svg>
+        <span class="preview-tag">Launcher preview</span>
+        <span class="preview-area" id="previewLength">L = 0.315 m</span>
+      </div>
+
+      <div class="section-head" style="margin-top:12px">
+        <div>
+          <p class="eyebrow">Dart studio</p>
+          <h2>Build your dart</h2>
+        </div>
+        <button class="icon-btn" id="randomizeBtn" type="button" title="Randomise the dart" aria-label="Randomise the dart">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4.5h2.2c1.4 0 2.3.8 3.1 1.8l1.4 1.4c.8 1 1.7 1.8 3.1 1.8H14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="m12.1 8.2 1.9 1.3-1.9 1.3M2 11.5h2.2c.8 0 1.4-.3 1.9-.8M10.9 5.3c.4-.5 1-.8 1.8-.8H14" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div class="dart-grid" id="dartGrid" role="group" aria-label="Dart style">
+        <button class="dart-btn" type="button" data-style="cone" aria-pressed="false">
+          <svg viewBox="0 0 48 28" fill="none" aria-hidden="true"><path d="M7 14 27 7l14 7-14 7Z" fill="#ead9b8" stroke="#a8875c" stroke-width="1.2"/><path d="M27 7l14 7-14 7Z" fill="#e8d5b0" stroke="#a8875c" stroke-width="1.2"/><path d="M7 14 15 8M7 14l8 6" stroke="#e56f3d" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <b>Paper cone</b>
+          <small>2.4 g</small>
+        </button>
+        <button class="dart-btn" type="button" data-style="clay" aria-pressed="false">
+          <svg viewBox="0 0 48 28" fill="none" aria-hidden="true"><path d="M7 14 27 7l9 7-9 7Z" fill="#ead9b8" stroke="#a8875c" stroke-width="1.2"/><circle cx="39" cy="14" r="4.4" fill="#b5653f" stroke="#7e4128" stroke-width="1.1"/><path d="M7 14 15 8M7 14l8 6" stroke="#e56f3d" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <b>Clay tip</b>
+          <small>3.8 g</small>
+        </button>
+        <button class="dart-btn" type="button" data-style="clip" aria-pressed="false">
+          <svg viewBox="0 0 48 28" fill="none" aria-hidden="true"><path d="M9 14 28 7l13 7-13 7Z" fill="#ead9b8" stroke="#a8875c" stroke-width="1.2"/><path d="M9 9c-4 2-4 8 1 10 3 1 5-1 5-3v-3" stroke="#9aa3a8" stroke-width="1.5" stroke-linecap="round"/><path d="M9 14 17 8M9 14l8 6" stroke="#e56f3d" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <b>Paperclip tail</b>
+          <small>3.0 g</small>
+        </button>
+        <button class="dart-btn" type="button" data-style="foam" aria-pressed="false">
+          <svg viewBox="0 0 48 28" fill="none" aria-hidden="true"><path d="M7 14 27 7l9 7-9 7Z" fill="#ead9b8" stroke="#a8875c" stroke-width="1.2"/><circle cx="39" cy="14" r="4.4" fill="#f4ead6" stroke="#c9bda4" stroke-width="1.1"/><path d="M7 14 15 8M7 14l8 6" stroke="#e56f3d" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <b>Foam plug</b>
+          <small>1.8 g</small>
+        </button>
+      </div>
+
+      <div class="control">
+        <div class="control-line"><span>Dart mass</span><output id="massOut" for="massRange">3.0 g</output></div>
+        <input id="massRange" type="range" min="1.5" max="4.5" step="0.1" value="3" aria-label="Dart mass in grams">
+        <div class="range-limits"><span>1.5 g</span><span>4.5 g</span></div>
+      </div>
+
+      <div class="color-row">
+        <span><b>Fletching colour</b><small>cosmetic only</small></span>
+        <div class="swatches" id="colorRow" role="group" aria-label="Fletching colour">
+          <button class="swatch active" type="button" data-color="#e56f3d" style="background:#e56f3d" aria-label="Coral" title="Coral"></button>
+          <button class="swatch" type="button" data-color="#2f7d70" style="background:#2f7d70" aria-label="Teal" title="Teal"></button>
+          <button class="swatch" type="button" data-color="#d6a53a" style="background:#d6a53a" aria-label="Gold" title="Gold"></button>
+          <button class="swatch" type="button" data-color="#4b6fa5" style="background:#4b6fa5" aria-label="Blue" title="Blue"></button>
+          <button class="swatch" type="button" data-color="#d9d3c5" style="background:#d9d3c5" aria-label="Bone" title="Bone"></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="builder-section">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">Range setup</p>
+          <h3>Set the tube</h3>
+        </div>
+      </div>
+
+      <div class="preset-row" id="lengthPresets" role="group" aria-label="Tube length presets">
+        <button class="preset" type="button" data-length="0.42">Full A3</button>
+        <button class="preset active" type="button" data-length="0.315">¾ A3</button>
+        <button class="preset" type="button" data-length="0.21">½ A3</button>
+        <button class="preset" type="button" data-length="0.105">¼ A3</button>
+      </div>
+
+      <div class="control">
+        <div class="control-line"><span>Tube length L</span><output id="lengthOut" for="lengthRange">0.315 m</output></div>
+        <input id="lengthRange" type="range" min="0.105" max="0.42" step="0.005" value="0.315" aria-label="Tube length in metres">
+        <div class="range-limits"><span>10.5 cm</span><span>42 cm</span></div>
+      </div>
+
+      <div class="control">
+        <div class="control-line"><span>Breath effort</span><small>same launcher each trial</small></div>
+        <div class="breath-grid" id="breathGrid" role="group" aria-label="Breath effort">
+          <button class="breath-btn" type="button" data-breath="gentle" aria-pressed="false"><span>Gentle</span><span class="breath-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          <button class="breath-btn active" type="button" data-breath="steady" aria-pressed="true"><span>Steady</span><span class="breath-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+          <button class="breath-btn" type="button" data-breath="strong" aria-pressed="false"><span>Strong</span><span class="breath-bars" aria-hidden="true"><i></i><i></i><i></i></span></button>
+        </div>
+      </div>
+
+      <label class="switch-row">
+        <span><b>Natural variation</b><small>small trial-to-trial changes</small></span>
+        <input id="variationToggle" type="checkbox" checked>
+        <span class="switch-ui" aria-hidden="true"></span>
+      </label>
+
+      <div class="range-summary">
+        <div><span>Wall Δx</span><b>1.60 m</b></div>
+        <div><span>Muzzle</span><b>1.20 m</b></div>
+        <div><span>Gravity</span><b>9.81</b></div>
+      </div>
+      <p class="range-note">The wall stays fixed for the whole series — change the tube, not the range.</p>
+    </section>
+  </aside>
+
+  <!-- ============ WORKSPACE ============ -->
+  <div class="workspace">
+
+    <!-- stage -->
+    <section class="stage-card" id="stageCard" aria-label="Blowgun launch range">
+      <div class="scene-stage" id="sceneStage">
+        <svg id="sceneSvg" viewBox="0 0 1000 620" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="sceneTitle sceneDesc">
+          <title id="sceneTitle">A paper blowgun clamped at 1.20 metres, aimed at a wall 1.60 metres away.</title>
+          <desc id="sceneDesc">A gray-haired student in glasses and a mustard shirt blows into a paper tube. A target wall with a measuring ruler stands across the range.</desc>
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#cfe4e4"/>
+              <stop offset=".55" stop-color="#e3eee6"/>
+              <stop offset="1" stop-color="#f1f3e6"/>
+            </linearGradient>
+            <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#f8df9b" stop-opacity=".9"/>
+              <stop offset=".55" stop-color="#f6d789" stop-opacity=".32"/>
+              <stop offset="1" stop-color="#f6d789" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#6e9a82"/>
+              <stop offset="1" stop-color="#3f6a56"/>
+            </linearGradient>
+            <linearGradient id="hillsFar" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#a9c3b2"/>
+              <stop offset="1" stop-color="#8fb09d"/>
+            </linearGradient>
+            <linearGradient id="hillsNear" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#8fb09d"/>
+              <stop offset="1" stop-color="#6f957f"/>
+            </linearGradient>
+            <linearGradient id="paperGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fbf3df"/>
+              <stop offset=".55" stop-color="#ecd9b8"/>
+              <stop offset="1" stop-color="#d9c19c"/>
+            </linearGradient>
+            <pattern id="wallGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+              <rect width="22" height="22" fill="#d9c49d"/>
+              <path d="M22 0H0V22" fill="none" stroke="#b08e62" stroke-width="1" opacity=".35"/>
+            </pattern>
+          </defs>
+
+          <rect width="1000" height="620" fill="url(#skyGrad)"/>
+          <circle cx="760" cy="92" r="120" fill="url(#sunGlow)"/>
+          <circle cx="760" cy="92" r="30" fill="#f6d789" opacity=".9"/>
+
+          <g fill="#fffdf7" opacity=".55">
+            <path d="M172 118c4-14 20-20 32-12 8-10 24-8 29 3 13-3 23 6 21 16h-84c-2-4 0-6 2-7Z"/>
+            <path d="M432 158c3-11 16-16 26-10 6-8 19-7 23 2 10-2 18 5 17 13h-68c-2-3 0-4 2-5Z"/>
+            <path d="M596 78c4-13 19-19 30-11 7-9 22-7 27 3 12-3 21 5 19 15h-78c-2-4 0-6 2-7Z" opacity=".8"/>
+          </g>
+          <g stroke="#5f7a6d" stroke-width="1.4" fill="none" opacity=".55" stroke-linecap="round">
+            <path d="M548 128c4-5 8-5 12 0M562 120c3-4 6-4 9 0"/>
+            <path d="M902 84c4-5 8-5 12 0M916 76c3-4 6-4 9 0"/>
+          </g>
+
+          <path d="M0 432 90 360 170 422 262 342 360 432 460 372 560 432 660 352 760 422 860 362 1000 432V520H0Z" fill="url(#hillsFar)" opacity=".88"/>
+          <path d="M0 470 120 410 240 472 360 402 500 472 640 412 780 472 900 422 1000 470V560H0Z" fill="url(#hillsNear)" opacity=".94"/>
+
+          <path d="M0 495c160-13 300 10 480 0s340 10 520-3v128H0Z" fill="url(#groundGrad)"/>
+          <path d="M0 520c180-8 340 10 520 0s340 8 480-2v102H0Z" fill="#4f7a65" opacity=".55"/>
+
+          <g fill="#3a6652" opacity=".92">
+            <path d="M62 500 84 442 106 500Z"/><path d="M64 472 84 422 104 472Z"/><path d="M68 446 84 404 100 446Z"/>
+            <path d="M132 502 154 442 176 502Z"/><path d="M134 474 154 424 174 474Z"/><path d="M138 448 154 406 170 448Z"/>
+            <path d="M706 500 728 442 750 500Z"/><path d="M708 472 728 422 748 472Z"/><path d="M712 446 728 404 744 446Z"/>
+            <path d="M782 502 804 440 826 502Z"/><path d="M784 474 804 422 824 474Z"/><path d="M788 446 804 402 820 446Z"/>
+          </g>
+          <g stroke="#3f6b57" stroke-width="1.3" fill="none" opacity=".7" stroke-linecap="round">
+            <path d="M410 540c2-7 6-9 10-5M418 540c-1-6 2-10 6-10M480 536c2-6 5-8 9-5M760 538c2-7 6-9 10-5"/>
+          </g>
+
+          <g id="rangeLayer">
+            <ellipse cx="920" cy="543" rx="82" ry="8" fill="#173a30" opacity=".18"/>
+            <rect x="980" y="118" width="14" height="422" fill="#8a6b45" stroke="#6f5232" stroke-width="1"/>
+            <rect x="860" y="118" width="120" height="422" fill="url(#wallGrid)" stroke="#8a6b45" stroke-width="2"/>
+            <rect x="860" y="118" width="120" height="12" fill="#a9865b" stroke="#8a6b45" stroke-width="1"/>
+            <rect x="860" y="528" width="120" height="12" fill="#a9865b" stroke="#8a6b45" stroke-width="1"/>
+            <rect x="866" y="118" width="14" height="422" fill="#efe3c8" opacity=".7"/>
+            <g id="wallRuler"></g>
+            <g aria-hidden="true">
+              <rect x="904" y="132" width="64" height="17" rx="4" fill="#1d493b" opacity=".92"/>
+              <text x="936" y="143.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="5.6" letter-spacing=".1em" fill="#f2c66d">TARGET WALL</text>
+            </g>
+            <line x1="360" y1="165" x2="900" y2="165" stroke="#557064" stroke-width="1.2" stroke-dasharray="2 7" opacity=".35"/>
+
+            <g id="launcherStand" aria-hidden="true">
+              <ellipse cx="334" cy="541" rx="34" ry="7" fill="#173a30" opacity=".18"/>
+              <rect x="330" y="173" width="8" height="367" fill="#8a6038" stroke="#6b4728" stroke-width="1.5"/>
+              <path d="M336 176 336 536" stroke="#a9784a" stroke-width="2" opacity=".5"/>
+              <rect x="310" y="528" width="48" height="12" rx="3" fill="#6f4a2c" stroke="#4f341f"/>
+              <rect x="316" y="151" width="36" height="28" rx="7" fill="#6f4a2c" stroke="#4f341f" stroke-width="1.5"/>
+              <rect x="316" y="155" width="36" height="4" fill="#8a6038" opacity=".7"/>
+              <circle cx="334" cy="165" r="4" fill="#d9c39c" stroke="#4f341f"/>
+            </g>
+
+            <g id="distanceTape"></g>
+          </g>
+
+          <g id="launcherLayer"></g>
+
+          <g id="trajectoryLayer" aria-hidden="true">
+            <path id="fullPath" fill="none" stroke="#f2c66d" stroke-width="1.6" stroke-dasharray="3 8" stroke-linecap="round" opacity="0"/>
+            <path id="trailPath" fill="none" stroke="#e56f3d" stroke-width="2.6" stroke-dasharray="1 6" stroke-linecap="round" opacity="0"/>
+          </g>
+
+          <g id="impactLayer" aria-hidden="true">
+            <g id="impactMarker" opacity="0">
+              <circle r="13" fill="none" stroke="#e56f3d" stroke-width="2"/>
+              <circle r="4.5" fill="#e56f3d" stroke="#fffdf7" stroke-width="1.5"/>
+              <path d="M-18-10-9-4M18-10l-9 6" stroke="#e56f3d" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+            </g>
+            <g id="dropBracket" opacity="0"></g>
+          </g>
+
+          <g id="dartGroup" aria-hidden="true"></g>
+        </svg>
+
+        <div class="scene-brief">
+          <span>Investigation 01</span>
+          <strong>How hard does the air push?</strong>
+        </div>
+        <div class="scene-metrics">
+          <span><small>Tube L</small><b id="chipTube">0.315 m</b></span>
+          <span><small>Wall Δx</small><b id="chipWall">1.60 m</b></span>
+          <span><small>Drop Δy</small><b id="chipDrop">—</b></span>
+        </div>
+        <div class="site-credit">Paperflight test range · Bay 03</div>
+      </div>
+
+      <div class="stage-console">
+        <button class="btn-run" id="runBtn" type="button">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2.5 8h9M8 4.2 12.5 8 8 11.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="runBtnLabel">Launch dart</span>
+        </button>
+        <button class="console-btn" id="resetBtn" type="button" title="Return the dart to the muzzle" aria-label="Return the dart to the muzzle" disabled>
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 7a5 5 0 1 1 1.4 4.2M3 7V3.6M3 7h3.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="console-status"><span class="status-dot" aria-hidden="true"></span><span id="consoleStatus">Ready at the muzzle.</span></div>
+        <div class="console-hud">
+          <span class="hud-label">Impact<br>drop</span>
+          <b class="hud-digits" id="dropValue">—</b>
+          <span class="hud-unit">m</span>
+        </div>
+        <label class="slow-toggle">
+          <input id="slowmoToggle" type="checkbox">
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <span>Slow-mo</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="lower-grid">
+      <!-- measurements -->
+      <section class="card readings" id="readings" aria-labelledby="readingsTitle">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Instrument panel</p>
+            <h2 id="readingsTitle">Your measurements</h2>
+          </div>
+          <span class="state-pill" id="readingState"><i></i>Awaiting launch</span>
+        </div>
+
+        <div class="reading-grid">
+          <div class="reading" id="readMassCard"><span>Dart mass m</span><strong id="readMass">3.0 <small>g</small></strong><em class="reading-sub" id="readMassSub">= 0.0030 kg</em></div>
+          <div class="reading" id="readLengthCard"><span>Tube length L</span><strong id="readLength">0.315 <small>m</small></strong><em class="reading-sub" id="readLengthSub">= 31.5 cm</em></div>
+          <div class="reading" id="readWallCard"><span>Wall distance Δx</span><strong id="readWall">1.60 <small>m</small></strong><em class="reading-sub" id="readWallSub">= 160 cm</em></div>
+          <div class="reading is-highlight" id="readDropCard"><span>Impact drop Δy</span><strong id="readDrop">—</strong><em class="reading-sub" id="readDropSub">muzzle line to impact</em></div>
+        </div>
+
+        <div class="reading-foot">
+          <span>Muzzle 1.20 m</span><span>Wall 1.60 m</span><span>g 9.81 m/s²</span>
+        </div>
+        <p class="reading-note"><b>Measure to the mark:</b> Δy is the vertical drop from the muzzle line to the impact, not the height above the floor.</p>
+      </section>
+
+      <!-- calculation -->
+      <section class="card mission is-locked" id="mission" aria-labelledby="missionTitle">
+        <div class="mission-head">
+          <div>
+            <p class="eyebrow">Your calculation</p>
+            <h2 id="missionTitle">Find the average force</h2>
+          </div>
+          <span class="step-badge" id="missionBadge">1</span>
+        </div>
+
+        <p class="mission-copy" id="missionCopy">Launch a dart. Recover the launch speed, kinetic energy, work, and average force from the measured drop.</p>
+
+        <div class="mission-steps" id="missionSteps" aria-hidden="true">
+          <span class="mission-step"></span><span class="mission-step"></span><span class="mission-step"></span><span class="mission-step"></span>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-label" id="missionLabel">Launch speed</div>
+          <div class="formula-main" id="missionFormula"><i>v</i><sub>x</sub> = Δ<i>x</i> √(<i>g</i> / 2Δ<i>y</i>)</div>
+        </div>
+
+        <div class="answer-row" id="answerRow">
+          <label class="answer-field">
+            <input id="answerInput" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter value" aria-label="Answer value" disabled>
+            <span id="missionUnit">m/s</span>
+          </label>
+          <button class="btn-check" id="checkBtn" type="button" disabled>Check</button>
+        </div>
+
+        <div class="ledger" id="ledger">
+          <div><span>vx</span><b>—</b></div><div><span>K</span><b>—</b></div><div><span>W</span><b>—</b></div><div><span>F</span><b>—</b></div>
+        </div>
+
+        <div class="mission-tools">
+          <button class="hint-btn" id="hintBtn" type="button" disabled>Need a nudge?</button>
+          <span class="mission-help" id="missionHelp">Launch a dart to unlock this calculation.</span>
+        </div>
+        <div class="mission-feedback" id="missionFeedback" role="status" aria-live="polite"></div>
+
+        <div class="mission-success" id="missionSuccess" hidden>
+          <p class="success-kicker">Average force recovered</p>
+          <div class="success-value" id="missionSuccessValue">F = 0.399 <span>N</span></div>
+          <p class="success-copy" id="missionSuccessCopy"></p>
+          <button class="next-trial" id="nextTrialBtn" type="button">Cut to ½ A3 and launch again →</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- trial log -->
+    <section class="card trials" id="trials" aria-labelledby="trialsTitle">
+      <div class="trials-head">
+        <div>
+          <p class="eyebrow">Lab notebook</p>
+          <h2 id="trialsTitle">Trial log</h2>
+        </div>
+        <div class="trials-actions">
+          <span class="state-pill" id="trialsState"><i></i>No trials</span>
+          <button class="mini-btn" id="exportBtn" type="button" disabled>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7M5.2 6.8 8 9.6l2.8-2.8M2.5 11.5v1.2h11v-1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Download CSV
+          </button>
+          <button class="mini-btn danger" id="clearBtn" type="button" disabled>
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 4.5h9M6 4.5V3h4v1.5M5 4.5l.6 8h4.8l.6-8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <div class="notebook-meta">
+        <label>Investigator<input id="studentName" type="text" placeholder="Your name" autocomplete="off"></label>
+        <label>Partner(s)<input id="partnerNames" type="text" placeholder="Partner names" autocomplete="off"></label>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Trial</th>
+              <th scope="col">L (m)</th>
+              <th scope="col">Δx (m)</th>
+              <th scope="col">Δy (m)</th>
+              <th scope="col">vx (m/s)</th>
+              <th scope="col">K.E (J)</th>
+              <th scope="col">Work (J)</th>
+              <th scope="col">Force (N)</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody id="trialBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyTrials">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h11l3 3V19H5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M16 4.5v3h3M8 11h7M8 14h7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <strong>No trials yet</strong>
+          <p>Build a dart, set the tube, and launch. Every impact is logged here with its measured drop.</p>
+        </div>
+      </div>
+      <p class="table-hint">Swipe the table sideways to see every column.</p>
+    </section>
+
+    <!-- analysis -->
+    <section class="card analysis" id="analysis" aria-labelledby="analysisTitle">
+      <div class="analysis-head">
+        <div>
+          <p class="eyebrow">After the data</p>
+          <h2 id="analysisTitle">Analysis studio</h2>
+        </div>
+        <div class="analysis-actions">
+          <span class="state-pill" id="analysisState"><i></i>0/4 symbolic · 0 checked</span>
+          <button class="mini-btn" id="reportBtn" type="button">
+            <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 2.5h6l3 3v8H4Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 2.5v3h3M6 8h5M6 10.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+            Download report
+          </button>
+        </div>
+      </div>
+
+      <p class="analysis-intro">The checks confirm your reasoning; the writing is yours. Use the trial log and the derivations to explain what the data shows.</p>
+
+      <div class="tabs" role="tablist" aria-label="Analysis sections">
+        <button class="tab is-active" id="tabSymbolic" type="button" role="tab" aria-selected="true" aria-controls="panelSymbolic" data-tab="symbolic">Symbolic <span class="count" id="symCount">0/4</span></button>
+        <button class="tab" id="tabGraph" type="button" role="tab" aria-selected="false" aria-controls="panelGraph" tabindex="-1" data-tab="graph">Graph <span class="count" id="graphCount">0</span></button>
+        <button class="tab" id="tabDiscussion" type="button" role="tab" aria-selected="false" aria-controls="panelDiscussion" tabindex="-1" data-tab="discussion">Discussion <span class="count" id="discCount">0/4</span></button>
+      </div>
+
+      <div class="analysis-panels">
+        <div class="tab-panel" id="panelSymbolic" role="tabpanel" aria-labelledby="tabSymbolic">
+          <p class="panel-intro"><b>Symbolic derivations.</b> Choose the expression that follows from the background equations. Use only <i>L</i>, Δ<i>x</i>, Δ<i>y</i>, <i>g</i>, <i>m</i>, and mathematical symbols.</p>
+          <div class="symbolic-grid" id="symbolicGrid"></div>
+        </div>
+
+        <div class="tab-panel" id="panelGraph" role="tabpanel" aria-labelledby="tabGraph" hidden>
+          <div class="graph-controls" id="graphControls" role="group" aria-label="Graph view">
+            <button class="view-btn is-active" type="button" data-view="vxL" aria-pressed="true">vx vs L</button>
+            <button class="view-btn" type="button" data-view="keL" aria-pressed="false">KE vs L</button>
+            <button class="view-btn" type="button" data-view="keL2" aria-pressed="false">KE vs L²</button>
+          </div>
+          <div class="chart-wrap" id="chartWrap"></div>
+          <div class="graph-note">
+            <b>Physics note</b>
+            <span>With the breath force roughly constant, the work–energy theorem gives <i>K</i> = <i>F</i>·<i>L</i>. So kinetic energy should grow in proportion to <i>L</i> — a straight line — while a plot of <i>K</i> against <i>L</i>² should curve like a square root. Compare the two views.</span>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="panelDiscussion" role="tabpanel" aria-labelledby="tabDiscussion" hidden>
+          <p class="panel-intro"><b>Write in complete sentences.</b> Use evidence from your trial log and graphs. The self-check cues are a proofreading list, not a model answer.</p>
+          <div class="discussion-grid" id="discussionGrid"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-brandline">
+    <span class="footer-mark" aria-hidden="true">PF</span>
+    <p>Paperflight Field Lab · <strong>Blowgun Lab</strong></p>
+  </div>
+  <p class="footer-note">Model: horizontal launch, no air drag after the muzzle, constant average force along the tube. Δx is measured muzzle-to-wall; paper darts only.</p>
+  <span class="footer-brand">Paperflight · Physics 11</span>
+</footer>
+
+<!-- ============ DIALOGS ============ -->
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialog-shell">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Field guide</p>
+        <h2 id="helpTitle">How this lab works</h2>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="help-step"><span>1</span><div><h3>Build a dart</h3><p>Choose a nose and tail style, set the dart mass, and pick a fletching colour. The mass matters; the colour is cosmetic.</p></div></div>
+      <div class="help-step"><span>2</span><div><h3>Set the tube</h3><p>Pick an A3 tube length, a breath effort, and whether the launcher has small natural variation. The breath force itself is hidden.</p></div></div>
+      <div class="help-step"><span>3</span><div><h3>Launch horizontally</h3><p>The dart leaves the muzzle horizontally and falls as it travels to the wall. The stage stretches the flight in time so you can watch the drop.</p></div></div>
+      <div class="help-step"><span>4</span><div><h3>Measure the drop</h3><p>After impact, read Δy from the wall ruler and the bracket. The wall distance is fixed at 1.60 m, measured from the muzzle.</p></div></div>
+      <div class="help-step"><span>5</span><div><h3>Work the ladder</h3><p>Recover the launch speed, kinetic energy, work by the air, and average force in four steps. Each step unlocks the next.</p></div></div>
+      <div class="help-step"><span>6</span><div><h3>Repeat and analyze</h3><p>Cut the tube shorter, launch again, and compare trials. Then use the symbolic, graph, and discussion panels.</p></div></div>
+
+      <div class="help-note"><strong>Key idea.</strong> The horizontal launch separates the motion into two pieces: the vertical drop fixes the flight time, and the wall distance fixes the horizontal speed. Once the speed is known, the work–kinetic energy theorem gives the air's work, and work divided by tube length gives the average force.</div>
+
+      <h3>What the measurements mean</h3>
+      <ul>
+        <li><b>Δx</b> — horizontal distance from the muzzle to the target wall. Fixed at 1.60 m in this model.</li>
+        <li><b>Δy</b> — vertical drop from the muzzle line to the impact mark. Read it from the wall ruler after the launch.</li>
+        <li><b>L</b> — tube length in metres. The builder shows the same length in centimetres on the range limits.</li>
+        <li><b>m</b> — dart mass. The builder shows grams; convert to kilograms before using it in energy calculations.</li>
+        <li><b>g</b> — gravitational field strength, 9.81 m/s².</li>
+      </ul>
+
+      <h3>The force is hidden on purpose</h3>
+      <p>The simulation uses a breath force to generate each flight, but it is not displayed. Your job is to recover the average force from the measured drop and the tube length. That is the calculation the lab asks for — not a number to copy.</p>
+
+      <h3>Model assumptions</h3>
+      <ul>
+        <li>The dart leaves exactly horizontally.</li>
+        <li>No air drag acts after the muzzle.</li>
+        <li>The air's force along the tube is treated as a constant average.</li>
+        <li>The dart is a point mass for the projectile motion.</li>
+        <li>The wall and muzzle height stay fixed; the tube length is the variable.</li>
+        <li>Measurements are shown to 1 mm.</li>
+      </ul>
+
+      <div class="help-note"><strong>Safety.</strong> Paper darts only. Never aim at a person or an animal. In a physical lab, keep the muzzle below eye level, inspect the tube for splits, and wear eye protection when testing a new launcher.</div>
+    </div>
+    <div class="dialog-foot"><button class="dialog-btn" type="button" data-close>Back to the lab</button></div>
+  </div>
+</dialog>
+
+<dialog id="briefDialog" aria-labelledby="briefTitle">
+  <div class="dialog-shell">
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">Assignment brief</p>
+        <h2 id="briefTitle">Blowgun Lab</h2>
+      </div>
+      <button class="dialog-close" type="button" data-close aria-label="Close">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <h3>Goal</h3>
+      <p>Using projectile-motion kinematics and the work–kinetic energy theorem, try to find the average force exerted on a dart in a blowgun.</p>
+
+      <h3>Background</h3>
+      <p>A dart (mass <i>m</i>) is projected horizontally out of a blowgun of length <i>L</i> and falls a distance Δ<i>y</i> before hitting a wall Δ<i>x</i> away.</p>
+      <p>Symbolically solve each question. Your answers should only include <i>L</i>, Δ<i>x</i>, Δ<i>y</i>, <i>g</i>, <i>m</i>, and mathematical symbols as necessary.</p>
+      <ol>
+        <li>Find the initial launch speed.</li>
+        <li>Find the initial kinetic energy of the dart.</li>
+        <li>How much work did the air do on the dart in the blowgun?</li>
+        <li>What was the average force exerted on the dart?</li>
+      </ol>
+
+      <h3>Procedure</h3>
+      <ol>
+        <li>Construct a blowgun from an A3 sheet of paper. Roll it tightly around a marker or dowel and tape the seam.</li>
+        <li>Measure the mass <i>m</i> of the dart and the length <i>L</i> of the tube.</li>
+        <li>Launch the dart horizontally toward a fixed wall. Use the same student and the same effort for every trial.</li>
+        <li>Measure the vertical drop Δ<i>y</i> from the muzzle line to the impact mark, and the horizontal distance Δ<i>x</i> from the muzzle to the wall.</li>
+        <li>Cut a quarter of the tube's length off and repeat. Keep the wall distance fixed.</li>
+        <li>Record each trial and recover the average force with the four-step calculation.</li>
+      </ol>
+      <div class="help-note"><strong>Site adaptation.</strong> This page fixes Δ<i>x</i> = 1.60 m and the muzzle height at 1.20 m so the drop is easy to measure. The simulation takes the measurements for you; in a physical lab, one partner launches while the other measures.</div>
+
+      <h3>Your data table</h3>
+      <p>The trial log records Trial Number, Length of blowgun, Δ<i>x</i>, Δ<i>y</i>, <i>v</i><sub>x</sub>, K.E, Work Done, and Force. Use the download buttons to keep a copy for your report.</p>
+
+      <h3>Analysis</h3>
+      <p>Answer in complete sentences. Use evidence from your trial log and graphs.</p>
+      <ol>
+        <li>Was the force on the dart consistent? Why or why not?</li>
+        <li>If you had a longer blowgun, what would happen to the velocity? Why?</li>
+        <li>If you graphed <i>v</i><sub>x</sub> vs <i>L</i>, what should (in an ideal world) the shape of the graph be? Why?</li>
+        <li>If you graphed KE vs <i>L</i>², what should (in an ideal world) the shape of the graph be? Why?</li>
+      </ol>
+      <div class="help-note"><strong>Safety.</strong> Paper darts only. Never aim at a person or an animal. Keep the muzzle below eye level and wear eye protection if you are testing a new tube.</div>
+    </div>
+    <div class="dialog-foot"><button class="dialog-btn" type="button" data-close>Back to the lab</button></div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   Blowgun Lab — single-file simulation
+   ============================================================ */
+
+const G = 9.81;
+const WALL_M = 1.60;
+const MUZZLE_H = 1.20;
+const SCALE = 312.5;                       // px per metre (500 px = 1.60 m)
+const GROUND_Y = 540;
+const MUZZLE_X = 360;
+const WALL_X = 860;
+const LAUNCH_Y = GROUND_Y - MUZZLE_H * SCALE;   // 165
+const TUBE_MIN = 0.105;
+const TUBE_MAX = 0.420;
+
+const DART_STYLES = {
+  cone:  { label: 'Paper cone',     mass: 2.4 },
+  clay:  { label: 'Clay tip',       mass: 3.8 },
+  clip:  { label: 'Paperclip tail', mass: 3.0 },
+  foam:  { label: 'Foam plug',      mass: 1.8 }
+};
+
+const COLORS = [
+  { hex: '#e56f3d', name: 'Coral' },
+  { hex: '#2f7d70', name: 'Teal' },
+  { hex: '#d6a53a', name: 'Gold' },
+  { hex: '#4b6fa5', name: 'Blue' },
+  { hex: '#d9d3c5', name: 'Bone' }
+];
+
+const BREATHS = {
+  gentle: { label: 'Gentle', force: 0.28 },
+  steady: { label: 'Steady', force: 0.40 },
+  strong: { label: 'Strong', force: 0.56 }
+};
+
+const STEPS = [
+  {
+    label: 'Launch speed', short: 'vx', unit: 'm/s', digits: 2,
+    formula: '<i>v</i><sub>x</sub> = Δ<i>x</i> √(<i>g</i> / 2Δ<i>y</i>)',
+    copy: 'The dart leaves horizontally, so the drop fixes the flight time. Divide the wall distance by that time to recover the launch speed.',
+    hint: 'Use the vertical drop to find the flight time first, then divide the wall distance by that time.',
+    wrong: [
+      'Not the launch speed yet. Start with the vertical fall: Δy = ½gt².',
+      'Use t = √(2Δy/g), then vx = Δx/t.'
+    ]
+  },
+  {
+    label: 'Kinetic energy', short: 'K', unit: 'J', digits: 3,
+    formula: '<i>K</i> = ½ <i>m v</i><sub>x</sub><sup>2</sup>',
+    copy: 'Use the speed you just found. The dart mass is shown in grams; convert it to kilograms before squaring.',
+    hint: 'Use K = ½mv². The speed is the value from the previous step, and the mass must be in kilograms.',
+    wrong: [
+      'Check the kinetic-energy form: K = ½mv², not mgΔy.',
+      'Convert the mass to kilograms before squaring the speed.'
+    ]
+  },
+  {
+    label: 'Work by air', short: 'W', unit: 'J', digits: 3,
+    formula: '<i>W</i><sub>air</sub> = Δ<i>K</i> = <i>K</i><sub>f</sub> − <i>K</i><sub>i</sub> = <i>K</i>',
+    copy: 'The dart starts from rest. By the work–kinetic energy theorem, the net work equals the change in kinetic energy.',
+    hint: 'The dart starts from rest, so the net work equals its final kinetic energy.',
+    wrong: [
+      'The dart starts from rest, so the air\u2019s work is not zero and not negative.',
+      'W_net = ΔK = K_f − K_i, with K_i = 0.'
+    ]
+  },
+  {
+    label: 'Average force', short: 'F', unit: 'N', digits: 3,
+    formula: '<i>F</i><sub>avg</sub> = <i>W</i> / <i>L</i>',
+    copy: 'The average force acts over the tube length. Divide the air\u2019s work by L — in metres — to recover the force.',
+    hint: 'Average force is work divided by the distance over which the force acts. Use the tube length in metres.',
+    wrong: [
+      'Average force is not K·Δx; it is work divided by the distance along the tube.',
+      'F = W/L. Keep L in metres.'
+    ]
+  }
+];
+
+const SYMBOLIC = [
+  {
+    prompt: 'Find the initial launch speed.',
+    options: [
+      '<i>v</i><sub>x</sub> = Δ<i>x</i> √(<i>g</i> / 2Δ<i>y</i>)',
+      '<i>v</i><sub>x</sub> = Δ<i>y</i> √(<i>g</i> / 2Δ<i>x</i>)',
+      '<i>v</i><sub>x</sub> = √(2<i>g</i>Δ<i>y</i>)',
+      '<i>v</i><sub>x</sub> = Δ<i>x</i> √(2Δ<i>y</i> / <i>g</i>)'
+    ],
+    correct: 0,
+    hint1: 'Start with the vertical motion. The dart leaves horizontally, so its initial vertical velocity is zero.',
+    hint2: 'The drop gives the time: Δy = ½gt². Then the horizontal distance gives vx = Δx/t.',
+    success: 'Correct — the drop fixes the flight time, and the wall distance fixes the horizontal speed.'
+  },
+  {
+    prompt: 'Find the initial kinetic energy of the dart.',
+    options: [
+      '<i>K</i> = ½ <i>m g</i>Δ<i>y</i>',
+      '<i>K</i> = <i>m g</i>Δ<i>x</i><sup>2</sup> / (4Δ<i>y</i>)',
+      '<i>K</i> = ½ <i>m</i>Δ<i>x</i><sup>2</sup> / <i>g</i>',
+      '<i>K</i> = <i>m g</i>Δ<i>x</i>'
+    ],
+    correct: 1,
+    hint1: 'Substitute the launch speed into K = ½mv².',
+    hint2: 'With vx² = gΔx²/(2Δy), the ½ and the 2 combine.',
+    success: 'Correct — this is the kinetic energy written only in the measured quantities.'
+  },
+  {
+    prompt: 'How much work did the air do on the dart in the blowgun?',
+    options: [
+      '<i>W</i> = 0',
+      '<i>W</i> = −<i>K</i>',
+      '<i>W</i> = <i>K</i>',
+      '<i>W</i> = <i>m g</i>Δ<i>y</i>'
+    ],
+    correct: 2,
+    hint1: 'The dart starts from rest. What is its change in kinetic energy?',
+    hint2: 'Work–energy theorem: W_net = ΔK = K_f − K_i.',
+    success: 'Correct — the air\u2019s work equals the kinetic energy the dart gains from rest.'
+  },
+  {
+    prompt: 'What was the average force exerted on the dart?',
+    options: [
+      '<i>F</i> = <i>K</i>Δ<i>x</i>',
+      '<i>F</i> = <i>m g</i>Δ<i>y</i> / <i>L</i>',
+      '<i>F</i> = ½ <i>m v</i><sup>2</sup><i>L</i>',
+      '<i>F</i> = <i>m g</i>Δ<i>x</i><sup>2</sup> / (4<i>L</i>Δ<i>y</i>)'
+    ],
+    correct: 3,
+    hint1: 'Average force is work divided by the distance over which it acts.',
+    hint2: 'F = W/L; substitute the expression for W.',
+    success: 'Correct — this is the average force along the tube.'
+  }
+];
+
+const DISCUSSION = [
+  {
+    prompt: 'Was the force on the dart consistent? Why or why not?',
+    checks: [
+      'I compared the force values across trials.',
+      'I used a number or a range from my log.',
+      'I mentioned a cause of variation (breath, seal, tube length, dart mass).',
+      'I explained whether the variation was small or large.'
+    ]
+  },
+  {
+    prompt: 'If you had a longer blowgun, what would happen to the velocity? Why?',
+    checks: [
+      'I stated that the velocity would increase.',
+      'I connected a longer tube to more work by the air.',
+      'I used the work–kinetic energy theorem or K = F·L.',
+      'I used a result from my own trials.'
+    ]
+  },
+  {
+    prompt: 'If you graphed <i>v</i><sub>x</sub> vs <i>L</i>, what should (in an ideal world) the shape of the graph be? Why?',
+    checks: [
+      'I described the graph as curved, not linear.',
+      'I connected the shape to vx ∝ √L.',
+      'I explained that the force stays roughly constant.',
+      'I referred to the vx vs L view or my data.'
+    ]
+  },
+  {
+    prompt: 'If you graphed KE vs <i>L</i>², what should (in an ideal world) the shape of the graph be? Why?',
+    checks: [
+      'I described the graph as curved, not linear.',
+      'I connected KE to L, so KE vs L² is a square-root curve.',
+      'I mentioned K = F·L with a constant force.',
+      'I compared the KE vs L and KE vs L² views.'
+    ]
+  }
+];
+
+const TOL = [0.02, 0.03, 0.03, 0.04];
+const MIN_TOL = [0.05, 0.001, 0.001, 0.002];
+const PRESETS = [0.420, 0.315, 0.210, 0.105];
+const PRESET_LABELS = { '0.42': 'Full A3', '0.315': '¾ A3', '0.21': '½ A3', '0.105': '¼ A3' };
+
+const state = {
+  tube: 0.315,
+  mass: 3.0,
+  style: 'clip',
+  color: '#e56f3d',
+  breath: 'steady',
+  variation: true,
+
+  phase: 'idle',                 // idle | running | finished
+  currentRun: null,
+  currentTrialId: null,
+  trials: [],
+  nextTrialNumber: 1,
+
+  step: 0,
+  completed: [null, null, null, null],
+  missionSolved: false,
+  attempts: 0,
+  hintLevel: 0,
+  missionFeedback: null,
+  advancing: false,
+
+  animationFrame: null,
+  stepTimeout: null,
+  launchFlashTimer: null,
+  stageFlashTimer: null,
+  toastTimer: null,
+  launchToken: 0,
+
+  tab: 'symbolic',
+  graphView: 'vxL',
+
+  symbolicSelected: [null, null, null, null],
+  symbolicSolved: [false, false, false, false],
+  symbolicWrong: [false, false, false, false],
+  symbolicAttempts: [0, 0, 0, 0],
+  symbolicFeedback: [
+    { type: '', text: '' }, { type: '', text: '' },
+    { type: '', text: '' }, { type: '', text: '' }
+  ],
+
+  discussion: ['', '', '', ''],
+  checklistOpen: [false, false, false, false],
+  checks: DISCUSSION.map(d => d.checks.map(() => false))
+};
+
+const els = {};
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const round = (v, d = 2) => Math.round(v * Math.pow(10, d)) / Math.pow(10, d);
+const fmt = (v, d = 2) => (v === null || v === undefined || !Number.isFinite(Number(v))) ? '—' : Number(v).toFixed(d);
+const stripTags = (s) => String(s).replace(/<[^>]+>/g, '');
+
+/* ---------------- elements ---------------- */
+function cacheElements() {
+  const ids = [
+    'stageCard', 'sceneStage', 'sceneSvg', 'sceneTitle', 'sceneDesc', 'launcherLayer',
+    'fullPath', 'trailPath', 'impactMarker', 'dropBracket', 'wallRuler', 'distanceTape',
+    'dartGroup', 'previewSvg', 'previewLength',
+    'builder', 'dartGrid', 'massRange', 'massOut', 'colorRow', 'lengthPresets',
+    'lengthRange', 'lengthOut', 'breathGrid', 'variationToggle', 'randomizeBtn',
+    'runBtn', 'runBtnLabel', 'resetBtn', 'consoleStatus', 'dropValue', 'slowmoToggle',
+    'readingState', 'readMass', 'readLength', 'readWall', 'readDrop',
+    'readMassSub', 'readLengthSub', 'readWallSub', 'readDropSub',
+    'readMassCard', 'readLengthCard', 'readWallCard', 'readDropCard',
+    'mission', 'missionBadge', 'missionCopy', 'missionLabel', 'missionFormula',
+    'missionUnit', 'answerRow', 'answerInput', 'checkBtn', 'hintBtn', 'missionHelp',
+    'missionFeedback', 'missionSteps', 'ledger', 'missionSuccess',
+    'missionSuccessValue', 'missionSuccessCopy', 'nextTrialBtn',
+    'trials', 'trialsState', 'trialBody', 'emptyTrials', 'exportBtn', 'clearBtn',
+    'studentName', 'partnerNames',
+    'analysis', 'analysisState', 'reportBtn',
+    'tabSymbolic', 'tabGraph', 'tabDiscussion',
+    'panelSymbolic', 'panelGraph', 'panelDiscussion',
+    'symbolicGrid', 'graphControls', 'chartWrap', 'discussionGrid',
+    'symCount', 'graphCount', 'discCount',
+    'chipTube', 'chipWall', 'chipDrop',
+    'toast', 'helpBtn', 'briefBtn', 'helpDialog', 'briefDialog'
+  ];
+  ids.forEach(id => { els[id] = document.getElementById(id); });
+}
+
+/* ---------------- physics ---------------- */
+function jitterFactor() {
+  if (!state.variation) return 1;
+  const u = (Math.random() + Math.random() + Math.random()) / 3;
+  return clamp(1 + (u - 0.5) * 0.10, 0.94, 1.06);
+}
+
+function computeRun() {
+  const length = state.tube;
+  const massG = state.mass;
+  const massKg = massG / 1000;
+  const baseForce = BREATHS[state.breath].force;
+  const actualForce = baseForce * jitterFactor();
+
+  const v = Math.sqrt(2 * actualForce * length / massKg);
+  const tFlight = WALL_M / v;
+  const drop = 0.5 * G * tFlight * tFlight;
+  const dropDisplay = round(drop, 3);
+
+  // Expected values are derived from the displayed (rounded) drop,
+  // so a student using the numbers on screen gets a consistent answer.
+  const vx = WALL_M * Math.sqrt(G / (2 * dropDisplay));
+  const ke = 0.5 * massKg * vx * vx;
+  const work = ke;
+  const force = work / length;
+
+  return {
+    id: state.nextTrialNumber,
+    length,
+    massG,
+    massKg,
+    style: state.style,
+    color: state.color,
+    breath: state.breath,
+    variation: state.variation,
+    wall: WALL_M,
+    drop: dropDisplay,
+    vx,
+    ke,
+    work,
+    force,
+    tFlight,
+    actualForce,       // hidden model value; never displayed
+    floorHit: dropDisplay > MUZZLE_H - 0.02,
+    timestamp: Date.now()
+  };
+}
+
+/* ---------------- formatting helpers ---------------- */
+function syncFill(input) {
+  const min = Number(input.min);
+  const max = Number(input.max);
+  const pct = ((Number(input.value) - min) / (max - min)) * 100;
+  input.style.setProperty('--fill', clamp(pct, 0, 100) + '%');
+}
+
+function presetLabel(v) {
+  const key = String(round(v, 3));
+  return PRESET_LABELS[key] || (fmt(v, 3) + ' m');
+}
+
+/* ---------------- launcher drawing ---------------- */
+function dartMarkup(style, color, scale = 1) {
+  const nose = style === 'clay' ? '#b5653f' : style === 'foam' ? '#f4ead6' : '#e8d5b0';
+  const clay = style === 'clay'
+    ? '<circle cx="16" cy="0" r="4.5" fill="#b5653f" stroke="#7e4128" stroke-width="1"/>'
+    : '';
+  const foam = style === 'foam'
+    ? '<circle cx="16" cy="0" r="4.5" fill="#f4ead6" stroke="#c9bda4" stroke-width="1"/>'
+    : '';
+  const clip = style === 'clip'
+    ? '<path d="M-23-6c-6 4-6 10 1 12 5 1 8-3 8-7V-5" fill="none" stroke="#9aa3a8" stroke-width="1.4" stroke-linecap="round"/><path d="M-18-5v6" fill="none" stroke="#9aa3a8" stroke-width="1.2" stroke-linecap="round"/>'
+    : '';
+
+  return `<g transform="scale(${scale})">
+    <path d="M-18 0-24-7-19-1Z" fill="${color}" stroke="#8e5a3a" stroke-width=".8"/>
+    <path d="M-18 0-24 7-19 1Z" fill="${color}" stroke="#8e5a3a" stroke-width=".8"/>
+    <path d="M-16-4 8-6 18 0 8 6-16 4Z" fill="#ead9b8" stroke="#a8875c" stroke-width="1.2"/>
+    <path d="M8-6 18 0 8 6Z" fill="${nose}" stroke="#a8875c" stroke-width="1"/>
+    <path d="M-16-4-22-10-18-2Z" fill="${color}" stroke="#8e5a3a" stroke-width=".8"/>
+    <path d="M-16 4-22 10-18 2Z" fill="${color}" stroke="#8e5a3a" stroke-width=".8"/>
+    ${clip}${clay}${foam}
+    <path d="M-14 0 8 0" stroke="#a8875c" stroke-width=".8" opacity=".5"/>
+  </g>`;
+}
+
+const PERSON_MOUTH = { x: 27, y: 22 };
+
+function buildPerson(mouthX) {
+  const tx = mouthX - PERSON_MOUTH.x;
+  const ty = LAUNCH_Y - PERSON_MOUTH.y;
+  return `<g class="blowgunner" transform="translate(${tx} ${ty})">
+    <ellipse cx="4" cy="391" rx="52" ry="9" fill="#173a30" opacity=".16"/>
+    <path d="M-50 96C-50 72-22 60 0 60 24 60 52 72 52 96L58 397H-58Z" fill="#d9a23e" stroke="#b9852e" stroke-width="2"/>
+    <path d="M30 70c15 10 22 28 24 54l4 273H22Z" fill="#c99234" opacity=".5"/>
+    <path d="M4 102v290" stroke="#b9852e" stroke-width="1" opacity=".3"/>
+    <path d="M-52 246h105" stroke="#b9852e" stroke-width="1.1" opacity=".4"/>
+    <path d="M20 180h29v21H20Z" fill="none" stroke="#b9852e" stroke-width="1.2" opacity=".55"/>
+    <path d="M43 180v-13" stroke="#173a30" stroke-width="1.6" opacity=".75"/>
+    <ellipse cx="-25" cy="396" rx="15" ry="5.5" fill="#6b4a33"/>
+    <ellipse cx="13" cy="396" rx="15" ry="5.5" fill="#6b4a33"/>
+    <path d="M-47 92c-14 15-18 38-16 64l1 58c0 6 12 7 14 1l6-58c2-24-1-46-5-65Z" fill="#d9a23e" stroke="#b9852e" stroke-width="1.6"/>
+    <path d="M-55 104c-5 24-6 48-4 72l2 44" fill="none" stroke="#b9852e" stroke-width="1" opacity=".55"/>
+    <ellipse cx="-58" cy="240" rx="7.5" ry="10" fill="#f0c39b" stroke="#bf895f" stroke-width="1.2"/>
+    <path d="M-64 236c2 6 11 6 13 0" fill="none" stroke="#c8946a" stroke-width=".9" opacity=".7"/>
+    <path d="M-17 72 0 100 17 72" fill="none" stroke="#b9852e" stroke-width="2.6"/>
+    <rect x="14" y="122" width="34" height="21" rx="4" fill="#fffdf7" stroke="#c9bfa9"/>
+    <text x="31" y="136.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" letter-spacing=".08em" fill="#173a30">LAB</text>
+    <path d="M-8 18c0 16 0 30-2 48h20c-2-18-2-32-2-48Z" fill="#e8b58c" stroke="#c8946a" stroke-width="1.4"/>
+    <circle cx="-10" cy="6" r="6.5" fill="#e8b58c" stroke="#bf895f" stroke-width="1.4"/>
+    <path d="M-12 3c4 2 4 6 1 8" fill="none" stroke="#c8946a" stroke-width="1" opacity=".7"/>
+    <ellipse cx="0" cy="-6" rx="27" ry="28" fill="#f0c39b" stroke="#bf895f" stroke-width="1.8"/>
+    <path d="M8 18c6 5 13 3 17-4" fill="none" stroke="#d9a274" stroke-width="1.3" opacity=".8"/>
+    <path d="M-29-12c-4-22 11-37 30-35 20 2 32 16 32 30-8-10-19-15-30-11-12 4-21 11-26 20-3 5-5 5-6-4Z" fill="#b3ada2" stroke="#918b80" stroke-width="1.4"/>
+    <path d="M-4-41c-2-7-7-8-10-6M2-41c1-7 6-8 9-5" fill="none" stroke="#918b80" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M-24-15c9-14 27-19 40-14" fill="none" stroke="#8f8a80" stroke-width="1.3" opacity=".55"/>
+    <circle cx="17" cy="-8" r="7.2" fill="rgba(255,255,255,.14)" stroke="#6e5a3e" stroke-width="1.7"/>
+    <path d="M24-8 29-5" stroke="#6e5a3e" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M10-8-2-7" stroke="#6e5a3e" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M13-12c3-2 6-2 8 0" fill="none" stroke="#fffdf7" stroke-width="1" opacity=".55" stroke-linecap="round"/>
+    <circle cx="17" cy="-7" r="1.8" fill="#3a2c25"/>
+    <path d="M9-18c4-2 11-2 15 0" fill="none" stroke="#6d5a48" stroke-width="2" stroke-linecap="round"/>
+    <path d="M25 0c6 3 9 8 5 12-3-3-5-6-5-12Z" fill="#f0c39b" stroke="#bf895f" stroke-width="1.3"/>
+    <path d="M28 10c1 0 2 1 2 2" fill="none" stroke="#bf895f" stroke-width=".9"/>
+    <ellipse cx="11" cy="10" rx="7" ry="4" fill="#e79a7f" opacity=".32"/>
+    <ellipse cx="27" cy="21" rx="4" ry="3.4" fill="#b45a4a" stroke="#8e4034" stroke-width=".9"/>
+    <path d="M25 22c1.5 1 4 1 5 0" fill="none" stroke="#8e4034" stroke-width=".7" opacity=".7"/>
+    <path d="M-6 22c4 5 12 6 18 2" fill="none" stroke="#d9a274" stroke-width="1" opacity=".5"/>
+  </g>`;
+}
+
+function buildTube(mouthX) {
+  const w = MUZZLE_X - mouthX;
+  const label = w > 80
+    ? `<text x="${mouthX + w / 2}" y="${LAUNCH_Y + 2.5}" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" letter-spacing=".12em" fill="#8a7a5c" opacity=".6">A3 PAPER</text>`
+    : '';
+  let seams = '';
+  for (let x = mouthX + 14; x < MUZZLE_X - 12; x += 15) {
+    seams += `<path d="M${x} ${LAUNCH_Y - 8} ${x - 6} ${LAUNCH_Y + 8}" stroke="#bda987" stroke-width="1" opacity=".4"/>`;
+  }
+  return `<g class="tube">
+    <clipPath id="tubeClip"><rect x="${mouthX}" y="${LAUNCH_Y - 8}" width="${w}" height="16" rx="8"/></clipPath>
+    <rect x="${mouthX}" y="${LAUNCH_Y - 8}" width="${w}" height="16" rx="8" fill="url(#paperGrad)" stroke="#b9a987" stroke-width="1.4"/>
+    <g clip-path="url(#tubeClip)">
+      ${seams}
+      <path d="M${mouthX + 8} ${LAUNCH_Y - 4} ${MUZZLE_X - 10} ${LAUNCH_Y - 4}" stroke="#fffdf7" stroke-width="2" opacity=".5"/>
+    </g>
+    ${label}
+    <rect x="${mouthX - 4}" y="${LAUNCH_Y - 10}" width="14" height="20" rx="6" fill="#1d493b" stroke="#123229" stroke-width="1.4"/>
+    <rect x="${mouthX + 1}" y="${LAUNCH_Y - 10}" width="3" height="20" fill="#f2c66d" opacity=".8"/>
+    <rect x="${MUZZLE_X - 10}" y="${LAUNCH_Y - 9}" width="12" height="18" rx="4" fill="#e56f3d" stroke="#bd5025" stroke-width="1.4"/>
+  </g>`;
+}
+
+function buildPuff() {
+  return `<g class="puff-group" transform="translate(${MUZZLE_X - 4} ${LAUNCH_Y})" aria-hidden="true">
+    <circle class="puff" r="5" fill="#fffdf7"/>
+    <circle class="puff" cy="-7" r="4" fill="#fffdf7" style="animation-delay:.07s"/>
+    <circle class="puff" cy="7" r="3.5" fill="#fffdf7" style="animation-delay:.14s"/>
+    <circle class="muzzle-flash" r="6" fill="#f2c66d"/>
+  </g>`;
+}
+
+function renderLauncher() {
+  const mouthX = MUZZLE_X - state.tube * SCALE;
+  els.launcherLayer.innerHTML = buildPerson(mouthX) + buildTube(mouthX) + buildPuff();
+  els.sceneTitle.textContent = `A ${fmt(state.tube, 3)} metre paper blowgun clamped at 1.20 metres, aimed at a wall 1.60 metres away.`;
+  els.sceneDesc.textContent = 'A gray-haired student in glasses and a mustard shirt blows into a paper tube. The dart will fall as it travels to the target wall.';
+}
+
+function renderPreview() {
+  const len = 80 + (state.tube / TUBE_MAX) * 150;
+  const x0 = 150 - len / 2;
+  const x1 = 150 + len / 2;
+  const y = 96;
+  const arrowStart = Math.max(6, x0 - 34);
+  const styleLabel = DART_STYLES[state.style].label.toUpperCase();
+  let seams = '';
+  for (let x = x0 + 14; x < x1 - 12; x += 14) {
+    seams += `<path d="M${x} ${y - 13} ${x - 6} ${y + 13}" stroke="#bda987" stroke-width="1" opacity=".35"/>`;
+  }
+  const insideLabel = len > 90
+    ? `<text x="150" y="${y + 3}" text-anchor="middle" font-family="Arial, sans-serif" font-size="6" letter-spacing=".12em" fill="#8a7a5c" opacity=".55">A3 PAPER</text>`
+    : '';
+  els.previewSvg.setAttribute('aria-label', `Preview of a ${fmt(state.tube, 3)} metre paper tube loaded with a ${fmt(state.mass, 1)} gram dart.`);
+  els.previewSvg.innerHTML = `
+    <defs>
+      <linearGradient id="previewPaper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fbf3df"/><stop offset=".55" stop-color="#ecd9b8"/><stop offset="1" stop-color="#d9c19c"/>
+      </linearGradient>
+      <clipPath id="previewTubeClip"><rect x="${x0}" y="${y - 13}" width="${len}" height="26" rx="13"/></clipPath>
+    </defs>
+    <text x="150" y="34" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" letter-spacing=".12em" fill="#7c8177">${styleLabel} · ${fmt(state.mass, 1)} G</text>
+    <text x="${arrowStart}" y="${y - 5}" font-family="Arial, sans-serif" font-size="6.5" letter-spacing=".08em" fill="#bd5025">breath</text>
+    <path d="M${arrowStart} ${y + 2}c8-7 16-7 24-1" fill="none" stroke="#e56f3d" stroke-width="2" stroke-linecap="round"/>
+    <path d="M${arrowStart + 24} ${y + 1}l-7-2 2 7Z" fill="#e56f3d"/>
+    <rect x="${x0}" y="${y - 13}" width="${len}" height="26" rx="13" fill="url(#previewPaper)" stroke="#b9a987" stroke-width="1.5"/>
+    <g clip-path="url(#previewTubeClip)">
+      ${seams}
+      <path d="M${x0 + 8} ${y - 8} ${x1 - 8} ${y - 8}" stroke="#fffdf7" stroke-width="2" opacity=".55"/>
+    </g>
+    ${insideLabel}
+    <rect x="${x0 - 5}" y="${y - 15}" width="16" height="30" rx="7" fill="#1d493b" stroke="#123229" stroke-width="1.5"/>
+    <rect x="${x0 + 1}" y="${y - 15}" width="4" height="30" fill="#f2c66d" opacity=".75"/>
+    <rect x="${x1 - 10}" y="${y - 14}" width="12" height="28" rx="5" fill="#e56f3d" stroke="#bd5025" stroke-width="1.5"/>
+    <g transform="translate(${x1 - 4} ${y})">${dartMarkup(state.style, state.color, 1.1)}</g>
+    <path d="M${x0} ${y + 24}H${x1}" stroke="#7c8177" stroke-width="1"/>
+    <path d="M${x0} ${y + 19}v10M${x1} ${y + 19}v10" stroke="#7c8177" stroke-width="1"/>
+    <text x="150" y="${y + 43}" text-anchor="middle" font-family="Courier New, monospace" font-size="9" fill="#173a30">L = ${fmt(state.tube, 3)} m</text>
+  `;
+  els.previewLength.textContent = `L = ${fmt(state.tube, 3)} m`;
+}
+
+function updateDartVisual() {
+  if (!els.dartGroup) return;
+  els.dartGroup.innerHTML = dartMarkup(state.style, state.color, 1);
+}
+
+/* ---------------- range details ---------------- */
+function buildRangeDetails() {
+  let ruler = '';
+  for (let i = 0; i <= 13; i++) {
+    const m = i / 10;
+    const y = GROUND_Y - m * SCALE;
+    const major = i % 3 === 0;
+    ruler += `<line x1="868" y1="${y}" x2="${major ? 878 : 874}" y2="${y}" stroke="#8a6b45" stroke-width="${major ? 1.2 : .7}" opacity=".8"/>`;
+    if (major) {
+      ruler += `<text x="882" y="${y + 2.5}" font-family="Arial, sans-serif" font-size="6.5" fill="#6f5232">${m.toFixed(1)}</text>`;
+    }
+  }
+  ruler += `<text x="882" y="112" font-family="Arial, sans-serif" font-size="5.5" letter-spacing=".08em" fill="#6f5232">m</text>`;
+  els.wallRuler.innerHTML = ruler;
+
+  let tape = `<rect x="356" y="522" width="508" height="11" rx="3" fill="#f2c66d" stroke="#c49a45" stroke-width="1"/>`;
+  for (let i = 0; i <= 8; i++) {
+    const x = 360 + i * 62.5;
+    const major = i % 2 === 0;
+    tape += `<line x1="${x}" y1="522" x2="${x}" y2="${major ? 528 : 526}" stroke="#6f5232" stroke-width="${major ? 1.2 : .7}"/>`;
+    if (major) {
+      tape += `<text x="${x}" y="546" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" fill="#4f5f55">${(i * 0.2).toFixed(1)}</text>`;
+    }
+  }
+  tape += `<rect x="560" y="500" width="100" height="17" rx="5" fill="#173a30" opacity=".92"/>`;
+  tape += `<text x="610" y="512" text-anchor="middle" font-family="Arial, sans-serif" font-size="7.5" letter-spacing=".04em" fill="#f2c66d">Δx = 1.60 m</text>`;
+  tape += `<text x="864" y="546" text-anchor="middle" font-family="Arial, sans-serif" font-size="6.5" fill="#4f5f55">m</text>`;
+  els.distanceTape.innerHTML = tape;
+}
+
+/* ---------------- stage animation ---------------- */
+function trajectoryD(impactY) {
+  return `M${MUZZLE_X} ${LAUNCH_Y} Q${(MUZZLE_X + WALL_X) / 2} ${LAUNCH_Y} ${WALL_X} ${impactY}`;
+}
+
+function setDartAt(p) {
+  const impactY = state.currentRun ? LAUNCH_Y + state.currentRun.drop * SCALE : LAUNCH_Y;
+  const x = MUZZLE_X + (WALL_X - MUZZLE_X) * p;
+  const y = LAUNCH_Y + (impactY - LAUNCH_Y) * p * p;
+  const angle = p > 0.001
+    ? Math.atan2(2 * (impactY - LAUNCH_Y) * p, WALL_X - MUZZLE_X) * 180 / Math.PI
+    : 0;
+  els.dartGroup.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${angle.toFixed(2)})`);
+}
+
+function updateTrail(p) {
+  if (!state.currentRun || p <= 0.01) {
+    els.trailPath.setAttribute('opacity', '0');
+    els.trailPath.setAttribute('d', '');
+    return;
+  }
+  const impactY = LAUNCH_Y + state.currentRun.drop * SCALE;
+  const steps = Math.max(2, Math.round(30 * p));
+  let d = `M${MUZZLE_X} ${LAUNCH_Y}`;
+  for (let i = 1; i <= steps; i++) {
+    const t = p * i / steps;
+    const x = MUZZLE_X + (WALL_X - MUZZLE_X) * t;
+    const y = LAUNCH_Y + (impactY - LAUNCH_Y) * t * t;
+    d += `L${x.toFixed(2)} ${y.toFixed(2)}`;
+  }
+  els.trailPath.setAttribute('d', d);
+  els.trailPath.setAttribute('opacity', '0.95');
+}
+
+function clearVisuals() {
+  els.trailPath.setAttribute('opacity', '0');
+  els.trailPath.setAttribute('d', '');
+  els.fullPath.setAttribute('opacity', '0');
+  els.fullPath.setAttribute('d', '');
+  els.impactMarker.setAttribute('opacity', '0');
+  els.impactMarker.classList.remove('pulse');
+  els.dropBracket.setAttribute('opacity', '0');
+  els.dropBracket.innerHTML = '';
+  els.stageCard.classList.remove('run-flash');
+  setDartAt(0);
+}
+
+function showImpact(run) {
+  const impactY = LAUNCH_Y + run.drop * SCALE;
+
+  els.impactMarker.setAttribute('transform', `translate(${WALL_X} ${impactY})`);
+  els.impactMarker.setAttribute('opacity', '1');
+  const ring = els.impactMarker.querySelector('circle');
+  if (ring) {
+    ring.style.animation = 'none';
+    void ring.offsetWidth;
+    ring.style.animation = 'impactPulse .75s ease-out';
+  }
+
+  const bx = WALL_X + 38;
+  const mid = (LAUNCH_Y + impactY) / 2;
+  els.dropBracket.innerHTML = `
+    <line x1="${bx}" y1="${LAUNCH_Y}" x2="${bx}" y2="${impactY}" stroke="#f2c66d" stroke-width="1.4" stroke-dasharray="2 3"/>
+    <line x1="${bx - 5}" y1="${LAUNCH_Y}" x2="${bx + 5}" y2="${LAUNCH_Y}" stroke="#f2c66d" stroke-width="1.4"/>
+    <line x1="${bx - 5}" y1="${impactY}" x2="${bx + 5}" y2="${impactY}" stroke="#f2c66d" stroke-width="1.4"/>
+    <rect x="${bx + 6}" y="${mid - 9}" width="76" height="18" rx="5" fill="#173a30" stroke="rgba(242,198,109,.35)"/>
+    <text x="${bx + 44}" y="${mid + 3}" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" fill="#f2c66d">Δy = ${fmt(run.drop, 3)} m</text>
+  `;
+  els.dropBracket.setAttribute('opacity', '1');
+
+  els.fullPath.setAttribute('d', trajectoryD(impactY));
+  els.fullPath.setAttribute('opacity', '0.55');
+
+  els.stageCard.classList.remove('run-flash');
+  void els.stageCard.offsetWidth;
+  els.stageCard.classList.add('run-flash');
+  clearTimeout(state.stageFlashTimer);
+  state.stageFlashTimer = setTimeout(() => els.stageCard.classList.remove('run-flash'), 900);
+}
+
+function triggerLaunchVisuals() {
+  els.sceneStage.classList.remove('is-launching');
+  void els.sceneStage.offsetWidth;
+  els.sceneStage.classList.add('is-launching');
+  clearTimeout(state.launchFlashTimer);
+  state.launchFlashTimer = setTimeout(() => els.sceneStage.classList.remove('is-launching'), 950);
+}
+
+/* ---------------- simulation ---------------- */
+function launchDart() {
+  if (state.phase === 'running') return;
+
+  const run = computeRun();
+  if (run.floorHit) {
+    showToast('That dart would hit the floor before the wall. Use a lighter dart or a longer tube.', 'warn');
+    return;
+  }
+
+  const sceneRect = els.sceneStage.getBoundingClientRect();
+  if (sceneRect.top < 0 || sceneRect.bottom > window.innerHeight) {
+    els.stageCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  state.currentRun = run;
+  state.currentTrialId = null;
+  state.phase = 'running';
+  state.missionSolved = false;
+  state.step = 0;
+  state.completed = [null, null, null, null];
+  state.attempts = 0;
+  state.hintLevel = 0;
+  state.missionFeedback = null;
+  state.advancing = false;
+  clearTimeout(state.stepTimeout);
+
+  clearVisuals();
+  setDartAt(0);
+  updateReadings(null);
+  updateChips(null);
+  updateHUD(null);
+  updatePhaseUI();
+  renderMission();
+  renderTrials();
+  updateAnalysisState();
+  setBuilderDisabled(true);
+  triggerLaunchVisuals();
+
+  const slow = els.slowmoToggle.checked;
+  animateRun(run, slow);
+}
+
+function animateRun(run, slow) {
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let duration = reduced ? 0.35 : clamp(1.5 + run.tFlight * 3.2, 1.8, 3.0);
+  if (slow) duration *= 1.65;
+
+  const start = performance.now();
+  const token = ++state.launchToken;
+
+  const frame = (now) => {
+    if (state.phase !== 'running' || state.currentRun !== run || state.launchToken !== token) return;
+    const p = Math.min(1, (now - start) / (duration * 1000));
+    setDartAt(p);
+    updateTrail(p);
+    if (p < 1) {
+      state.animationFrame = requestAnimationFrame(frame);
+    } else {
+      finishRun(run);
+    }
+  };
+  state.animationFrame = requestAnimationFrame(frame);
+}
+
+function finishRun(run) {
+  if (state.phase !== 'running' || state.currentRun !== run) return;
+
+  state.phase = 'finished';
+  state.currentTrialId = run.id;
+  state.step = 0;
+  state.completed = [null, null, null, null];
+  state.attempts = 0;
+  state.hintLevel = 0;
+  state.missionFeedback = null;
+  state.missionSolved = false;
+  state.advancing = false;
+
+  const trial = {
+    id: run.id,
+    length: run.length,
+    massG: run.massG,
+    massKg: run.massKg,
+    wall: run.wall,
+    drop: run.drop,
+    vx: null,
+    ke: null,
+    work: null,
+    force: null,
+    solved: false,
+    style: run.style,
+    color: run.color,
+    breath: run.breath,
+    variation: run.variation,
+    timestamp: run.timestamp
+  };
+  state.trials.push(trial);
+  state.nextTrialNumber = run.id + 1;
+
+  setDartAt(1);
+  updateTrail(1);
+  showImpact(run);
+  updateReadings(run);
+  updateChips(run);
+  updateHUD(run);
+  updatePhaseUI();
+  renderMission();
+  renderTrials();
+  updateAnalysisState();
+  setBuilderDisabled(false);
+  flashReadings();
+
+  showToast(`Trial ${trial.id} impact — drop ${fmt(run.drop, 3)} m. Calculation unlocked.`);
+}
+
+function flashReadings() {
+  [els.readMassCard, els.readLengthCard, els.readWallCard, els.readDropCard].forEach(card => {
+    if (!card) return;
+    card.classList.remove('flash');
+    void card.offsetWidth;
+    card.classList.add('flash');
+  });
+  setTimeout(() => {
+    [els.readMassCard, els.readLengthCard, els.readWallCard, els.readDropCard].forEach(card => {
+      if (card) card.classList.remove('flash');
+    });
+  }, 780);
+}
+
+function resetDart() {
+  if (state.phase !== 'finished') return;
+  clearVisuals();
+  els.consoleStatus.textContent = 'Dart returned — readings retained.';
+  showToast('Dart reset — your measurements are retained.');
+}
+
+/* ---------------- phase + readings ---------------- */
+function updatePhaseUI() {
+  const running = state.phase === 'running';
+  const finished = state.phase === 'finished';
+  const solved = finished && state.missionSolved;
+
+  els.runBtn.disabled = running;
+  els.runBtnLabel.textContent = running ? 'In flight…' : (finished ? 'Launch again' : 'Launch dart');
+  els.resetBtn.disabled = !finished;
+
+  els.readingState.innerHTML = `<i></i>${solved ? 'Analysis complete' : finished ? 'Impact captured' : running ? 'In flight' : 'Awaiting launch'}`;
+  els.readingState.classList.toggle('is-live', state.phase !== 'idle');
+
+  els.consoleStatus.textContent = solved
+    ? 'Trial checked — ready for the next cut.'
+    : finished
+      ? 'Impact — drop measured.'
+      : running
+        ? 'In flight — tracking the dart.'
+        : 'Ready at the muzzle.';
+
+  els.stageCard.classList.toggle('is-running', running);
+}
+
+function updateReadings(run) {
+  const mass = run ? run.massG : state.mass;
+  const length = run ? run.length : state.tube;
+  els.readMass.innerHTML = `${fmt(mass, 1)} <small>g</small>`;
+  els.readLength.innerHTML = `${fmt(length, 3)} <small>m</small>`;
+  els.readWall.innerHTML = `1.60 <small>m</small>`;
+  els.readDrop.innerHTML = run ? `${fmt(run.drop, 3)} <small>m</small>` : '—';
+  els.readMassSub.textContent = `= ${fmt(mass / 1000, 4)} kg`;
+  els.readLengthSub.textContent = `= ${fmt(length * 100, 1)} cm`;
+  els.readWallSub.textContent = '= 160 cm';
+  els.readDropSub.textContent = run ? `= ${fmt(run.drop * 1000, 0)} mm` : 'muzzle line to impact';
+}
+
+function updateChips(run) {
+  els.chipTube.textContent = `${fmt(run ? run.length : state.tube, 3)} m`;
+  els.chipWall.textContent = '1.60 m';
+  els.chipDrop.textContent = run ? `${fmt(run.drop, 3)} m` : '—';
+}
+
+function updateHUD(run) {
+  els.dropValue.textContent = run ? fmt(run.drop, 3) : '—';
+}
+
+function setBuilderDisabled(disabled) {
+  $$('input, button', els.builder).forEach(el => { el.disabled = disabled; });
+  if (!disabled) renderMission();
+}
+
+/* ---------------- builder updates ---------------- */
+function updateDesignUI() {
+  $$('#dartGrid [data-style]').forEach(btn => {
+    const on = btn.dataset.style === state.style;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  els.massRange.value = String(state.mass);
+  els.massOut.textContent = `${fmt(state.mass, 1)} g`;
+  syncFill(els.massRange);
+
+  $$('#colorRow .swatch').forEach(btn => {
+    const on = btn.dataset.color.toLowerCase() === state.color.toLowerCase();
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+
+  updateDartVisual();
+  renderPreview();
+}
+
+function updateTubeUI() {
+  els.lengthRange.value = String(state.tube);
+  els.lengthOut.textContent = `${fmt(state.tube, 3)} m`;
+  syncFill(els.lengthRange);
+  $$('#lengthPresets [data-length]').forEach(btn => {
+    const on = Math.abs(Number(btn.dataset.length) - state.tube) < 0.002;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+  renderPreview();
+  renderLauncher();
+  updateChips(state.currentRun);
+  updateReadings(state.currentRun);
+}
+
+function updateBreathUI() {
+  $$('#breathGrid [data-breath]').forEach(btn => {
+    const on = btn.dataset.breath === state.breath;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function setMass(value, opts = {}) {
+  if (state.phase === 'running') return;
+  const next = clamp(round(Number(value), 1), 1.5, 4.5);
+  if (!opts.silent && next !== state.mass) {
+    state.mass = next;
+    updateDesignUI();
+    invalidateRun('Dart mass changed — launch a fresh dart.');
+  } else {
+    state.mass = next;
+    updateDesignUI();
+  }
+}
+
+function setTube(value, opts = {}) {
+  if (state.phase === 'running') return;
+  const next = clamp(round(Number(value), 3), TUBE_MIN, TUBE_MAX);
+  if (!opts.silent && next !== state.tube) {
+    state.tube = next;
+    invalidateRun('Tube length changed — launch a fresh dart.');
+    updateTubeUI();
+  } else {
+    state.tube = next;
+    updateTubeUI();
+  }
+}
+
+function setStyle(styleKey) {
+  if (state.phase === 'running') return;
+  const style = DART_STYLES[styleKey];
+  if (!style) return;
+  const changed = styleKey !== state.style || style.mass !== state.mass;
+  state.style = styleKey;
+  state.mass = style.mass;
+  updateDesignUI();
+  if (changed) invalidateRun('Dart style changed — launch a fresh dart.');
+}
+
+function setColor(color) {
+  if (state.phase === 'running') return;
+  if (!COLORS.some(c => c.hex.toLowerCase() === String(color).toLowerCase())) return;
+  state.color = color;
+  updateDesignUI();
+  showToast('Fletching colour changed — the dart was re-fletched.');
+}
+
+function setBreath(key) {
+  if (state.phase === 'running') return;
+  if (!BREATHS[key] || key === state.breath) return;
+  state.breath = key;
+  updateBreathUI();
+  invalidateRun('Breath effort changed — launch a fresh dart.');
+}
+
+function setVariation(checked) {
+  if (state.phase === 'running') return;
+  if (state.variation === checked) return;
+  state.variation = checked;
+  els.variationToggle.checked = checked;
+  invalidateRun('Natural variation changed — launch a fresh dart.');
+}
+
+function randomizeDart() {
+  if (state.phase === 'running') return;
+  const keys = Object.keys(DART_STYLES);
+  const key = keys[Math.floor(Math.random() * keys.length)];
+  state.style = key;
+  state.mass = DART_STYLES[key].mass;
+  state.color = COLORS[Math.floor(Math.random() * COLORS.length)].hex;
+  updateDesignUI();
+  invalidateRun(`New dart — ${DART_STYLES[key].label.toLowerCase()}, ${fmt(state.mass, 1)} g.`);
+}
+
+/* ---------------- invalidate ---------------- */
+function invalidateRun(message) {
+  if (state.phase === 'running') return;
+  const hadRun = !!state.currentRun || state.phase === 'finished';
+
+  state.phase = 'idle';
+  state.currentRun = null;
+  state.currentTrialId = null;
+  state.missionSolved = false;
+  state.step = 0;
+  state.completed = [null, null, null, null];
+  state.attempts = 0;
+  state.hintLevel = 0;
+  state.missionFeedback = null;
+  state.advancing = false;
+
+  clearTimeout(state.stepTimeout);
+  cancelAnimationFrame(state.animationFrame);
+  state.animationFrame = null;
+
+  clearVisuals();
+  updateReadings(null);
+  updateChips(null);
+  updateHUD(null);
+  updatePhaseUI();
+  renderMission();
+  renderTrials();
+  updateAnalysisState();
+  if (message) {
+    els.consoleStatus.textContent = message;
+    if (hadRun) showToast(message);
+  }
+}
+
+/* ---------------- mission ---------------- */
+function setMissionFeedback(text, type) {
+  state.missionFeedback = { text, type: type || '' };
+  if (!els.missionFeedback) return;
+  els.missionFeedback.textContent = text || '';
+  els.missionFeedback.className = 'mission-feedback' + (type === 'error' ? ' is-error' : type === 'ok' ? ' is-ok' : '');
+}
+
+function renderMission() {
+  const active = state.phase === 'finished' && !!state.currentRun;
+  const solved = active && state.missionSolved;
+  const stepIndex = solved ? 3 : state.step;
+  const s = STEPS[stepIndex];
+  const run = state.currentRun;
+
+  els.mission.classList.toggle('is-locked', !active);
+  els.mission.classList.toggle('is-solved', solved);
+  els.missionBadge.textContent = solved ? '✓' : String(active ? state.step + 1 : 1);
+
+  els.missionCopy.textContent = active
+    ? s.copy
+    : 'Launch a dart. Recover the launch speed, kinetic energy, work, and average force from the measured drop.';
+  els.missionLabel.textContent = s.label;
+  els.missionFormula.innerHTML = s.formula;
+
+  els.missionSteps.innerHTML = STEPS.map((st, i) => {
+    const done = solved || i < state.step;
+    const current = active && !solved && i === state.step;
+    return `<span class="mission-step${done ? ' is-done' : current ? ' is-current' : ''}"></span>`;
+  }).join('');
+
+  els.answerRow.hidden = solved;
+  els.missionSuccess.hidden = !solved;
+  els.hintBtn.hidden = solved;
+
+  els.answerInput.disabled = !active || solved || state.advancing;
+  els.checkBtn.disabled = !active || solved || state.advancing;
+  els.answerInput.placeholder = active ? `Enter ${s.label.toLowerCase()}` : 'Enter value';
+  els.missionUnit.textContent = s.unit;
+  els.hintBtn.disabled = !active || solved || state.advancing;
+  els.hintBtn.textContent = 'Need a nudge?';
+  els.missionHelp.textContent = solved
+    ? 'Force recovered. Move to the next cut when ready.'
+    : active
+      ? `Use the measurements above. ${s.label} in ${s.unit}.`
+      : 'Launch a dart to unlock this calculation.';
+
+  els.ledger.innerHTML = STEPS.map((st, i) => {
+    const v = state.completed[i];
+    return `<div><span>${st.short}</span><b class="${v !== null ? 'is-set' : ''}">${v !== null ? fmt(v, st.digits) : '—'}</b></div>`;
+  }).join('');
+
+  if (solved && run) {
+    els.missionSuccessValue.innerHTML = `F = ${fmt(run.force, 3)} <span>N</span>`;
+    els.missionSuccessCopy.textContent = `Your measured drop implies an average force of about ${fmt(run.force, 2)} N along the ${fmt(run.length, 3)} m tube.`;
+    const next = nextLength();
+    els.nextTrialBtn.textContent = next !== null
+      ? `Cut to ${presetLabel(next)} and launch again →`
+      : 'Series complete — review your trial log →';
+    els.missionFeedback.textContent = '';
+    els.missionFeedback.className = 'mission-feedback';
+  } else {
+    const fb = state.missionFeedback;
+    setMissionFeedback(fb ? fb.text : '', fb ? fb.type : '');
+  }
+}
+
+function nextLength() {
+  const lower = PRESETS.filter(p => p < state.tube - 0.002).sort((a, b) => b - a);
+  return lower.length ? lower[0] : null;
+}
+
+function checkStep() {
+  if (state.phase !== 'finished' || !state.currentRun || state.missionSolved || state.advancing) return;
+  const s = STEPS[state.step];
+  const raw = els.answerInput.value.trim();
+  if (!raw) {
+    setMissionFeedback('Enter a value first.', 'error');
+    els.answerInput.focus();
+    return;
+  }
+  const val = Number(raw.replace(',', '.'));
+  if (!Number.isFinite(val)) {
+    setMissionFeedback(`Enter a number in ${s.unit}.`, 'error');
+    els.answerInput.focus();
+    els.answerInput.select();
+    return;
+  }
+  if (val <= 0) {
+    setMissionFeedback(`${s.label} is a magnitude — enter a positive value.`, 'error');
+    els.answerInput.focus();
+    els.answerInput.select();
+    return;
+  }
+
+  const run = state.currentRun;
+  const expected = [run.vx, run.ke, run.work, run.force][state.step];
+  const tolerance = Math.max(Math.abs(expected) * TOL[state.step], MIN_TOL[state.step]);
+
+  if (Math.abs(val - expected) > tolerance) {
+    state.attempts += 1;
+    const msg = state.attempts >= 2 ? s.wrong[1] : s.wrong[0];
+    setMissionFeedback(msg, 'error');
+    els.answerInput.focus();
+    els.answerInput.select();
+    return;
+  }
+
+  state.completed[state.step] = val;
+  const trial = state.trials.find(t => t.id === state.currentTrialId);
+  if (trial) {
+    if (state.step === 0) trial.vx = val;
+    if (state.step === 1) trial.ke = val;
+    if (state.step === 2) trial.work = val;
+    if (state.step === 3) {
+      trial.force = val;
+      trial.solved = true;
+    }
+  }
+
+  if (state.step === 3) {
+    state.missionSolved = true;
+    setMissionFeedback('Force recovered — the trial is checked.', 'ok');
+    renderMission();
+    renderTrials();
+    renderGraph();
+    updatePhaseUI();
+    updateAnalysisState();
+    showToast(`Trial ${state.currentTrialId} checked — average force ${fmt(val, 3)} N.`);
+    return;
+  }
+
+  setMissionFeedback(`${s.label} correct.`, 'ok');
+  state.advancing = true;
+  els.answerInput.disabled = true;
+  els.checkBtn.disabled = true;
+  const runId = run.id;
+  const stepAtCheck = state.step;
+  state.stepTimeout = setTimeout(() => {
+    if (!state.currentRun || state.currentRun.id !== runId || state.phase !== 'finished' || state.missionSolved || state.step !== stepAtCheck) return;
+    state.step += 1;
+    state.attempts = 0;
+    state.hintLevel = 0;
+    state.missionFeedback = null;
+    state.advancing = false;
+    els.answerInput.value = '';
+    renderMission();
+    els.answerInput.focus();
+  }, 750);
+}
+
+function showMissionHint() {
+  if (state.phase !== 'finished' || !state.currentRun || state.missionSolved) return;
+  const s = STEPS[state.step];
+  setMissionFeedback(s.hint, '');
+}
+
+function nextTrial() {
+  const next = nextLength();
+  if (next === null) {
+    document.getElementById('trials').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  setTube(next);
+  setTimeout(() => {
+    els.stageCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 40);
+}
+
+/* ---------------- trial log ---------------- */
+function trialStatus(trial) {
+  const active = trial.id === state.currentTrialId && state.phase === 'finished';
+  const hasCalc = trial.vx !== null || trial.ke !== null || trial.work !== null || trial.force !== null;
+  if (trial.solved) return { text: 'Checked', cls: 'checked' };
+  if (active) return hasCalc ? { text: 'In progress', cls: 'inprogress' } : { text: 'Awaiting answer', cls: 'awaiting' };
+  if (hasCalc) return { text: 'Incomplete', cls: 'incomplete' };
+  return { text: 'Not analyzed', cls: 'notanalyzed' };
+}
+
+function renderTrials() {
+  const n = state.trials.length;
+  els.trialsState.innerHTML = `<i></i>${n} trial${n === 1 ? '' : 's'}`;
+  els.trialsState.classList.toggle('is-live', n > 0);
+  els.exportBtn.disabled = n === 0;
+  els.clearBtn.disabled = n === 0;
+  els.emptyTrials.hidden = n > 0;
+
+  els.trialBody.innerHTML = state.trials.map(trial => {
+    const status = trialStatus(trial);
+    const active = trial.id === state.currentTrialId && state.phase === 'finished';
+    return `<tr class="${active ? 'is-active' : ''}">
+      <td><span class="trial-id">${String(trial.id).padStart(2, '0')}</span><span class="setup"><i class="setup-dot" style="background:${trial.color}"></i>${BREATHS[trial.breath].label} · ${fmt(trial.massG, 1)} g</span></td>
+      <td class="num">${fmt(trial.length, 3)}</td>
+      <td class="num">${fmt(trial.wall, 2)}</td>
+      <td class="num">${fmt(trial.drop, 3)}</td>
+      <td class="num ${trial.vx === null ? 'is-empty' : ''}">${trial.vx === null ? '—' : fmt(trial.vx, 2)}</td>
+      <td class="num ${trial.ke === null ? 'is-empty' : ''}">${trial.ke === null ? '—' : fmt(trial.ke, 3)}</td>
+      <td class="num ${trial.work === null ? 'is-empty' : ''}">${trial.work === null ? '—' : fmt(trial.work, 3)}</td>
+      <td class="num ${trial.force === null ? 'is-empty' : ''}">${trial.force === null ? '—' : fmt(trial.force, 3)}</td>
+      <td><span class="trial-badge ${status.cls}">${status.text}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------------- symbolic ---------------- */
+function renderSymbolic() {
+  els.symbolicGrid.innerHTML = SYMBOLIC.map((q, i) => {
+    const solved = state.symbolicSolved[i];
+    const selected = state.symbolicSelected[i];
+    const wrong = state.symbolicWrong[i];
+    const feedback = state.symbolicFeedback[i];
+    return `<article class="sym-card ${solved ? 'is-solved' : ''}">
+      <div class="sym-qhead">
+        <span class="qnum">${i + 1}</span>
+        <p>${q.prompt}</p>
+        ${solved ? '<span class="sym-check" aria-label="Solved">✓</span>' : ''}
+      </div>
+      <div class="expr-list" role="group" aria-label="Answer choices for question ${i + 1}">
+        ${q.options.map((opt, j) => {
+          const isSel = selected === j;
+          const isCorrect = solved && q.correct === j;
+          const isWrong = wrong && isSel && !solved;
+          return `<button class="expr-option${isSel ? ' is-selected' : ''}${isCorrect ? ' is-correct' : ''}${isWrong ? ' is-wrong' : ''}" type="button" data-q="${i}" data-opt="${j}" aria-pressed="${isSel}" ${solved ? 'disabled' : ''}>
+            <span class="expr-letter">${'ABCD'[j]}</span>
+            <span class="expr">${opt}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <div class="sym-foot">
+        <button class="sym-check-btn" type="button" data-check="${i}" ${solved || selected === null ? 'disabled' : ''}>${solved ? 'Correct' : 'Check'}</button>
+        <span class="sym-feedback ${feedback.type === 'ok' ? 'is-ok' : feedback.type === 'error' ? 'is-error' : ''}" role="status">${feedback.text || ''}</span>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+function checkSymbolic(i) {
+  const q = SYMBOLIC[i];
+  const selected = state.symbolicSelected[i];
+  if (selected === null || state.symbolicSolved[i]) return;
+  if (selected === q.correct) {
+    state.symbolicSolved[i] = true;
+    state.symbolicWrong[i] = false;
+    state.symbolicFeedback[i] = { type: 'ok', text: q.success };
+    renderSymbolic();
+    updateAnalysisState();
+  } else {
+    state.symbolicAttempts[i] += 1;
+    state.symbolicWrong[i] = true;
+    const msg = state.symbolicAttempts[i] >= 2 ? q.hint2 : q.hint1;
+    state.symbolicFeedback[i] = { type: 'error', text: msg };
+    renderSymbolic();
+  }
+}
+
+/* ---------------- discussion ---------------- */
+function initDiscussion() {
+  els.discussionGrid.innerHTML = DISCUSSION.map((d, i) => {
+    const plain = stripTags(d.prompt);
+    return `<article class="disc-card">
+      <div class="sym-qhead"><span class="qnum">${i + 1}</span><p>${d.prompt}</p></div>
+      <textarea data-disc="${i}" aria-label="${plain}" placeholder="Write your answer here…"></textarea>
+      <div class="disc-actions">
+        <button class="text-btn" type="button" data-selfcheck="${i}" aria-expanded="false" aria-controls="checklist${i}">Self-check</button>
+        <span class="word-count" id="wordCount${i}">0 words</span>
+      </div>
+      <ul class="checklist" id="checklist${i}" hidden>
+        ${d.checks.map((c, j) => `<li><label><input type="checkbox" data-check-i="${i}" data-check-j="${j}">${c}</label></li>`).join('')}
+      </ul>
+    </article>`;
+  }).join('');
+
+  els.discussionGrid.addEventListener('input', (e) => {
+    const ta = e.target.closest('textarea[data-disc]');
+    if (!ta) return;
+    const i = Number(ta.dataset.disc);
+    state.discussion[i] = ta.value;
+    updateWordCount(i);
+    updateAnalysisState();
+  });
+
+  els.discussionGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-selfcheck]');
+    if (!btn) return;
+    const i = Number(btn.dataset.selfcheck);
+    state.checklistOpen[i] = !state.checklistOpen[i];
+    const list = document.getElementById(`checklist${i}`);
+    list.hidden = !state.checklistOpen[i];
+    btn.textContent = state.checklistOpen[i] ? 'Hide self-check' : 'Self-check';
+    btn.setAttribute('aria-expanded', String(state.checklistOpen[i]));
+  });
+
+  els.discussionGrid.addEventListener('change', (e) => {
+    const cb = e.target.closest('input[data-check-i]');
+    if (!cb) return;
+    state.checks[Number(cb.dataset.checkI)][Number(cb.dataset.checkJ)] = cb.checked;
+  });
+}
+
+function updateWordCount(i) {
+  const el = document.getElementById(`wordCount${i}`);
+  if (!el) return;
+  const text = state.discussion[i].trim();
+  const n = text ? text.split(/\s+/).length : 0;
+  el.textContent = `${n} word${n === 1 ? '' : 's'}`;
+}
+
+/* ---------------- graph ---------------- */
+const GRAPH_VIEWS = {
+  vxL: {
+    title: 'Launch speed vs tube length',
+    xLabel: 'Tube length L (m)',
+    yLabel: 'Launch speed vx (m/s)',
+    x: t => t.length,
+    y: t => t.vx,
+    xFmt: v => fmt(v, 2),
+    yFmt: v => fmt(v, 1),
+    xMax: pts => Math.max(0.1, Math.ceil(Math.max(...pts.map(p => p.x)) * 1.1 / 0.1) * 0.1),
+    yMax: pts => Math.max(2, Math.ceil(Math.max(...pts.map(p => p.y)) * 1.1 / 2) * 2),
+    tip: p => `Trial ${p.id}: L = ${fmt(p.length, 3)} m, vx = ${fmt(p.vx, 2)} m/s`
+  },
+  keL: {
+    title: 'Kinetic energy vs tube length',
+    xLabel: 'Tube length L (m)',
+    yLabel: 'Kinetic energy K (J)',
+    x: t => t.length,
+    y: t => t.ke,
+    xFmt: v => fmt(v, 2),
+    yFmt: v => fmt(v, 2),
+    xMax: pts => Math.max(0.1, Math.ceil(Math.max(...pts.map(p => p.x)) * 1.1 / 0.1) * 0.1),
+    yMax: pts => Math.max(0.05, Math.ceil(Math.max(...pts.map(p => p.y)) * 1.1 / 0.05) * 0.05),
+    tip: p => `Trial ${p.id}: L = ${fmt(p.length, 3)} m, K = ${fmt(p.ke, 3)} J`
+  },
+  keL2: {
+    title: 'Kinetic energy vs tube length squared',
+    xLabel: 'Tube length squared L² (m²)',
+    yLabel: 'Kinetic energy K (J)',
+    x: t => t.length * t.length,
+    y: t => t.ke,
+    xFmt: v => fmt(v, 3),
+    yFmt: v => fmt(v, 2),
+    xMax: pts => Math.max(0.05, Math.ceil(Math.max(...pts.map(p => p.x)) * 1.1 / 0.05) * 0.05),
+    yMax: pts => Math.max(0.05, Math.ceil(Math.max(...pts.map(p => p.y)) * 1.1 / 0.05) * 0.05),
+    tip: p => `Trial ${p.id}: L² = ${fmt(p.length * p.length, 3)} m², K = ${fmt(p.ke, 3)} J`
+  }
+};
+
+function renderGraph() {
+  const checked = state.trials.filter(t => t.solved);
+  if (!checked.length) {
+    els.chartWrap.innerHTML = `<div class="chart-empty">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20V4M4 20h16" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M7 15.5 11 11l3 2.5 4-6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <strong>No checked trials yet</strong>
+      <p>Finish the four-step calculation for a trial and its point will appear here.</p>
+    </div>`;
+    return;
+  }
+
+  const view = GRAPH_VIEWS[state.graphView];
+  const pts = checked.map(t => ({ ...t, x: view.x(t), y: view.y(t) }));
+  const xMax = view.xMax(pts);
+  const yMax = view.yMax(pts);
+  const compact = els.chartWrap.clientWidth < 520;
+  const W = compact ? 400 : 760;
+  const H = compact ? 300 : 360;
+  const left = compact ? 48 : 68;
+  const right = compact ? 16 : 24;
+  const top = compact ? 24 : 28;
+  const bottom = compact ? 52 : 60;
+  const tickSize = compact ? 11 : 10;
+  const fontSize = compact ? 11.5 : 10.5;
+  const titleSize = compact ? 15 : 16.5;
+  const pointSize = compact ? 10 : 9;
+  const plotW = W - left - right;
+  const plotH = H - top - bottom;
+
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = top + plotH - (i / 4) * plotH;
+    const x = left + (i / 4) * plotW;
+    grid += `<line x1="${left}" y1="${y}" x2="${left + plotW}" y2="${y}" stroke="#ded6c5" stroke-width="1" stroke-dasharray="${i === 0 ? '' : '2 5'}"/>`;
+    grid += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + plotH}" stroke="#ece5d7" stroke-width="1" stroke-dasharray="${i === 0 ? '' : '2 5'}"/>`;
+    grid += `<text x="${x}" y="${top + plotH + 18}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${tickSize}" fill="#7c8177">${view.xFmt(xMax * i / 4)}</text>`;
+    grid += `<text x="${left - 10}" y="${y + 3.5}" text-anchor="end" font-family="Arial, sans-serif" font-size="${tickSize}" fill="#7c8177">${view.yFmt(yMax * i / 4)}</text>`;
+  }
+
+  const points = pts.map(p => {
+    const cx = left + (p.x / xMax) * plotW;
+    const cy = top + plotH - (p.y / yMax) * plotH;
+    return `<circle cx="${cx}" cy="${cy}" r="5" fill="#e56f3d" stroke="#fffdf7" stroke-width="2">
+        <title>${view.tip(p)}</title>
+      </circle>
+      <text x="${cx + 9}" y="${cy - 7}" font-family="Arial, sans-serif" font-size="${pointSize}" fill="#7c8177">${String(p.id).padStart(2, '0')}</text>`;
+  }).join('');
+
+  els.chartWrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-labelledby="chartTitle">
+    <title id="chartTitle">${view.title}</title>
+    <desc>Scatter plot for ${pts.length} checked trial${pts.length === 1 ? '' : 's'}.</desc>
+    ${grid}
+    <line x1="${left}" y1="${top + plotH}" x2="${left + plotW}" y2="${top + plotH}" stroke="#c9bfa9" stroke-width="1.2"/>
+    <line x1="${left}" y1="${top}" x2="${left}" y2="${top + plotH}" stroke="#c9bfa9" stroke-width="1.2"/>
+    <text x="${left}" y="17" font-family="Georgia, serif" font-size="${titleSize}" fill="#173a30">${view.title}</text>
+    <text x="${left + plotW / 2}" y="${H - 12}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fontSize}" fill="#4f5f55">${view.xLabel}</text>
+    <text transform="rotate(-90 18 ${top + plotH / 2})" x="18" y="${top + plotH / 2}" text-anchor="middle" font-family="Arial, sans-serif" font-size="${fontSize}" fill="#4f5f55">${view.yLabel}</text>
+    ${points}
+  </svg>`;
+}
+
+function updateGraphButtons() {
+  $$('#graphControls [data-view]').forEach(btn => {
+    const on = btn.dataset.view === state.graphView;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-pressed', String(on));
+  });
+}
+
+/* ---------------- analysis state + tabs ---------------- */
+function updateAnalysisState() {
+  const sym = state.symbolicSolved.filter(Boolean).length;
+  const checked = state.trials.filter(t => t.solved).length;
+  const answered = state.discussion.filter(t => t.trim().length > 0).length;
+
+  els.analysisState.innerHTML = `<i></i>${sym}/4 symbolic · ${checked} checked`;
+  els.analysisState.classList.toggle('is-live', sym > 0 || checked > 0 || answered > 0);
+  if (els.symCount) els.symCount.textContent = `${sym}/4`;
+  if (els.graphCount) els.graphCount.textContent = String(checked);
+  if (els.discCount) els.discCount.textContent = `${answered}/4`;
+}
+
+function setTab(tab) {
+  state.tab = tab;
+  const map = { symbolic: 'panelSymbolic', graph: 'panelGraph', discussion: 'panelDiscussion' };
+  Object.keys(map).forEach(key => {
+    const panel = document.getElementById(map[key]);
+    if (panel) panel.hidden = key !== tab;
+  });
+  $$('.tab').forEach(btn => {
+    const on = btn.dataset.tab === tab;
+    btn.classList.toggle('is-active', on);
+    btn.setAttribute('aria-selected', String(on));
+    btn.tabIndex = on ? 0 : -1;
+  });
+  if (tab === 'graph') renderGraph();
+}
+
+/* ---------------- export ---------------- */
+function downloadBlob(content, type, filename) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+
+function csvCell(v) {
+  const s = String(v ?? '');
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+function exportCSV() {
+  if (!state.trials.length) return;
+  const rows = [[
+    'Trial', 'Length (m)', 'dx (m)', 'dy (m)', 'vx (m/s)', 'K.E (J)', 'Work (J)', 'Force (N)',
+    'Mass (g)', 'Breath', 'Variation', 'Dart', 'Status', 'Timestamp'
+  ]];
+  state.trials.forEach(t => {
+    const status = trialStatus(t).text;
+    rows.push([
+      t.id, fmt(t.length, 3), fmt(t.wall, 2), fmt(t.drop, 3),
+      t.vx === null ? '' : fmt(t.vx, 2),
+      t.ke === null ? '' : fmt(t.ke, 3),
+      t.work === null ? '' : fmt(t.work, 3),
+      t.force === null ? '' : fmt(t.force, 3),
+      fmt(t.massG, 1), BREATHS[t.breath].label, t.variation ? 'on' : 'off',
+      DART_STYLES[t.style].label, status, new Date(t.timestamp).toISOString()
+    ]);
+  });
+  const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+  downloadBlob('\ufeff' + csv, 'text/csv;charset=utf-8', 'blowgun-lab-trials.csv');
+  showToast('Trial CSV downloaded.');
+}
+
+function exportReport() {
+  const name = els.studentName.value.trim() || '—';
+  const partners = els.partnerNames.value.trim() || '—';
+  const lines = [];
+  lines.push('BLOWGUN LAB — STUDENT LAB REPORT');
+  lines.push(`Exported: ${new Date().toLocaleString()}`);
+  lines.push(`Investigator: ${name}`);
+  lines.push(`Partner(s): ${partners}`);
+  lines.push('');
+  lines.push('SETUP');
+  lines.push(`Tube length L: ${fmt(state.tube, 3)} m`);
+  lines.push(`Dart mass m: ${fmt(state.mass, 1)} g`);
+  lines.push('Wall distance Δx: 1.60 m (fixed)');
+  lines.push('Muzzle height: 1.20 m · g = 9.81 m/s²');
+  lines.push('');
+  lines.push('DATA TABLE');
+  lines.push(['Trial', 'L (m)', 'Δx (m)', 'Δy (m)', 'vx (m/s)', 'K.E (J)', 'Work (J)', 'Force (N)', 'Status'].join('\t'));
+  if (!state.trials.length) {
+    lines.push('(no trials recorded)');
+  } else {
+    state.trials.forEach(t => {
+      lines.push([
+        t.id, fmt(t.length, 3), fmt(t.wall, 2), fmt(t.drop, 3),
+        t.vx === null ? '—' : fmt(t.vx, 2),
+        t.ke === null ? '—' : fmt(t.ke, 3),
+        t.work === null ? '—' : fmt(t.work, 3),
+        t.force === null ? '—' : fmt(t.force, 3),
+        trialStatus(t).text
+      ].join('\t'));
+    });
+  }
+  lines.push('');
+  lines.push('SYMBOLIC DERIVATIONS');
+  SYMBOLIC.forEach((q, i) => {
+    lines.push(`${i + 1}. ${stripTags(q.prompt)} — ${state.symbolicSolved[i] ? 'solved' : 'not yet solved'}`);
+  });
+  lines.push('');
+  lines.push('ANALYSIS');
+  DISCUSSION.forEach((d, i) => {
+    lines.push(`${i + 1}. ${stripTags(d.prompt)}`);
+    lines.push(state.discussion[i].trim() || '(not answered)');
+    const checked = state.checks[i].filter(Boolean).length;
+    lines.push(`Self-check cues ticked: ${checked}/${d.checks.length}`);
+    lines.push('');
+  });
+  lines.push('MODEL: horizontal launch; no air drag after the muzzle; constant average force along the tube; Δx measured muzzle-to-wall.');
+  lines.push('Paper darts only. Never aim at a person or an animal.');
+  downloadBlob(lines.join('\n'), 'text/plain;charset=utf-8', 'blowgun-lab-report.txt');
+  showToast('Lab report downloaded.');
+}
+
+function clearTrials() {
+  if (state.phase === 'running') {
+    showToast('Wait for the dart to land before clearing the log.', 'warn');
+    return;
+  }
+  if (!state.trials.length) return;
+  if (!window.confirm('Clear every trial and the current run? Your written symbolic and discussion work stays.')) return;
+
+  state.trials = [];
+  state.nextTrialNumber = 1;
+  invalidateRun('Notebook cleared — launch a fresh trial.');
+  renderGraph();
+  updateAnalysisState();
+  showToast('Trial log cleared.');
+}
+
+/* ---------------- toast + dialogs ---------------- */
+function showToast(message, tone = '') {
+  els.toast.textContent = message;
+  els.toast.className = 'toast show' + (tone === 'warn' ? ' warn' : '');
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => els.toast.classList.remove('show'), 3200);
+}
+
+function openDialog(id) {
+  const d = document.getElementById(id);
+  if (d && !d.open) d.showModal();
+}
+
+/* ---------------- events ---------------- */
+function bindEvents() {
+  els.helpBtn.addEventListener('click', () => openDialog('helpDialog'));
+  els.briefBtn.addEventListener('click', () => openDialog('briefDialog'));
+  $$('dialog').forEach(d => {
+    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  });
+  $$('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const d = btn.closest('dialog');
+      if (d) d.close();
+    });
+  });
+
+  els.runBtn.addEventListener('click', launchDart);
+  els.resetBtn.addEventListener('click', resetDart);
+
+  els.dartGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-style]');
+    if (btn) setStyle(btn.dataset.style);
+  });
+
+  els.massRange.addEventListener('input', (e) => setMass(e.target.value));
+  els.lengthRange.addEventListener('input', (e) => setTube(e.target.value));
+
+  els.colorRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-color]');
+    if (btn) setColor(btn.dataset.color);
+  });
+
+  els.lengthPresets.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-length]');
+    if (btn) setTube(Number(btn.dataset.length));
+  });
+
+  els.breathGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-breath]');
+    if (btn) setBreath(btn.dataset.breath);
+  });
+
+  els.variationToggle.addEventListener('change', (e) => setVariation(e.target.checked));
+  els.randomizeBtn.addEventListener('click', randomizeDart);
+
+  els.checkBtn.addEventListener('click', checkStep);
+  els.answerInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      checkStep();
+    }
+  });
+  els.hintBtn.addEventListener('click', showMissionHint);
+  els.nextTrialBtn.addEventListener('click', nextTrial);
+
+  els.symbolicGrid.addEventListener('click', (e) => {
+    const opt = e.target.closest('.expr-option');
+    if (opt) {
+      const i = Number(opt.dataset.q);
+      if (state.symbolicSolved[i]) return;
+      state.symbolicSelected[i] = Number(opt.dataset.opt);
+      state.symbolicWrong[i] = false;
+      state.symbolicFeedback[i] = { type: '', text: '' };
+      renderSymbolic();
+      return;
+    }
+    const check = e.target.closest('[data-check]');
+    if (check) checkSymbolic(Number(check.dataset.check));
+  });
+
+  $$('.tab').forEach(tab => {
+    tab.addEventListener('click', () => setTab(tab.dataset.tab));
+  });
+  const tablist = $('.tabs', els.analysis);
+  if (tablist) {
+    tablist.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const tabs = $$('.tab', els.analysis);
+      const current = tabs.indexOf(document.activeElement);
+      if (current < 0) return;
+      e.preventDefault();
+      let next;
+      if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      else next = (current + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      tabs[next].focus();
+      setTab(tabs[next].dataset.tab);
+    });
+  }
+
+  els.graphControls.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-view]');
+    if (!btn) return;
+    state.graphView = btn.dataset.view;
+    updateGraphButtons();
+    renderGraph();
+  });
+
+  els.exportBtn.addEventListener('click', exportCSV);
+  els.clearBtn.addEventListener('click', clearTrials);
+  els.reportBtn.addEventListener('click', exportReport);
+}
+
+/* ---------------- init ---------------- */
+function init() {
+  cacheElements();
+  buildRangeDetails();
+  bindEvents();
+  initDiscussion();
+  renderSymbolic();
+  updateDesignUI();
+  updateTubeUI();
+  updateBreathUI();
+  updateReadings(null);
+  updateChips(null);
+  updateHUD(null);
+  updatePhaseUI();
+  renderMission();
+  renderTrials();
+  updateGraphButtons();
+  renderGraph();
+  updateAnalysisState();
+  setTab('symbolic');
+  setBuilderDisabled(false);
+  clearVisuals();
+}
+
+init();
+</script>
+</body>
+</html>
