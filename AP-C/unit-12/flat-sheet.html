@@ -1,0 +1,3300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Current Sheet Field Lab · Ampère &amp; Biot–Savart</title>
+<meta name="description" content="An interactive 3D physics lab: the magnetic field of an infinite current sheet (Ampère's law) and a finite rectangular current sheet (Biot–Savart law).">
+<style>
+  :root{
+    --bg:#efe9dc;
+    --paper:#fffdf7;
+    --paper-2:#f8f3e7;
+    --paper-3:#f2ebdb;
+    --ink:#16352b;
+    --ink-2:#315346;
+    --muted:#798075;
+    --muted-2:#989c90;
+    --line:#e1d8c7;
+    --line-2:#cec3ad;
+    --forest:#0e2c23;
+    --forest-2:#143a2e;
+    --forest-3:#1b4a3a;
+    --accent:#df6238;
+    --accent-dark:#b9491f;
+    --accent-soft:#fae8dd;
+    --teal:#38bfae;
+    --teal-soft:#dff4ef;
+    --gold:#e8b75a;
+    --gold-soft:#fbf1d5;
+    --coral:#ff7a4d;
+    --ok:#4f8f6b;
+    --ok-soft:#e8f3ea;
+    --danger:#c85538;
+    --radius:18px;
+    --shadow:0 22px 50px -38px rgba(18,48,38,.55);
+    --shadow-soft:0 10px 26px -22px rgba(18,48,38,.45);
+    --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --body:"Avenir Next","Segoe UI",Helvetica,Arial,sans-serif;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  }
+
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:13px;
+    line-height:1.45;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 8% 4%,rgba(255,255,255,.95),transparent 34%),
+      radial-gradient(circle at 92% 12%,rgba(241,229,205,.8),transparent 38%),
+      linear-gradient(rgba(22,53,43,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(22,53,43,.035) 1px,transparent 1px);
+    background-size:auto,auto,30px 30px,30px 30px;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:#f6d7c6;color:var(--ink)}
+  button,input,select{font:inherit}
+  button{color:inherit}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  h1,h2,h3,h4,p{margin:0}
+  svg{display:block}
+  .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+
+  /* ============================= header ============================= */
+  .site-header{
+    position:relative;
+    background:
+      radial-gradient(900px 240px at 12% -40%,rgba(56,191,174,.18),transparent 70%),
+      linear-gradient(116deg,#0b241c 0%,#12372b 52%,#0a211a 100%);
+    color:#f5efe0;
+    border-bottom:1px solid rgba(232,183,90,.35);
+    overflow:hidden;
+  }
+  .site-header::after{
+    content:"";
+    position:absolute;inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+    background-size:34px 34px;
+    pointer-events:none;
+    mask-image:linear-gradient(90deg,transparent,#000 30%,#000 70%,transparent);
+  }
+  .header-inner{
+    position:relative;z-index:1;
+    max-width:1680px;margin:0 auto;padding:15px 24px;
+    display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:13px;min-width:0;flex:1 1 auto}
+  .brand-mark{
+    width:48px;height:48px;border-radius:14px;flex:none;
+    display:grid;place-items:center;
+    background:linear-gradient(150deg,#f6d797,#e8b75a 55%,#c48d34);
+    color:#0e2c23;
+    box-shadow:0 10px 22px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.55);
+  }
+  .brand-mark svg{width:30px;height:30px}
+  .brand-kicker{
+    font-size:8.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:#9fc4b7;font-weight:700;
+  }
+  .brand h1{
+    font-family:var(--display);
+    font-size:clamp(22px,2vw,28px);
+    font-weight:400;letter-spacing:-.015em;line-height:1.05;
+    margin-top:2px;color:#fbf6e9;
+  }
+  .brand-sub{margin-top:2px;font-size:11px;color:#a9c3b8;letter-spacing:.01em}
+
+  .mode-tabs{
+    display:flex;gap:6px;padding:5px;border-radius:15px;
+    background:rgba(4,18,13,.55);
+    border:1px solid rgba(160,200,185,.16);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .mode-tab{
+    appearance:none;border:0;background:transparent;color:#c8d8d0;
+    display:flex;align-items:center;gap:9px;
+    padding:8px 14px;border-radius:11px;cursor:pointer;
+    text-align:left;transition:background .18s,color .18s,transform .18s;
+  }
+  .mode-tab:hover{background:rgba(255,255,255,.06);color:#fff}
+  .mode-tab.is-active{
+    background:linear-gradient(160deg,#fffdf6,#f4ead6);
+    color:var(--ink);
+    box-shadow:0 6px 16px -12px rgba(0,0,0,.8),inset 0 1px 0 #fff;
+  }
+  .tab-icon{
+    width:28px;height:28px;border-radius:9px;display:grid;place-items:center;
+    background:rgba(56,191,174,.16);color:#8fe6d8;
+    font-family:var(--display);font-size:18px;line-height:1;flex:none;
+  }
+  .mode-tab.is-active .tab-icon{background:var(--teal-soft);color:#117466}
+  .mode-tab b{display:block;font-size:11.5px;font-weight:700;letter-spacing:.015em}
+  .mode-tab small{display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-top:1px}
+  .header-actions{display:flex;align-items:center;gap:8px}
+  .icon-btn{
+    width:38px;height:38px;border-radius:50%;
+    border:1px solid rgba(200,220,210,.25);background:rgba(255,255,255,.05);
+    color:#f0e9d8;display:grid;place-items:center;cursor:pointer;
+    transition:background .18s,transform .18s;font-family:var(--display);font-size:18px;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.12);transform:translateY(-1px)}
+
+  /* ============================= layout ============================= */
+  .lab-shell{
+    max-width:1680px;margin:0 auto;
+    padding:18px 24px 26px;
+    display:grid;
+    grid-template-columns:296px minmax(0,1fr) 334px;
+    gap:15px;
+    align-items:start;
+  }
+  .panel{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+  }
+  .rail{padding:4px 0 2px}
+  .rail-left{position:sticky;top:14px}
+  .control-block{padding:15px 16px 16px;border-bottom:1px solid var(--line)}
+  .control-block:last-of-type{border-bottom:0}
+  .block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .block-kicker{
+    font-size:8.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);
+    font-weight:700;
+  }
+  .block-title{
+    font-family:var(--display);font-size:17px;font-weight:400;color:var(--ink);
+    letter-spacing:-.01em;margin-top:1px;
+  }
+  .tag{
+    font-family:var(--mono);font-size:9px;letter-spacing:.02em;
+    color:var(--ink-2);background:var(--paper-2);border:1px solid var(--line);
+    padding:3px 7px;border-radius:99px;white-space:nowrap;
+  }
+
+  /* ---------- sliders ---------- */
+  .field{display:block;margin:13px 0 0}
+  .field:first-of-type{margin-top:0}
+  .field-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:7px}
+  .field-name{font-size:11px;font-weight:600;color:var(--ink-2);letter-spacing:.01em}
+  .field output{
+    font-family:var(--mono);font-size:10.5px;color:var(--ink);
+    background:var(--paper-2);border:1px solid var(--line);
+    border-radius:7px;padding:2px 6px;white-space:nowrap;
+  }
+  input[type="range"]{
+    --fill:50%;
+    -webkit-appearance:none;appearance:none;
+    width:100%;height:22px;margin:0;background:transparent;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:4px;border-radius:99px;
+    background:linear-gradient(90deg,var(--accent) 0%,var(--accent) var(--fill),#e6dfd0 var(--fill),#e6dfd0 100%);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:15px;height:15px;margin-top:-5.5px;border-radius:50%;
+    background:#fffdf7;border:3px solid var(--accent);
+    box-shadow:0 2px 6px rgba(54,40,20,.3);
+    transition:transform .12s;
+  }
+  input[type="range"]:hover::-webkit-slider-thumb{transform:scale(1.12)}
+  input[type="range"]::-moz-range-track{height:4px;border-radius:99px;background:#e6dfd0}
+  input[type="range"]::-moz-range-progress{height:4px;border-radius:99px;background:var(--accent)}
+  input[type="range"]::-moz-range-thumb{
+    width:15px;height:15px;border-radius:50%;background:#fffdf7;
+    border:3px solid var(--accent);box-shadow:0 2px 6px rgba(54,40,20,.3);
+  }
+  .scale{display:flex;justify-content:space-between;margin-top:-2px;font-size:8.5px;color:var(--muted-2);letter-spacing:.02em}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    appearance:none;border:1px solid transparent;border-radius:10px;
+    padding:9px 12px;font-size:11.5px;font-weight:700;letter-spacing:.015em;
+    cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    transition:transform .14s,background .16s,box-shadow .16s;width:100%;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{
+    background:linear-gradient(160deg,#e97147,#d95b30);
+    color:#2a1408;box-shadow:0 8px 18px -12px rgba(180,70,30,.9),inset 0 1px 0 rgba(255,255,255,.3);
+  }
+  .btn-primary:hover{background:linear-gradient(160deg,#f07d52,#df6438)}
+  .btn-ghost{
+    background:var(--paper-2);border-color:var(--line);color:var(--ink-2);
+  }
+  .btn-ghost:hover{background:#f1e9d9;border-color:var(--line-2)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .btn-quiet{background:transparent;border-color:var(--line);color:var(--ink-2)}
+  .btn-quiet:hover{background:var(--paper-2)}
+
+  /* ---------- switches ---------- */
+  .switch-row{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:7px 0;cursor:pointer;user-select:none;
+  }
+  .switch-copy b{display:block;font-size:11px;font-weight:600;color:var(--ink-2)}
+  .switch-copy small{display:block;font-size:9.5px;color:var(--muted-2);margin-top:0px}
+  .switch-row input{position:absolute;opacity:0;pointer-events:none}
+  .switch{
+    width:32px;height:18px;border-radius:99px;background:#ddd6c7;flex:none;position:relative;
+    transition:background .18s;box-shadow:inset 0 1px 2px rgba(0,0,0,.08);
+  }
+  .switch::after{
+    content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#fffdf8;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .18s;
+  }
+  .switch-row input:checked + .switch{background:var(--teal)}
+  .switch-row input:checked + .switch::after{transform:translateX(14px)}
+  .switch-row input:focus-visible + .switch{outline:2px solid var(--accent);outline-offset:2px}
+
+  .hint-box{
+    margin:0 16px 14px;padding:10px 11px;border-radius:11px;
+    background:linear-gradient(160deg,#f6f1e4,#f1ead9);
+    border:1px dashed var(--line-2);
+    font-size:10.5px;color:var(--muted);line-height:1.5;
+  }
+  .hint-box b{color:var(--ink-2);font-weight:600}
+  .hint-box .kbd{
+    font-family:var(--mono);font-size:9px;border:1px solid var(--line-2);
+    border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fffdf7;color:var(--ink-2);
+  }
+
+  /* ============================= stage ============================= */
+  .stage-col{min-width:0;display:flex;flex-direction:column;gap:10px}
+  .stage{
+    position:relative;
+    height:clamp(520px,calc(100vh - 238px),760px);
+    border-radius:22px;
+    overflow:hidden;
+    background:
+      radial-gradient(ellipse at 52% 38%,#183b31 0%,#0d211b 46%,#060f0c 78%,#040a08 100%);
+    border:1px solid #1d3a31;
+    box-shadow:0 30px 60px -40px rgba(6,20,15,.9),inset 0 0 0 1px rgba(255,255,255,.025);
+    isolation:isolate;
+  }
+  .stage::before{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:
+      radial-gradient(circle at 50% 45%,transparent 38%,rgba(0,0,0,.42) 100%),
+      linear-gradient(rgba(255,255,255,.018) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(255,255,255,.018) 1px,transparent 1px);
+    background-size:auto,46px 46px,46px 46px;
+    mix-blend-mode:screen;
+    opacity:.5;
+  }
+  .stage::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:radial-gradient(circle at 50% 48%,transparent 45%,rgba(3,9,7,.5) 100%);
+  }
+  #scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;z-index:0}
+  .stage-head{
+    position:absolute;z-index:3;top:16px;left:18px;right:18px;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:14px;
+    pointer-events:none;
+  }
+  .stage-kicker{
+    font-size:8px;letter-spacing:.22em;text-transform:uppercase;color:#7fa89a;font-weight:700;
+  }
+  .stage-head h2{
+    font-family:var(--display);font-weight:400;font-size:22px;line-height:1.08;
+    color:#f5efdf;letter-spacing:-.01em;margin-top:3px;
+    text-shadow:0 2px 18px rgba(0,0,0,.45);
+  }
+  .stage-head h2 em{font-style:normal;color:#f0c87c}
+  .stage-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+  .scene-badge{
+    font-family:var(--mono);font-size:9px;letter-spacing:.02em;
+    padding:5px 9px;border-radius:99px;color:#cfe8df;
+    background:rgba(7,22,17,.65);border:1px solid rgba(150,200,182,.22);
+    backdrop-filter:blur(6px);white-space:nowrap;
+  }
+  .scene-badge b{color:#f0c87c;font-weight:600}
+  .stage-hint{
+    position:absolute;z-index:3;top:70px;left:50%;transform:translateX(-50%);
+    font-size:9.5px;letter-spacing:.04em;color:#b9d2c8;
+    background:rgba(6,19,15,.55);border:1px solid rgba(160,200,185,.16);
+    padding:5px 11px;border-radius:99px;backdrop-filter:blur(6px);
+    pointer-events:none;animation:hintFade 9s ease forwards;white-space:nowrap;
+  }
+  @keyframes hintFade{0%,62%{opacity:1}100%{opacity:0}}
+  .view-btns{
+    position:absolute;z-index:3;right:14px;top:50%;transform:translateY(-50%);
+    display:flex;flex-direction:column;gap:6px;
+  }
+  .view-btn{
+    width:58px;padding:6px 4px;border-radius:9px;cursor:pointer;
+    background:rgba(7,22,17,.62);border:1px solid rgba(150,200,182,.2);
+    color:#c7ddd4;font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;
+    backdrop-filter:blur(6px);transition:background .16s,color .16s;line-height:1.25;
+  }
+  .view-btn:hover{background:rgba(56,191,174,.2);color:#fff}
+  .view-btn.is-active{background:rgba(232,183,90,.18);border-color:rgba(232,183,90,.5);color:#f4d79a}
+
+  .legend{
+    position:absolute;z-index:3;left:16px;bottom:52px;
+    display:flex;flex-direction:column;gap:7px;
+    padding:9px 11px;border-radius:12px;
+    background:rgba(5,17,13,.58);border:1px solid rgba(150,200,182,.15);
+    backdrop-filter:blur(7px);pointer-events:none;
+  }
+  .legend-title{font-size:7.5px;letter-spacing:.18em;text-transform:uppercase;color:#7fa89a;font-weight:700}
+  .legend-row{display:flex;align-items:center;gap:7px;font-size:9px;color:#c3d8d0}
+  .swatch{width:18px;height:4px;border-radius:99px;flex:none}
+  .swatch.current{background:repeating-linear-gradient(90deg,#65e7d5 0 3px,transparent 3px 5px)}
+  .swatch.loop{background:var(--coral)}
+  .legend-scale{display:flex;align-items:center;gap:6px}
+  .legend-ramp{
+    width:74px;height:6px;border-radius:99px;
+    background:linear-gradient(90deg,#3d5fbf,#43b7d8,#63e6c8,#c8f07a,#ffd166,#ff8a5c);
+  }
+  .legend-scale span{font-family:var(--mono);font-size:8px;color:#9fc0b4}
+
+  .axis-hud{
+    position:absolute;z-index:3;right:16px;bottom:56px;
+    width:92px;height:92px;border-radius:14px;
+    background:rgba(5,17,13,.5);border:1px solid rgba(150,200,182,.14);
+    backdrop-filter:blur(6px);pointer-events:none;
+  }
+  .axis-hud canvas{width:100%;height:100%}
+
+  .stage-foot{
+    position:absolute;z-index:3;left:0;right:0;bottom:0;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:9px 16px 10px;
+    background:linear-gradient(180deg,rgba(4,13,10,.15),rgba(4,13,10,.72));
+    border-top:1px solid rgba(160,200,185,.12);
+    backdrop-filter:blur(7px);
+  }
+  .stage-formula{
+    font-family:var(--mono);font-size:10px;color:#e8d8af;letter-spacing:.01em;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .stage-formula .dot{width:4px;height:4px;border-radius:50%;background:#6f9c8d;flex:none}
+  .stage-note{font-size:9.5px;color:#9db9ae;text-align:right;max-width:46%;line-height:1.4}
+
+  .loading{
+    position:absolute;inset:0;z-index:8;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 45%,#0e211b,#050c09);
+    transition:opacity .5s;
+  }
+  .loading-inner{display:flex;flex-direction:column;align-items:center;gap:14px;color:#b9d2c8}
+  .spinner{
+    width:34px;height:34px;border-radius:50%;
+    border:2px solid rgba(160,200,185,.2);border-top-color:var(--gold);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loading-inner span{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#7fa89a}
+  .boot-error{
+    position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:30px;
+    background:rgba(5,12,9,.95);color:#e9dfc8;text-align:center;
+  }
+  .boot-error div{max-width:420px}
+  .boot-error b{display:block;font-family:var(--display);font-size:20px;margin-bottom:6px;color:#f0c87c}
+  .boot-error p{font-size:11px;color:#a9c3b8;line-height:1.6}
+
+  /* ============================= right rail ============================= */
+  .rail-right{display:flex;flex-direction:column;gap:12px;background:transparent;border:0;box-shadow:none}
+  .measure{
+    position:relative;overflow:hidden;
+    background:linear-gradient(155deg,#fffdf7 0%,#f8f1df 100%);
+    border:1px solid var(--line);border-radius:var(--radius);
+    padding:15px 16px 14px;box-shadow:var(--shadow);
+  }
+  .measure::after{
+    content:"";position:absolute;right:-28px;top:-30px;width:110px;height:110px;border-radius:50%;
+    background:radial-gradient(circle,rgba(232,183,90,.28),transparent 70%);
+  }
+  .measure-label{font-size:8.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .measure-value{display:flex;align-items:baseline;gap:5px;margin-top:5px}
+  .measure-value #bigValue{
+    font-family:var(--mono);font-size:42px;line-height:1;letter-spacing:-.04em;color:var(--ink);
+    font-weight:500;
+  }
+  .measure-value .unit{font-family:var(--mono);font-size:14px;color:var(--ink-2)}
+  .measure-sub{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.45}
+  .measure-sub b{color:var(--ink-2);font-weight:600}
+
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:13px 14px;
+  }
+  .card-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .card-head h3{font-family:var(--display);font-size:15px;font-weight:400;color:var(--ink);letter-spacing:-.01em}
+  .card-head span{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:700;text-align:right}
+  .card-sub{font-size:8.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted-2);font-weight:700}
+
+  .probe-pos{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-family:var(--mono);font-size:10px;color:var(--ink-2);
+    background:var(--paper-2);border:1px solid var(--line);border-radius:8px;
+    padding:5px 8px;margin-bottom:9px;
+  }
+  .probe-pos span:first-child{font-family:var(--body);font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .vec-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+  .vec{
+    display:flex;align-items:baseline;justify-content:space-between;gap:6px;
+    background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;
+  }
+  .vec span{font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .vec b{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-2)}
+  .vec.total{background:var(--teal-soft);border-color:#c6e7df}
+  .vec.total b{color:#126e61}
+  .drag-hint{
+    display:flex;align-items:center;gap:6px;margin-top:9px;
+    font-size:9px;color:var(--muted);
+  }
+  .drag-hint .dot{width:6px;height:6px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 3px rgba(255,122,77,.15)}
+
+  .status{
+    font-size:8px;letter-spacing:.07em;text-transform:uppercase;font-weight:800;
+    padding:3px 7px;border-radius:99px;background:var(--ok-soft);color:#387356;
+    border:1px solid #cde4d3;white-space:nowrap;
+  }
+  .status.warn{background:#fbeedd;color:#9a641f;border-color:#efd6b0}
+  .status.off{background:#f2ece0;color:#8b8475;border-color:#e4dacb}
+  .kv{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px dashed #ece4d5}
+  .kv:last-child{border-bottom:0}
+  .kv span{font-size:10px;color:var(--muted)}
+  .kv b{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+  .kv b.good{color:#287157}
+  .kv b.hot{color:var(--accent-dark)}
+  .seg-list{margin-top:7px;display:flex;flex-direction:column;gap:4px}
+  .seg{display:flex;align-items:center;gap:7px;font-size:9.5px;color:var(--muted)}
+  .seg i{width:7px;height:7px;border-radius:2px;flex:none;background:var(--coral)}
+  .seg.side i{background:#c2bcae}
+  .seg b{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--ink-2);font-weight:600}
+  .ratio-wrap{margin-top:9px}
+  .ratio-bar{height:6px;border-radius:99px;background:#ece4d4;overflow:hidden}
+  .ratio-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bfae,#e8b75a);transition:width .25s}
+  .ratio-cap{display:flex;justify-content:space-between;margin-top:4px;font-size:8.5px;color:var(--muted)}
+  .ratio-cap b{font-family:var(--mono);font-size:9px;color:var(--ink-2)}
+  .verify-note{font-size:9.5px;color:var(--muted);line-height:1.45;margin-top:8px}
+  .verify-note b{color:var(--ink-2);font-weight:600}
+
+  .chart-card canvas{width:100%;height:132px;display:block}
+  .chart-legend{display:flex;gap:10px;margin-top:2px;font-size:8px;color:var(--muted-2)}
+  .chart-legend i{display:inline-block;width:12px;height:2px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
+  /* ============================= footer ============================= */
+  .site-foot{
+    max-width:1680px;margin:0 auto;padding:0 24px 26px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    font-size:9px;color:var(--muted);
+  }
+  .site-foot b{color:var(--ink-2);font-weight:600}
+  .site-foot .mono{font-size:9px;letter-spacing:.01em}
+  .foot-links{display:flex;gap:12px;flex-wrap:wrap}
+
+  /* ============================= dialog ============================= */
+  dialog{
+    border:0;padding:0;background:transparent;max-width:640px;width:calc(100% - 32px);
+    color:var(--ink);
+  }
+  dialog::backdrop{background:rgba(6,17,13,.62);backdrop-filter:blur(4px)}
+  .dialog-card{
+    background:var(--paper);border-radius:20px;border:1px solid rgba(255,255,255,.4);
+    box-shadow:0 40px 90px -30px rgba(0,0,0,.6);overflow:hidden;
+  }
+  .dialog-head{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+    padding:18px 20px 14px;border-bottom:1px solid var(--line);
+    background:linear-gradient(160deg,#fbf7ec,#f5eddb);
+  }
+  .dialog-head h2{font-family:var(--display);font-size:23px;font-weight:400}
+  .dialog-head p{font-size:10px;color:var(--muted);margin-top:3px}
+  .dialog-body{padding:18px 20px 20px;display:grid;gap:16px}
+  .help-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .help-item{background:var(--paper-2);border:1px solid var(--line);border-radius:11px;padding:10px 11px}
+  .help-item b{display:block;font-size:10px;color:var(--ink-2);margin-bottom:3px}
+  .help-item p{font-size:9.5px;color:var(--muted);line-height:1.5}
+  .help-formula{
+    font-family:var(--mono);font-size:10px;color:var(--ink-2);line-height:1.8;
+    background:#0f2b23;color:#dcefe7;border-radius:11px;padding:12px 14px;
+  }
+  .help-formula b{color:#f0c87c;font-weight:500}
+  .dialog-close{
+    border:1px solid var(--line);background:var(--paper);border-radius:50%;
+    width:32px;height:32px;display:grid;place-items:center;cursor:pointer;font-size:16px;color:var(--muted);
+  }
+
+  /* ============================= responsive ============================= */
+  @media (max-width:1280px){
+    .lab-shell{grid-template-columns:282px minmax(0,1fr);}
+    .rail-right{
+      grid-column:1 / -1;
+      display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:12px;
+    }
+    .rail-right .measure{grid-column:1 / -1}
+    .rail-right .probe-card{grid-column:1}
+    .rail-right .chart-card{height:auto}
+  }
+  @media (max-width:900px){
+    .header-inner{padding:12px 16px;gap:12px}
+    .brand{flex:1 1 100%}
+    .brand-sub{display:none}
+    .mode-tabs{order:2;flex:1 1 auto}
+    .header-actions{order:3}
+    .mode-tab{flex:1;justify-content:center}
+    .lab-shell{grid-template-columns:1fr;padding:12px 12px 22px;gap:12px}
+    .rail-left{position:static;order:2;display:grid;grid-template-columns:1fr 1fr;gap:0}
+    .rail-left .control-block{border-bottom:1px solid var(--line)}
+    .rail-left .hint-box{grid-column:1 / -1}
+    .stage-col{order:1}
+    .stage{height:min(62vh,560px);min-height:430px}
+    .rail-right{order:3}
+    .site-foot{padding:0 16px 20px}
+  }
+  @media (max-width:640px){
+    .brand h1{font-size:22px}
+    .brand-mark{width:42px;height:42px}
+    .mode-tab small{display:none}
+    .mode-tab{padding:8px 10px}
+    .rail-left{grid-template-columns:1fr}
+    .rail-right{grid-template-columns:1fr}
+    .rail-right .measure,.rail-right .probe-card{grid-column:auto}
+    .stage-head h2{font-size:18px}
+    .stage-note{display:none}
+    .stage-hint{display:none}
+    #modeBadge{display:none}
+    .stage-head h2{font-size:17px}
+    .legend{display:none}
+    .axis-hud{width:72px;height:72px;bottom:52px;right:10px}
+    .view-btns{right:8px}
+    .view-btn{width:48px}
+    .measure-value #bigValue{font-size:36px}
+    .help-grid{grid-template-columns:1fr}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M6 11.5c3.6 0 5.4-4.6 9.4-4.6 4.7 0 6.4 5.1 10.6 5.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M6 20.5c3.6 0 5.4 4.6 9.4 4.6 4.7 0 6.4-5.1 10.6-5.1" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+          <path d="M16 13.2v5.6M13.6 16h4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-kicker">Electromagnetism · Current sheets</div>
+        <h1>Current Sheet Field Lab</h1>
+        <p class="brand-sub">Ampère's law and Biot–Savart in one interactive 3D workspace</p>
+      </div>
+    </div>
+
+    <nav class="mode-tabs" aria-label="Simulation mode">
+      <button class="mode-tab is-active" data-mode="infinite" aria-pressed="true">
+        <span class="tab-icon" aria-hidden="true">∞</span>
+        <span><b>Infinite sheet</b><small>Ampère's law</small></span>
+      </button>
+      <button class="mode-tab" data-mode="finite" aria-pressed="false">
+        <span class="tab-icon" aria-hidden="true">▭</span>
+        <span><b>Finite sheet</b><small>Biot–Savart</small></span>
+      </button>
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="helpBtn" title="Help and physics notes" aria-label="Help and physics notes">?</button>
+    </div>
+  </div>
+</header>
+
+<main class="lab-shell">
+  <!-- ==================== left controls ==================== -->
+  <aside class="panel rail rail-left" aria-label="Simulation controls">
+    <section class="control-block">
+      <div class="block-head">
+        <div>
+          <div class="block-kicker">Source</div>
+          <h2 class="block-title">Surface current</h2>
+        </div>
+        <span class="tag" id="dirTag">K +x̂</span>
+      </div>
+
+      <label class="field" for="kRange">
+        <div class="field-head">
+          <span class="field-name">Current density <span class="mono">K</span></span>
+          <output id="kVal" for="kRange">800 A/m</output>
+        </div>
+        <input type="range" id="kRange" min="0" max="1500" step="10" value="800">
+        <div class="scale"><span>0</span><span>1500 A/m</span></div>
+      </label>
+
+      <button class="btn btn-ghost" id="reverseBtn" style="margin-top:11px" title="Flip the direction of the surface current">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 6h9.5M10 3.5 12.5 6 10 8.5M13 10H3.5M6 7.5 3.5 10 6 12.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Reverse current direction
+      </button>
+    </section>
+
+    <!-- infinite-only controls -->
+    <section class="control-block" data-mode-panel="infinite">
+      <div class="block-head">
+        <div>
+          <div class="block-kicker">Geometry</div>
+          <h2 class="block-title">Amperian loop</h2>
+        </div>
+        <span class="tag">yz plane</span>
+      </div>
+
+      <label class="field" for="loopL">
+        <div class="field-head"><span class="field-name">Loop width <span class="mono">l</span> (along y)</span><output id="loopLVal" for="loopL">4.0 m</output></div>
+        <input type="range" id="loopL" min="1" max="7" step="0.1" value="4">
+        <div class="scale"><span>1 m</span><span>7 m</span></div>
+      </label>
+
+      <label class="field" for="loopS">
+        <div class="field-head"><span class="field-name">Loop half-height <span class="mono">s</span> (along z)</span><output id="loopSVal" for="loopS">1.6 m</output></div>
+        <input type="range" id="loopS" min="0.4" max="3" step="0.1" value="1.6">
+        <div class="scale"><span>0.4 m</span><span>3.0 m</span></div>
+      </label>
+
+      <label class="field" for="loopZ">
+        <div class="field-head"><span class="field-name">Loop centre height <span class="mono">z₀</span></span><output id="loopZVal" for="loopZ">0.0 m</output></div>
+        <input type="range" id="loopZ" min="-3" max="3" step="0.1" value="0">
+        <div class="scale"><span>−3 m</span><span>+3 m</span></div>
+      </label>
+    </section>
+
+    <!-- finite-only controls -->
+    <section class="control-block" data-mode-panel="finite" hidden>
+      <div class="block-head">
+        <div>
+          <div class="block-kicker">Geometry</div>
+          <h2 class="block-title">Rectangular sheet</h2>
+        </div>
+        <span class="tag">xy plane</span>
+      </div>
+
+      <label class="field" for="sheetW">
+        <div class="field-head"><span class="field-name">Extent along x <span class="mono">W</span></span><output id="sheetWVal" for="sheetW">8.0 m</output></div>
+        <input type="range" id="sheetW" min="1" max="16" step="0.1" value="8">
+        <div class="scale"><span>1 m</span><span>16 m</span></div>
+      </label>
+
+      <label class="field" for="sheetL">
+        <div class="field-head"><span class="field-name">Extent along y <span class="mono">L</span></span><output id="sheetLVal" for="sheetL">8.0 m</output></div>
+        <input type="range" id="sheetL" min="1" max="16" step="0.1" value="8">
+        <div class="scale"><span>1 m</span><span>16 m</span></div>
+      </label>
+
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn btn-primary" id="growBtn" title="Grow the sheet toward the infinite limit">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Grow to ∞
+        </button>
+        <button class="btn btn-ghost" id="resetSizeBtn">Reset size</button>
+      </div>
+    </section>
+
+    <section class="control-block">
+      <div class="block-head">
+        <div>
+          <div class="block-kicker">Display</div>
+          <h2 class="block-title">Scene layers</h2>
+        </div>
+      </div>
+
+      <label class="switch-row" for="tArrows">
+        <span class="switch-copy"><b>Field arrows</b><small>Sampled B vectors</small></span>
+        <input type="checkbox" id="tArrows" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <label class="switch-row" for="tLines">
+        <span class="switch-copy"><b>Field lines</b><small>Streamlines of B</small></span>
+        <input type="checkbox" id="tLines" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <label class="switch-row" for="tLabels">
+        <span class="switch-copy"><b>Annotations</b><small>K, loop and probe labels</small></span>
+        <input type="checkbox" id="tLabels" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <label class="switch-row" for="tFlow">
+        <span class="switch-copy"><b>Animate current</b><small>Moving chevrons on the sheet</small></span>
+        <input type="checkbox" id="tFlow" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+    </section>
+
+    <div class="hint-box">
+      <b>Try this:</b> <span id="tryText">orbit until you see the loop edge-on, then slide the loop above the sheet. The enclosed current — and the loop integral — drop to zero.</span>
+      <div style="margin-top:6px"><span class="kbd">1</span> <span class="kbd">2</span> switch modes &nbsp;·&nbsp; <span class="kbd">R</span> reset view</div>
+    </div>
+  </aside>
+
+  <!-- ==================== centre stage ==================== -->
+  <section class="stage-col">
+    <div class="stage" id="stage">
+      <canvas id="scene" aria-label="Interactive 3D view of the magnetic field"></canvas>
+
+      <div class="stage-head">
+        <div>
+          <div class="stage-kicker" id="stageKicker">Ampère's law · case 01</div>
+          <h2 id="stageTitle">Infinite current sheet</h2>
+        </div>
+        <div class="stage-badges">
+          <span class="scene-badge" id="modeBadge">∮B·dl = μ₀I<sub>enc</sub></span>
+          <span class="scene-badge" id="kgBadge"><b>K</b> = 800 A/m</span>
+        </div>
+      </div>
+
+      <div class="stage-hint" id="stageHint">Drag to orbit · scroll to zoom · grab the glowing probe</div>
+
+      <div class="view-btns" aria-label="Camera presets">
+        <button class="view-btn is-active" data-view="3d">3D</button>
+        <button class="view-btn" data-view="face">Face</button>
+        <button class="view-btn" data-view="edge">Edge</button>
+        <button class="view-btn" data-view="reset">Reset</button>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <div class="legend-title">Scene layers</div>
+        <div class="legend-row"><span class="swatch current"></span> surface current <span class="mono" style="margin-left:auto;color:#7fa89a">K</span></div>
+        <div class="legend-row" id="legendLoop"><span class="swatch loop"></span> Amperian loop <span class="mono" style="margin-left:auto;color:#7fa89a">2Bl</span></div>
+        <div class="legend-row legend-scale"><span class="legend-ramp"></span><span>|B|</span><span style="margin-left:auto">0 → 1.4 B₀</span></div>
+      </div>
+
+      <div class="axis-hud"><canvas id="axesCanvas" aria-hidden="true"></canvas></div>
+
+      <div class="stage-foot">
+        <div class="stage-formula" id="stageFormula">∮B·dl = μ₀ K l &nbsp;→&nbsp; B = ½μ₀K</div>
+        <div class="stage-note" id="stageNote">The field is uniform on each side of the sheet and flips direction across it.</div>
+      </div>
+
+      <div class="loading" id="loading">
+        <div class="loading-inner"><div class="spinner"></div><span>Building field scene</span></div>
+      </div>
+      <div class="boot-error" id="bootError" hidden>
+        <div>
+          <b>Could not load the 3D engine</b>
+          <p>This page loads Three.js from a CDN. Check your internet connection and reload, or allow <span class="mono">cdn.jsdelivr.net</span> in your browser.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== right readouts ==================== -->
+  <aside class="rail rail-right" aria-label="Live measurements">
+    <section class="measure">
+      <div class="measure-label" id="bigLabel">Magnetic field magnitude</div>
+      <div class="measure-value"><span id="bigValue">503</span><span class="unit" id="bigUnit">µT</span></div>
+      <div class="measure-sub" id="bigSub">Uniform everywhere above and below the sheet.</div>
+    </section>
+
+    <section class="card probe-card">
+      <div class="card-head">
+        <h3>Field probe</h3>
+        <span class="card-sub">drag in 3D</span>
+      </div>
+      <div class="probe-pos"><span>Position</span><span id="probePos">x 0.0 · y 0.0 · z 2.0 m</span></div>
+      <div class="vec-grid">
+        <div class="vec"><span>B<sub>x</sub></span><b id="bxVal">0.0</b></div>
+        <div class="vec"><span>B<sub>y</sub></span><b id="byVal">−503</b></div>
+        <div class="vec"><span>B<sub>z</sub></span><b id="bzVal">0.0</b></div>
+        <div class="vec total"><span>|B|</span><b id="bmagVal">503 µT</b></div>
+      </div>
+      <div class="drag-hint"><span class="dot"></span> Grab the glowing sphere to move the probe.</div>
+    </section>
+
+    <section class="card" id="verifyCard">
+      <div class="card-head">
+        <h3 id="verifyTitle">Ampère's law check</h3>
+        <span class="status" id="verifyStatus">balanced</span>
+      </div>
+      <div id="verifyBody">
+        <div id="verifyInfinite">
+          <div class="kv"><span>∮B·dl</span><b id="lhsVal">4.02 mT·m</b></div>
+          <div class="kv"><span>μ₀ I<sub>enc</sub></span><b id="rhsVal" class="good">4.02 mT·m</b></div>
+          <div class="kv"><span>Enclosed current</span><b id="iencVal">3.20 kA</b></div>
+          <div class="seg-list" id="segList">
+            <div class="seg"><i></i>top edge<b id="segTop">+2.01 mT·m</b></div>
+            <div class="seg"><i></i>bottom edge<b id="segBottom">+2.01 mT·m</b></div>
+            <div class="seg side"><i></i>vertical sides<b>0.00</b></div>
+          </div>
+          <div class="verify-note" id="verifyNote">The loop straddles the sheet, so it encloses K·l amperes of current.</div>
+        </div>
+        <div id="verifyFinite" hidden>
+          <div class="kv"><span>μ₀K/2 · infinite limit</span><b id="limVal">503 µT</b></div>
+          <div class="kv"><span>|B| at the probe</span><b id="measVal" class="good">—</b></div>
+          <div class="ratio-wrap">
+            <div class="ratio-bar"><i id="ratioFill" style="width:0%"></i></div>
+            <div class="ratio-cap"><span>fraction of the infinite-sheet field</span><b id="ratioText">—</b></div>
+          </div>
+          <div class="kv"><span>Total sheet current K·L</span><b id="currentVal">6.40 kA</b></div>
+          <div class="kv"><span>Sheet area W·L</span><b id="areaVal">64.0 m²</b></div>
+          <div class="verify-note" id="finiteNote">Edge effects fade as the sheet grows; the field at the probe approaches the infinite-sheet value.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="card-head">
+        <h3 id="chart1Title">B<sub>y</sub> vs height z</h3>
+        <span id="chart1Sub">step at the sheet</span>
+      </div>
+      <canvas id="chart1" aria-label="Chart of magnetic field versus height"></canvas>
+    </section>
+
+    <section class="card chart-card">
+      <div class="card-head">
+        <h3 id="chart2Title">Loop integral vs loop height</h3>
+        <span id="chart2Sub">slide the loop</span>
+      </div>
+      <canvas id="chart2" aria-label="Chart of the Amperian loop integral versus loop height"></canvas>
+    </section>
+  </aside>
+</main>
+
+<footer class="site-foot">
+  <div><b>Model note.</b> SI units · μ₀ = 4π×10⁻⁷ T·m/A · sheet in the xy-plane · current K along x̂.
+    The finite case is integrated with adaptive Gauss–Legendre quadrature over the sheet.</div>
+  <div class="foot-links"><span class="mono">Amperian loop in the yz-plane</span><span class="mono">B ∝ K</span><span class="mono">B ⊥ K</span></div>
+</footer>
+
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialog-card">
+    <div class="dialog-head">
+      <div>
+        <h2 id="helpTitle">Using the current-sheet lab</h2>
+        <p>Two views of the same surface current — one solved with symmetry, one integrated point by point.</p>
+      </div>
+      <button class="dialog-close" id="closeHelp" aria-label="Close help">×</button>
+    </div>
+    <div class="dialog-body">
+      <div class="help-grid">
+        <div class="help-item"><b>Orbit &amp; zoom</b><p>Drag anywhere to rotate the view. Scroll or pinch to zoom, right-drag to pan. The face and edge buttons snap to revealing camera angles.</p></div>
+        <div class="help-item"><b>Move the probe</b><p>Grab the glowing sphere. The readout shows the local B components, and the charts follow the probe.</p></div>
+        <div class="help-item"><b>Infinite sheet</b><p>Adjust K and the loop's width, height and vertical position. Watch ∮B·dl track μ₀I<sub>enc</sub> — and drop to zero when the loop no longer straddles the sheet.</p></div>
+        <div class="help-item"><b>Finite sheet</b><p>Change the sheet's two dimensions and K. Biot–Savart is evaluated numerically, so you can see the field approach the infinite-sheet value as the sheet grows.</p></div>
+      </div>
+      <div class="help-formula">
+        <b>Infinite:</b> B = ±½ μ₀K ŷ &nbsp; (independent of height)<br>
+        <b>Ampere:</b> ∮B·dl = 2Bl = μ₀I<sub>enc</sub> = μ₀Kl<br>
+        <b>Finite:</b> B(r) = (μ₀/4π) ∬ K × (r−r′) / |r−r′|³ dA′
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+
+<script>
+  /* If the CDN import stalls or WebGL fails, surface a useful message
+     instead of leaving the spinner running forever. */
+  window.setTimeout(function () {
+    if (!window.__labReady) {
+      var err = document.getElementById('bootError');
+      var load = document.getElementById('loading');
+      if (err) err.hidden = false;
+      if (load) load.style.display = 'none';
+    }
+  }, 15000);
+  window.addEventListener('unhandledrejection', function () {
+    if (!window.__labReady) {
+      setTimeout(function () {
+        var err = document.getElementById('bootError');
+        if (err) err.hidden = false;
+      }, 600);
+    }
+  });
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ============================================================
+   0.  Utilities and simulation state
+   ============================================================ */
+const MU0 = 4 * Math.PI * 1e-7;
+const $ = (sel, root = document) => root.querySelector(sel);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeInOut = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const signOf = v => v > 0 ? 1 : v < 0 ? -1 : 0;
+
+const state = {
+  mode: 'infinite',
+  K: 800,
+  dir: 1,
+  loop: { l: 4.0, s: 1.6, z0: 0.0 },
+  sheet: { W: 8.0, L: 8.0 },
+  probe: {
+    infinite: { x: 0, y: 0, z: 2.0 },
+    finite: { x: 0, y: 0, z: 1.6 },
+  },
+  show: { arrows: true, lines: true, labels: true, flow: true },
+};
+
+const signedK = () => state.K * state.dir;
+const B0 = () => MU0 * signedK() / 2;
+
+const ui = {
+  scene: $('#scene'), stage: $('#stage'),
+  stageKicker: $('#stageKicker'), stageTitle: $('#stageTitle'),
+  modeBadge: $('#modeBadge'), kgBadge: $('#kgBadge'),
+  stageFormula: $('#stageFormula'), stageNote: $('#stageNote'),
+  kRange: $('#kRange'), kVal: $('#kVal'), dirTag: $('#dirTag'), reverseBtn: $('#reverseBtn'),
+  loopL: $('#loopL'), loopLVal: $('#loopLVal'),
+  loopS: $('#loopS'), loopSVal: $('#loopSVal'),
+  loopZ: $('#loopZ'), loopZVal: $('#loopZVal'),
+  sheetW: $('#sheetW'), sheetWVal: $('#sheetWVal'),
+  sheetL: $('#sheetL'), sheetLVal: $('#sheetLVal'),
+  growBtn: $('#growBtn'), resetSizeBtn: $('#resetSizeBtn'),
+  tArrows: $('#tArrows'), tLines: $('#tLines'), tLabels: $('#tLabels'), tFlow: $('#tFlow'),
+  bigLabel: $('#bigLabel'), bigValue: $('#bigValue'), bigUnit: $('#bigUnit'), bigSub: $('#bigSub'),
+  probePos: $('#probePos'), bxVal: $('#bxVal'), byVal: $('#byVal'), bzVal: $('#bzVal'), bmagVal: $('#bmagVal'),
+  verifyTitle: $('#verifyTitle'), verifyStatus: $('#verifyStatus'), verifyBody: $('#verifyBody'),
+  chart1: $('#chart1'), chart1Title: $('#chart1Title'), chart1Sub: $('#chart1Sub'),
+  chart2: $('#chart2'), chart2Title: $('#chart2Title'), chart2Sub: $('#chart2Sub'),
+  axesCanvas: $('#axesCanvas'), helpBtn: $('#helpBtn'), helpDialog: $('#helpDialog'),
+  loading: $('#loading'), bootError: $('#bootError'),
+};
+
+/* number formatting ------------------------------------------------ */
+function trimFixed(v, digits) {
+  return v.toFixed(digits).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1');
+}
+function fieldParts(T) {
+  const uT = Math.abs(T) * 1e6;
+  if (uT >= 1000) return { v: (uT / 1000).toFixed(2), u: 'mT' };
+  if (uT >= 100) return { v: uT.toFixed(0), u: 'µT' };
+  if (uT >= 10) return { v: uT.toFixed(1), u: 'µT' };
+  if (uT >= 0.1) return { v: uT.toFixed(2), u: 'µT' };
+  return { v: uT.toFixed(3), u: 'µT' };
+}
+function fieldText(T) {
+  const p = fieldParts(T);
+  return `${p.v} ${p.u}`;
+}
+function compText(T) {
+  const uT = T * 1e6;
+  const sign = uT > 0 ? '+' : uT < 0 ? '−' : '';
+  const abs = Math.abs(uT);
+  return sign + (abs >= 100 ? abs.toFixed(0) : abs >= 10 ? abs.toFixed(1) : abs.toFixed(2));
+}
+function currentText(I) {
+  const a = Math.abs(I);
+  const sign = I < 0 ? '−' : '';
+  if (a >= 1000) return `${sign}${(a / 1000).toFixed(2)} kA`;
+  if (a >= 1) return `${sign}${a.toFixed(2)} A`;
+  return `${sign}${a.toFixed(3)} A`;
+}
+function loopIntegralText(Tm) {
+  const a = Math.abs(Tm);
+  const sign = Tm < 0 ? '−' : '';
+  if (a >= 1e-2) return `${sign}${(a * 1e3).toFixed(2)} mT·m`;
+  if (a >= 1e-4) return `${sign}${(a * 1e3).toFixed(2)} mT·m`;
+  if (a < 1e-12) return '0.00';
+  return `${sign}${(a * 1e3).toFixed(3)} mT·m`;
+}
+function pct(v) { return `${(v * 100).toFixed(1)}%`; }
+
+/* ============================================================
+   1.  Physics: infinite sheet (exact) + finite sheet (Biot–Savart)
+   ============================================================ */
+
+/* Infinite uniform sheet, K along x, plane z = 0.
+   B = −(μ0 K / 2) ŷ above, +(μ0 K / 2) ŷ below. */
+function fieldInfinite(x, y, z, K, out) {
+  out[0] = 0;
+  out[1] = z >= 0 ? -MU0 * K / 2 : MU0 * K / 2;
+  out[2] = 0;
+  return out;
+}
+
+/* 6-point Gauss–Legendre rule (nodes ascending). */
+function gaussLegendre(n) {
+  const x = new Float64Array(n), w = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    let z = Math.cos(Math.PI * (i + 0.75) / (n + 0.5));
+    let pp = 0;
+    for (let it = 0; it < 20; it++) {
+      let p1 = 1, p2 = 0;
+      for (let j = 0; j < n; j++) {
+        const p3 = p2; p2 = p1;
+        p1 = ((2 * j + 1) * z * p2 - j * p3) / (j + 1);
+      }
+      pp = n * (z * p1 - p2) / (z * z - 1);
+      const z1 = z;
+      z = z1 - p1 / pp;
+      if (Math.abs(z - z1) < 1e-14) break;
+    }
+    x[i] = z;
+    w[i] = 2 / ((1 - z * z) * pp * pp);
+  }
+  return { x, w };
+}
+const GL6 = gaussLegendre(6);
+const NODE_CAP = 512;
+const _nodes = new Float64Array(NODE_CAP);
+const _weights = new Float64Array(NODE_CAP);
+let _nodeCount = 0;
+
+/* Adaptive panel quadrature in y′, clustered around the field point.
+   The sheet's y-extent is [−L/2, L/2]; force point is (x, y, z). */
+function buildYNodes(y, z, halfL) {
+  const a = -halfL, b = halfL;
+  const focus = clamp(y, a, b);
+  const zs = Math.max(Math.abs(z), 0.012);
+  const w0 = Math.max(0.34 * zs, 0.007);
+  let n = 0;
+
+  const addPanel = (lo, hi) => {
+    if (hi - lo < 1e-10 || n >= NODE_CAP) return;
+    const mid = 0.5 * (lo + hi), hw = 0.5 * (hi - lo);
+    for (let i = 0; i < 6 && n < NODE_CAP; i++) {
+      _nodes[n] = mid + hw * GL6.x[i];
+      _weights[n] = hw * GL6.w[i];
+      n++;
+    }
+  };
+
+  let lo = focus, w = w0, guard = 0;
+  while (lo < b - 1e-9 && guard++ < 48) {
+    const hi = Math.min(b, lo + w);
+    addPanel(lo, hi);
+    lo = hi;
+    w *= 1.72;
+  }
+  let hi = focus; w = w0; guard = 0;
+  while (hi > a + 1e-9 && guard++ < 48) {
+    const lo = Math.max(a, hi - w);
+    addPanel(lo, hi);
+    hi = lo;
+    w *= 1.72;
+  }
+  _nodeCount = n;
+  return n;
+}
+
+/* Field of one straight current segment A→B at point P.
+   Uses the exact finite-wire Biot–Savart result. */
+function segmentField(px, py, pz, ax, ay, az, bx, by, bz, I, out) {
+  let ux = bx - ax, uy = by - ay, uz = bz - az;
+  const len = Math.hypot(ux, uy, uz);
+  if (len < 1e-12) { out[0] = out[1] = out[2] = 0; return out; }
+  ux /= len; uy /= len; uz /= len;
+
+  const wx = px - ax, wy = py - ay, wz = pz - az;
+  const cx = uy * wz - uz * wy;
+  const cy = uz * wx - ux * wz;
+  const cz = ux * wy - uy * wx;
+  const d2 = cx * cx + cy * cy + cz * cz;
+  if (d2 < 1e-14) { out[0] = out[1] = out[2] = 0; return out; }
+
+  const t0 = -(ux * wx + uy * wy + uz * wz);
+  const t1 = t0 + len;
+  const f = (t1 / Math.sqrt(d2 + t1 * t1) - t0 / Math.sqrt(d2 + t0 * t0)) / d2;
+  const k = MU0 * I / (4 * Math.PI) * f;
+
+  out[0] = k * cx;
+  out[1] = k * cy;
+  out[2] = k * cz;
+  return out;
+}
+
+/* B of a finite rectangular sheet, K along x.
+   x′ ∈ [−W/2, W/2], y′ ∈ [−L/2, L/2], z′ = 0.
+   Strips parallel to x are integrated in closed form, then y′ is
+   integrated by adaptive Gauss–Legendre panels. */
+const _segOut = new Float64Array(3);
+function fieldFinite(x, y, z, W, L, K, out = new Float64Array(3)) {
+  const halfW = W / 2, halfL = L / 2;
+  buildYNodes(y, z, halfL);
+  let bx = 0, by = 0, bz = 0;
+  for (let i = 0; i < _nodeCount; i++) {
+    const yj = _nodes[i];
+    const I = K * _weights[i];              // strip current (A)
+    segmentField(x, y, z, -halfW, yj, 0, halfW, yj, 0, I, _segOut);
+    bx += _segOut[0]; by += _segOut[1]; bz += _segOut[2];
+  }
+  out[0] = bx; out[1] = by; out[2] = bz;
+  return out;
+}
+
+function fieldAt(x, y, z) {
+  const out = new Float64Array(3);
+  if (state.mode === 'infinite') fieldInfinite(x, y, z, signedK(), out);
+  else fieldFinite(x, y, z, state.sheet.W, state.sheet.L, signedK(), out);
+  return out;
+}
+
+/* Expose a tiny API for automated checks and curious students. */
+window.__lab = {
+  THREE, state, fieldInfinite, fieldFinite, fieldAt, segmentField, traceFiniteLine,
+  get scene() { return scene; }, get fin() { return fin; }, get inf() { return inf; },
+  get B0() { return B0(); },
+  get camera() { return camera; },
+  get controls() { return controls; },
+  setMode(m) { setMode(m); },
+};
+
+/* ============================================================
+   2.  Three.js world: renderer, camera, lights, shared helpers
+   ============================================================ */
+const renderer = new THREE.WebGLRenderer({
+  canvas: ui.scene, antialias: true, alpha: true, powerPreference: 'high-performance',
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.setClearColor(0x000000, 0);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, 1, 0.05, 300);
+camera.up.set(0, 0, 1);
+camera.position.set(10.5, -13, 13);
+
+const controls = new OrbitControls(camera, ui.scene);
+controls.target.set(0, 0, 0);
+controls.enableDamping = true;
+controls.dampingFactor = 0.075;
+controls.rotateSpeed = 0.72;
+controls.zoomSpeed = 0.85;
+controls.panSpeed = 0.7;
+controls.minDistance = 5;
+controls.maxDistance = 70;
+controls.maxPolarAngle = Math.PI * 0.94;
+controls.minPolarAngle = Math.PI * 0.055;
+controls.update();
+
+scene.add(new THREE.HemisphereLight(0xcdebe2, 0x070f0c, 1.9));
+const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
+keyLight.position.set(9, -7, 14);
+scene.add(keyLight);
+const rimLight = new THREE.DirectionalLight(0x7be8d7, 1.35);
+rimLight.position.set(-11, 9, 4);
+scene.add(rimLight);
+const underLight = new THREE.DirectionalLight(0xffb87a, 0.55);
+underLight.position.set(0, 12, -8);
+scene.add(underLight);
+
+const root = new THREE.Group();
+scene.add(root);
+const infGroup = new THREE.Group();
+const finGroup = new THREE.Group();
+finGroup.visible = false;
+root.add(infGroup, finGroup);
+
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const B_REF = MU0 * 1000 / 2;         // 628 µT, colour reference
+
+/* colour ramp for |B| ------------------------------------------------ */
+const CMAP = [
+  [0.00, new THREE.Color('#2f4a9c')],
+  [0.22, new THREE.Color('#3f7fd0')],
+  [0.50, new THREE.Color('#3fc6cf')],
+  [0.78, new THREE.Color('#5fe8c6')],
+  [1.00, new THREE.Color('#b8ef9a')],
+  [1.22, new THREE.Color('#ffd166')],
+  [1.55, new THREE.Color('#ff8a5c')],
+];
+const _cmapColor = new THREE.Color();
+function cmap(ratio, target = _cmapColor) {
+  const r = clamp(ratio, 0, 1.55);
+  let i = 0;
+  while (i < CMAP.length - 2 && r > CMAP[i + 1][0]) i++;
+  const [r0, c0] = CMAP[i], [r1, c1] = CMAP[i + 1];
+  const t = clamp((r - r0) / (r1 - r0), 0, 1);
+  return target.copy(c0).lerp(c1, t);
+}
+
+/* ---------------------------------------------------------------- */
+/*  text sprite helper                                              */
+/* ---------------------------------------------------------------- */
+function makeLabel(text, opts = {}) {
+  const size = opts.size || 42;
+  const weight = opts.weight || 600;
+  const color = opts.color || '#f8f2e3';
+  const bg = opts.bg === undefined ? 'rgba(4,15,11,.55)' : opts.bg;
+  const border = opts.border === undefined ? 'rgba(150,200,185,.18)' : opts.border;
+  const padX = 20, padY = 12;
+  const font = `${weight} ${size}px "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif`;
+
+  const measure = document.createElement('canvas').getContext('2d');
+  measure.font = font;
+  const tw = Math.ceil(measure.measureText(text).width);
+  const w = tw + padX * 2, h = size + padY * 2;
+
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+  ctx.font = font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  if (bg) {
+    const r = Math.min(16, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(r, 0.5);
+    ctx.arcTo(w - 0.5, 0.5, w - 0.5, h - 0.5, r);
+    ctx.arcTo(w - 0.5, h - 0.5, 0.5, h - 0.5, r);
+    ctx.arcTo(0.5, h - 0.5, 0.5, 0.5, r);
+    ctx.arcTo(0.5, 0.5, w - 0.5, 0.5, r);
+    ctx.closePath();
+    ctx.fillStyle = bg;
+    ctx.fill();
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+  }
+
+  ctx.fillStyle = color;
+  ctx.fillText(text, w / 2, h / 2 + size * 0.04);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  const mat = new THREE.SpriteMaterial({
+    map: tex, transparent: true, depthTest: false, depthWrite: false,
+    opacity: opts.opacity === undefined ? 0.96 : opts.opacity,
+  });
+  const sprite = new THREE.Sprite(mat);
+  const s = opts.scale || 0.0082;
+  sprite.scale.set(w * s, h * s, 1);
+  sprite.renderOrder = 30;
+  sprite.userData.baseScale = { w: w * s, h: h * s };
+  return sprite;
+}
+
+/* ---------------------------------------------------------------- */
+/*  dot lattice for spatial reference                               */
+/* ---------------------------------------------------------------- */
+function buildLattice() {
+  const pos = [];
+  for (let x = -22; x <= 22.001; x += 1.15) {
+    for (let y = -22; y <= 22.001; y += 1.15) {
+      pos.push(x, y, -0.035);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(0x2f6b5c) },
+      uSize: { value: 1.15 },
+    },
+    vertexShader: `
+      uniform float uSize;
+      varying float vFade;
+      void main(){
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_PointSize = uSize * (78.0 / max(1.0, -mv.z));
+        vFade = 1.0 - smoothstep(7.0, 22.0, length(position.xy));
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform vec3 uColor;
+      varying float vFade;
+      void main(){
+        vec2 d = gl_PointCoord - 0.5;
+        if (dot(d, d) > 0.25) discard;
+        gl_FragColor = vec4(uColor, 0.42 * vFade);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const pts = new THREE.Points(geo, mat);
+  pts.frustumCulled = false;
+  root.add(pts);
+  return pts;
+}
+buildLattice();
+
+/* ---------------------------------------------------------------- */
+/*  current sheet: procedural chevrons + soft edges                 */
+/* ---------------------------------------------------------------- */
+const sheetVert = `
+  varying vec2 vP;
+  void main(){
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vP = wp.xy;
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+const sheetFrag = `
+  precision highp float;
+  varying vec2 vP;
+  uniform float uPhase;
+  uniform float uInfinite;
+  uniform float uOpacity;
+  uniform float uPattern;
+  uniform vec2  uHalf;
+  uniform vec3  uBase;
+  uniform vec3  uBright;
+
+  void main(){
+    vec2 p = vP;
+    float edge = 1.0;
+    if (uInfinite > 0.5) {
+      float r = length(p);
+      edge = 1.0 - smoothstep(14.0, 27.0, r);
+    } else {
+      vec2 d = uHalf - abs(p);
+      edge = smoothstep(0.0, 0.035, min(d.x, d.y));
+    }
+
+    float rowH = 1.9 * uPattern;
+    float row = floor(p.y / rowH + 0.5);
+    float yy  = p.y - row * rowH;
+    float cell = 1.9 * uPattern;
+    float th = 0.042 * clamp(uPattern, 0.62, 1.0);
+    float u = fract((p.x - uPhase + 0.30 * mod(row, 2.0)) / cell);
+
+    float arm = 0.42 * (1.0 - u);
+    float dd = min(abs(yy - arm), abs(yy + arm));
+    float chev = 1.0 - smoothstep(0.0, th, dd);
+    float glow = 1.0 - smoothstep(th, 0.21, dd);
+
+    vec3 col = mix(uBase, uBright, chev * 0.78 + glow * 0.16);
+    float alpha = edge * uOpacity * (0.075 + 0.38 * chev + 0.055 * glow);
+    gl_FragColor = vec4(col, alpha);
+    #include <colorspace_fragment>
+  }
+`;
+
+function createSheet(width, height, infinite) {
+  const geo = new THREE.PlaneGeometry(width, height, 1, 1);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: {
+      uPhase: { value: 0 },
+      uInfinite: { value: infinite ? 1 : 0 },
+      uOpacity: { value: 1 },
+      uPattern: { value: infinite ? 1 : 0.62 },
+      uHalf: { value: new THREE.Vector2(width / 2, height / 2) },
+      uBase: { value: new THREE.Color('#0a352d') },
+      uBright: { value: new THREE.Color('#63e6c8') },
+    },
+    vertexShader: sheetVert,
+    fragmentShader: sheetFrag,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.renderOrder = 2;
+  return mesh;
+}
+
+/* ---------------------------------------------------------------- */
+/*  arrow fields (instanced shafts + heads)                         */
+/* ---------------------------------------------------------------- */
+const arrowMat = new THREE.MeshStandardMaterial({
+  color: 0xffffff, roughness: 0.34, metalness: 0.0,
+  emissive: 0x0a1d19, emissiveIntensity: 0.55,
+});
+
+function createArrowField(max) {
+  const shaftGeo = new THREE.CylinderGeometry(0.038, 0.050, 0.70, 6);
+  shaftGeo.translate(0, 0.35, 0);
+  const headGeo = new THREE.ConeGeometry(0.105, 0.288, 10);
+  headGeo.translate(0, 0.844, 0);
+
+  const shaft = new THREE.InstancedMesh(shaftGeo, arrowMat, max);
+  const head = new THREE.InstancedMesh(headGeo, arrowMat, max);
+  for (const m of [shaft, head]) {
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    m.frustumCulled = false;
+    m.renderOrder = 4;
+  }
+  const group = new THREE.Group();
+  group.add(shaft, head);
+
+  const white = new THREE.Color(0xffffff);
+  for (let i = 0; i < max; i++) {
+    shaft.setColorAt(i, white);
+    head.setColorAt(i, white);
+  }
+  shaft.instanceColor.needsUpdate = true;
+  head.instanceColor.needsUpdate = true;
+
+  return { group, shaft, head, max, count: max };
+}
+
+const _dummy = new THREE.Object3D();
+const _q = new THREE.Quaternion();
+const _dir = new THREE.Vector3();
+const _col = new THREE.Color();
+
+function setArrow(field, i, x, y, z, vx, vy, vz, len, color) {
+  const mag = Math.hypot(vx, vy, vz);
+  if (len < 0.012 || mag < 1e-14) {
+    _dummy.position.set(0, 0, 0);
+    _dummy.quaternion.identity();
+    _dummy.scale.set(0.00001, 0.00001, 0.00001);
+  } else {
+    _dir.set(vx / mag, vy / mag, vz / mag);
+    _q.setFromUnitVectors(Y_AXIS, _dir);
+    _dummy.position.set(x, y, z);
+    _dummy.quaternion.copy(_q);
+    _dummy.scale.setScalar(len);
+  }
+  _dummy.updateMatrix();
+  field.shaft.setMatrixAt(i, _dummy.matrix);
+  field.head.setMatrixAt(i, _dummy.matrix);
+  field.shaft.setColorAt(i, color);
+  field.head.setColorAt(i, color);
+}
+
+function commitArrows(field) {
+  field.shaft.instanceMatrix.needsUpdate = true;
+  field.head.instanceMatrix.needsUpdate = true;
+  field.shaft.instanceColor.needsUpdate = true;
+  field.head.instanceColor.needsUpdate = true;
+}
+
+/* sample positions ------------------------------------------------ */
+const INF_ARROW_POS = [];
+for (const x of [-4.5, -1.5, 1.5, 4.5])
+  for (const y of [-4.5, -1.5, 1.5, 4.5])
+    for (const z of [-3.3, -1.65, 1.65, 3.3])
+      INF_ARROW_POS.push([x, y, z]);
+
+let _finArrowCache = { key: '', pos: [] };
+function finiteArrowPositions() {
+  const { W, L } = state.sheet;
+  const key = W + '|' + L;
+  if (_finArrowCache.key === key) return _finArrowCache.pos;
+  const hx = Math.max(0.65, W / 2 + 0.75);
+  const hy = Math.max(0.65, L / 2 + 0.75);
+  const S = Math.max(W, L);
+  const zMax = 0.4 * S + 0.9;
+  const pos = [];
+  for (const fx of [-1.12, -0.56, 0, 0.56, 1.12])
+    for (const fy of [-1.12, -0.56, 0, 0.56, 1.12])
+      for (const fz of [-1, -0.42, 0.42, 1])
+        pos.push([fx * hx, fy * hy, fz * zMax]);
+  _finArrowCache = { key, pos };
+  return pos;
+}
+
+/* ---------------------------------------------------------------- */
+/*  shared geometry for tubes / arrowheads                          */
+/* ---------------------------------------------------------------- */
+const unitCylinderGeo = new THREE.CylinderGeometry(1, 1, 1, 12, 1, false);
+const unitConeGeo = new THREE.ConeGeometry(1, 1, 12);
+unitConeGeo.translate(0, 0.5, 0);
+
+function placeTube(mesh, p1, p2, radius) {
+  const dx = p2.x - p1.x, dy = p2.y - p1.y, dz = p2.z - p1.z;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1e-9) return;
+  mesh.position.set((p1.x + p2.x) / 2, (p1.y + p2.y) / 2, (p1.z + p2.z) / 2);
+  _dir.set(dx / len, dy / len, dz / len);
+  mesh.quaternion.setFromUnitVectors(Y_AXIS, _dir);
+  mesh.scale.set(radius, len, radius);
+}
+
+/* ---------------------------------------------------------------- */
+/*  infinite-sheet scene                                            */
+/* ---------------------------------------------------------------- */
+const inf = {
+  group: infGroup,
+  sheet: null,
+  arrows: null,
+  lines: null,
+  lineCones: [],
+  loop: null,
+};
+
+function buildInfiniteScene() {
+  const g = inf.group;
+
+  inf.sheet = createSheet(58, 58, true);
+  g.add(inf.sheet);
+
+  inf.arrows = createArrowField(64);
+  g.add(inf.arrows.group);
+
+  inf.lines = new THREE.Group();
+  g.add(inf.lines);
+  buildInfiniteLines();
+
+  inf.loop = buildLoop();
+  g.add(inf.loop.group);
+
+  /* K arrow + label */
+  const kArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.3, 6.8, 0.05), 2.7, 0x63e6c8, 0.5, 0.3);
+  kArrow.line.material.transparent = true;
+  kArrow.line.material.opacity = 0.85;
+  kArrow.cone.material.transparent = true;
+  kArrow.cone.material.opacity = 0.9;
+  g.add(kArrow);
+  inf.kArrow = kArrow;
+
+  inf.kLabel = makeLabel('K', { size: 40, color: '#8ff4e1', bg: 'rgba(4,18,14,.6)' });
+  g.add(inf.kLabel);
+
+  inf.title = makeLabel('infinite sheet', { size: 30, color: '#b9d2c8', bg: 'rgba(4,18,14,.42)', scale: 0.007 });
+  inf.title.position.set(-7.4, -7.9, 0.18);
+  g.add(inf.title);
+}
+
+function buildInfiniteLines() {
+  /* Clear old children */
+  for (const c of [...inf.lines.children]) {
+    inf.lines.remove(c);
+    if (c.geometry) c.geometry.dispose();
+    if (c.material) c.material.dispose();
+  }
+  inf.lineCones = [];
+
+  const lineMat = new THREE.LineBasicMaterial({
+    color: 0x63e6c8, transparent: true, opacity: 0.28,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  const coneMat = new THREE.MeshBasicMaterial({ color: 0x8ff4e1 });
+  const pairs = [[-4.6, 2.45], [0, 2.45], [4.6, 2.45], [-4.6, -2.45], [0, -2.45], [4.6, -2.45]];
+  const y0 = -6.6, y1 = 6.6;
+
+  for (const [x, z] of pairs) {
+    const geo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(x, y0, z), new THREE.Vector3(x, y1, z),
+    ]);
+    inf.lines.add(new THREE.Line(geo, lineMat));
+
+    for (const yy of [-3.4, 2.4]) {
+      const cone = new THREE.Mesh(unitConeGeo, coneMat);
+      cone.position.set(x, yy, z);
+      const s = state.dir;
+      const d = z > 0 ? -s : s;
+      cone.quaternion.setFromUnitVectors(Y_AXIS, new THREE.Vector3(0, d, 0));
+      cone.scale.set(0.09, 0.26, 0.09);
+      inf.lines.add(cone);
+      inf.lineCones.push({ mesh: cone, z });
+    }
+  }
+  inf.lines.visible = state.show.lines;
+}
+
+/* ---------------------------------------------------------------- */
+/*  finite-sheet scene                                              */
+/* ---------------------------------------------------------------- */
+const fin = {
+  group: finGroup,
+  sheet: null,
+  border: null,
+  borderPos: null,
+  arrows: null,
+  lines: new THREE.Group(),
+  kArrow: null,
+  kLabel: null,
+  title: null,
+  probeField: new Float64Array(3),
+  lineArrows: [],
+};
+
+function buildFiniteScene() {
+  const g = fin.group;
+
+  fin.sheet = createSheet(1, 1, false);
+  fin.sheet.scale.set(state.sheet.W, state.sheet.L, 1);
+  fin.sheet.material.uniforms.uHalf.value.set(state.sheet.W / 2, state.sheet.L / 2);
+  g.add(fin.sheet);
+
+  /* border */
+  const bgeo = new THREE.BufferGeometry();
+  bgeo.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(18), 3));
+  fin.borderPos = bgeo.attributes.position;
+  const bmat = new THREE.LineBasicMaterial({
+    color: 0x7ff0dc, transparent: true, opacity: 0.7,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  fin.border = new THREE.Line(bgeo, bmat);
+  fin.border.renderOrder = 3;
+  g.add(fin.border);
+
+  fin.arrows = createArrowField(100);
+  g.add(fin.arrows.group);
+
+  g.add(fin.lines);
+
+  const kArrow = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1.2, 5, 0.05), 2.4, 0x63e6c8, 0.45, 0.28);
+  kArrow.line.material.transparent = true;
+  kArrow.line.material.opacity = 0.85;
+  kArrow.cone.material.transparent = true;
+  kArrow.cone.material.opacity = 0.9;
+  g.add(kArrow);
+  fin.kArrow = kArrow;
+
+  fin.kLabel = makeLabel('K', { size: 40, color: '#8ff4e1', bg: 'rgba(4,18,14,.6)' });
+  g.add(fin.kLabel);
+
+  fin.title = makeLabel('finite sheet', { size: 30, color: '#b9d2c8', bg: 'rgba(4,18,14,.42)', scale: 0.007 });
+  g.add(fin.title);
+}
+
+function updateFiniteBorder() {
+  const W = state.sheet.W / 2, L = state.sheet.L / 2, z = 0.012;
+  const pts = [
+    -W, -L, z, W, -L, z, W, L, z, -W, L, z, -W, -L, z,
+  ];
+  for (let i = 0; i < 15; i++) fin.borderPos.array[i] = pts[i];
+  fin.borderPos.needsUpdate = true;
+  fin.borderPos.needsUpdate = true;
+  fin.border.geometry.computeBoundingSphere();
+}
+
+/* ---------------------------------------------------------------- */
+/*  Amperian loop                                                   */
+/* ---------------------------------------------------------------- */
+function loopCorners() {
+  const { l, s, z0 } = state.loop;
+  const yl = -l / 2, yr = l / 2, zb = z0 - s, zt = z0 + s;
+  return {
+    yl, yr, zb, zt,
+    P: [
+      new THREE.Vector3(0, yl, zb),
+      new THREE.Vector3(0, yr, zb),
+      new THREE.Vector3(0, yr, zt),
+      new THREE.Vector3(0, yl, zt),
+    ],
+  };
+}
+
+function buildLoop() {
+  const group = new THREE.Group();
+  const cores = [], halos = [], cones = [];
+  const edgeMats = [];
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xff7a4d, transparent: true, opacity: 0.10,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+
+  for (let i = 0; i < 4; i++) {
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xff7a4d, emissive: 0x8a2c10, emissiveIntensity: 0.9,
+      roughness: 0.35, metalness: 0.05,
+    });
+    const core = new THREE.Mesh(unitCylinderGeo, mat);
+    core.renderOrder = 5;
+    group.add(core);
+    cores.push(core);
+    edgeMats.push(mat);
+
+    const halo = new THREE.Mesh(unitCylinderGeo, haloMat);
+    halo.renderOrder = 4;
+    group.add(halo);
+    halos.push(halo);
+
+    const cmat = new THREE.MeshBasicMaterial({ color: 0xffcfae });
+    const cone = new THREE.Mesh(unitConeGeo, cmat);
+    cone.renderOrder = 6;
+    group.add(cone);
+    cones.push(cone);
+  }
+
+  /* surface bounded by the loop */
+  const surfMat = new THREE.MeshBasicMaterial({
+    color: 0xff7a4d, transparent: true, opacity: 0.07,
+    side: THREE.DoubleSide, depthWrite: false,
+  });
+  const surface = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), surfMat);
+  surface.rotation.y = Math.PI / 2;
+  surface.renderOrder = 1;
+  group.add(surface);
+
+  /* current piercing the Amperian surface */
+  const pierce = new THREE.Group();
+  for (let i = 0; i < 5; i++) {
+    const a = new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(-0.55, 0, 0), 1.1, 0x63e6c8, 0.22, 0.14);
+    a.line.material.transparent = true;
+    a.line.material.opacity = 0.85;
+    a.cone.material.transparent = true;
+    a.cone.material.opacity = 0.95;
+    pierce.add(a);
+  }
+  group.add(pierce);
+
+  const label = makeLabel('Amperian loop', { size: 34, color: '#ffd9c7', bg: 'rgba(30,10,4,.6)', border: 'rgba(255,150,110,.3)', scale: 0.0072 });
+  const labelL = makeLabel('l', { size: 34, color: '#ffd9c7', bg: 'rgba(30,10,4,.55)', border: 'rgba(255,150,110,.25)', scale: 0.008 });
+  const labelS = makeLabel('2s', { size: 34, color: '#ffd9c7', bg: 'rgba(30,10,4,.55)', border: 'rgba(255,150,110,.25)', scale: 0.008 });
+  group.add(label, labelL, labelS);
+
+  return { group, cores, halos, cones, edgeMats, haloMat, surface, surfMat, pierce, label, labelL, labelS };
+}
+
+function updateLoopGeometry() {
+  const L = inf.loop;
+  if (!L) return;
+  const { l, s, z0 } = state.loop;
+  const c = loopCorners();
+  const P = c.P;
+
+  for (let i = 0; i < 4; i++) {
+    const p1 = P[i], p2 = P[(i + 1) % 4];
+    placeTube(L.cores[i], p1, p2, 0.045);
+    placeTube(L.halos[i], p1, p2, 0.145);
+
+    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+    const dir = p2.clone().sub(p1).normalize();
+    L.cones[i].position.copy(mid);
+    L.cones[i].quaternion.setFromUnitVectors(Y_AXIS, dir);
+    L.cones[i].scale.set(0.10, 0.30, 0.10);
+  }
+
+  L.surface.position.set(0, 0, z0);
+  L.surface.scale.set(2 * s, l, 1);
+
+  for (let i = 0; i < L.pierce.children.length; i++) {
+    const a = L.pierce.children[i];
+    const y = lerp(c.yl, c.yr, (i + 0.5) / L.pierce.children.length);
+    a.position.set(-0.55, y, 0);
+    a.setDirection(new THREE.Vector3(state.dir, 0, 0));
+  }
+
+  L.label.position.set(0, 0.15, z0 + s + 0.62);
+  L.labelL.position.set(0, 0.12, z0 - s - 0.48);
+  L.labelS.position.set(0, c.yl - 0.62, z0);
+}
+
+/* ---------------------------------------------------------------- */
+/*  field probe                                                     */
+/* ---------------------------------------------------------------- */
+function makeGlowTexture() {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const ctx = cv.getContext('2d');
+  const grd = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,245,220,.95)');
+  grd.addColorStop(0.18, 'rgba(255,190,140,.55)');
+  grd.addColorStop(0.5, 'rgba(255,120,80,.16)');
+  grd.addColorStop(1, 'rgba(255,100,60,0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 0, 128, 128);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+const probe = {
+  group: new THREE.Group(),
+  sphere: null,
+  halo: null,
+  ringA: null,
+  ringB: null,
+  hit: null,
+  arrow: null,
+  arrowShaft: null,
+  arrowHead: null,
+  drop: null,
+  dropPos: null,
+};
+root.add(probe.group);
+
+function buildProbe() {
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: makeGlowTexture(), transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }));
+  halo.scale.set(1.55, 1.55, 1);
+  probe.group.add(halo);
+  probe.halo = halo;
+
+  const sphere = new THREE.Mesh(
+    new THREE.SphereGeometry(0.125, 22, 16),
+    new THREE.MeshBasicMaterial({ color: 0xfff6df })
+  );
+  probe.group.add(sphere);
+  probe.sphere = sphere;
+
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xff8a5c, transparent: true, opacity: 0.75, depthWrite: false,
+  });
+  const ringA = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.011, 8, 44), ringMat);
+  const ringB = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.011, 8, 44), ringMat);
+  ringB.rotation.x = Math.PI / 2;
+  probe.group.add(ringA, ringB);
+  probe.ringA = ringA; probe.ringB = ringB;
+
+  const hit = new THREE.Mesh(
+    new THREE.SphereGeometry(0.46, 12, 8),
+    new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+  );
+  probe.group.add(hit);
+  probe.hit = hit;
+
+  /* B arrow */
+  const arrow = new THREE.Group();
+  const shaftMat = new THREE.MeshBasicMaterial({ color: 0xffe9b8 });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 6), shaftMat);
+  shaft.position.y = 0.31;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.24, 10), shaftMat);
+  head.position.y = 0.74;
+  arrow.add(shaft, head);
+  root.add(arrow);
+  probe.arrow = arrow;
+  probe.arrowShaft = shaft;
+  probe.arrowHead = head;
+
+  /* dashed drop line to the sheet */
+  const dg = new THREE.BufferGeometry();
+  dg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(6), 3));
+  const dl = new THREE.Line(dg, new THREE.LineDashedMaterial({
+    color: 0xffa982, dashSize: 0.13, gapSize: 0.10,
+    transparent: true, opacity: 0.38,
+  }));
+  dl.renderOrder = 2;
+  root.add(dl);
+  probe.drop = dl;
+  probe.dropPos = dg.attributes.position;
+}
+
+function updateProbe() {
+  const p = state.probe[state.mode];
+  probe.group.position.set(p.x, p.y, p.z);
+
+  const B = fieldAt(p.x, p.y, p.z);
+  const mag = Math.hypot(B[0], B[1], B[2]);
+  const b0abs = Math.abs(MU0 * signedK() / 2);
+
+  probe.group.visible = true;
+  if (mag > 1e-12 && Math.abs(state.K) > 0.01) {
+    probe.arrow.visible = true;
+    const len = 1.05 * clamp(mag / (b0abs || 1), 0.2, 1.7);
+    _dir.set(B[0] / mag, B[1] / mag, B[2] / mag);
+    probe.arrow.quaternion.setFromUnitVectors(Y_AXIS, _dir);
+    probe.arrow.position.set(p.x, p.y, p.z);
+    probe.arrow.scale.setScalar(len / 0.86);
+  } else {
+    probe.arrow.visible = false;
+  }
+
+  const arr = probe.dropPos.array;
+  arr[0] = p.x; arr[1] = p.y; arr[2] = 0;
+  arr[3] = p.x; arr[4] = p.y; arr[5] = p.z;
+  probe.dropPos.needsUpdate = true;
+  probe.drop.geometry.computeBoundingSphere();
+  probe.drop.computeLineDistances();
+  probe.drop.visible = Math.abs(p.z) > 0.08;
+  probe.hit.position.set(0, 0, 0);
+}
+
+/* build everything ------------------------------------------------ */
+buildInfiniteScene();
+buildFiniteScene();
+buildProbe();
+updateFiniteBorder();
+updateLoopGeometry();
+
+/* ============================================================
+   3.  Live readouts, verification panels and chart data
+   ============================================================ */
+const dom = {
+  verifyInfinite: $('#verifyInfinite'), verifyFinite: $('#verifyFinite'),
+  lhsVal: $('#lhsVal'), rhsVal: $('#rhsVal'), iencVal: $('#iencVal'),
+  segTop: $('#segTop'), segBottom: $('#segBottom'), verifyNote: $('#verifyNote'),
+  limVal: $('#limVal'), measVal: $('#measVal'), ratioFill: $('#ratioFill'),
+  ratioText: $('#ratioText'), currentVal: $('#currentVal'), areaVal: $('#areaVal'),
+  finiteNote: $('#finiteNote'),
+  segDots: [...document.querySelectorAll('#segList .seg i')],
+};
+
+let chartsDirty = true;
+let growAnim = null;
+let camTween = null;
+let lineTimer = 0;
+let firstFrame = true;
+
+const LOOP_POS = 0xff7a4d, LOOP_NEG = 0x5fd6e8, LOOP_ZERO = 0x8f958a;
+
+function loopPhysics() {
+  const { l, s, z0 } = state.loop;
+  const b0s = B0();
+  const zb = z0 - s, zt = z0 + s;
+  const by = z => z >= 0 ? -b0s : b0s;
+  const cb = by(zb) * l;           // bottom edge, path along +y
+  const ct = by(zt) * (-l);        // top edge, path along −y
+  const total = cb + ct;
+  const enclosed = Math.abs(z0) < s - 1e-9;
+  const ienc = enclosed ? signedK() * l : 0;
+  return { l, s, z0, zb, zt, cb, ct, total, enclosed, ienc, rhs: MU0 * ienc };
+}
+
+function segValue(v) {
+  if (Math.abs(v) < 1e-13) return '0.00';
+  const txt = loopIntegralText(v);
+  return v > 0 ? `+${txt}` : txt;
+}
+
+function updateReadouts() {
+  const p = state.probe[state.mode];
+  const B = fieldAt(p.x, p.y, p.z);
+  const mag = Math.hypot(B[0], B[1], B[2]);
+  const b0s = B0();
+  const b0a = Math.abs(b0s);
+  const k = state.K;
+  const active = k > 0.01;
+
+  ui.probePos.textContent = `x ${p.x.toFixed(1)} · y ${p.y.toFixed(1)} · z ${p.z.toFixed(1)} m`;
+  ui.bxVal.textContent = compText(B[0]);
+  ui.byVal.textContent = compText(B[1]);
+  ui.bzVal.textContent = compText(B[2]);
+  ui.bmagVal.textContent = fieldText(mag);
+
+  dom.verifyInfinite.hidden = state.mode !== 'infinite';
+  dom.verifyFinite.hidden = state.mode !== 'finite';
+
+  if (state.mode === 'infinite') {
+    const parts = fieldParts(b0a);
+    ui.bigValue.textContent = parts.v;
+    ui.bigUnit.textContent = parts.u;
+    ui.bigLabel.textContent = 'Magnetic field magnitude';
+
+    if (!active) {
+      ui.bigSub.textContent = 'No current — the field is zero everywhere.';
+    } else if (Math.abs(p.z) < 0.02) {
+      ui.bigSub.textContent = 'At the sheet the field flips; just above it points −ŷ, just below +ŷ.';
+    } else if (p.z > 0) {
+      ui.bigSub.textContent = `Uniform above the sheet · B points −ŷ at every height.`;
+    } else {
+      ui.bigSub.textContent = `Uniform below the sheet · B points +ŷ at every height.`;
+    }
+
+    const lp = loopPhysics();
+    dom.lhsVal.textContent = loopIntegralText(lp.total);
+    dom.rhsVal.textContent = loopIntegralText(lp.rhs);
+    dom.rhsVal.classList.toggle('good', active || lp.enclosed);
+    dom.iencVal.textContent = currentText(lp.ienc);
+    dom.segTop.textContent = segValue(lp.ct);
+    dom.segBottom.textContent = segValue(lp.cb);
+
+    const enclosed = lp.enclosed;
+    ui.verifyStatus.textContent = !active ? 'no current' : enclosed ? 'balanced' : 'I enc = 0';
+    ui.verifyStatus.className = 'status' + (enclosed && active ? '' : ' warn');
+
+    if (!active) {
+      dom.verifyNote.textContent = 'With K = 0 there is no enclosed current and no field.';
+    } else if (enclosed) {
+      dom.verifyNote.innerHTML = `The loop straddles the sheet, so it encloses <b>K·l = ${currentText(lp.ienc)}</b>. The two horizontal segments each contribute, and the vertical sides contribute nothing because B ⊥ dl there.`;
+    } else {
+      dom.verifyNote.innerHTML = `The loop lies entirely ${lp.z0 > 0 ? 'above' : 'below'} the sheet, so <b>I enc = 0</b>. The field is still there, but the top and bottom contributions cancel exactly.`;
+    }
+  } else {
+    const parts = fieldParts(mag);
+    ui.bigValue.textContent = parts.v;
+    ui.bigUnit.textContent = parts.u;
+    ui.bigLabel.textContent = 'Field at the probe';
+
+    const ratio = b0a > 1e-15 ? mag / b0a : 0;
+    if (!active) {
+      ui.bigSub.textContent = 'No current — the field is zero everywhere.';
+    } else {
+      ui.bigSub.innerHTML = `<b>${pct(ratio)}</b> of the infinite-sheet value μ₀K/2${ratio > 1.02 ? ' · edge enhancement' : ratio < 0.9 ? ' · edge effects reduce it' : ''}.`;
+    }
+
+    dom.limVal.textContent = fieldText(b0a);
+    dom.measVal.textContent = fieldText(mag);
+    dom.measVal.classList.toggle('good', ratio > 0.92);
+    dom.ratioFill.style.width = `${clamp(ratio, 0, 1) * 100}%`;
+    dom.ratioText.textContent = active ? pct(ratio) : '—';
+    dom.currentVal.textContent = currentText(signedK() * state.sheet.L);
+    dom.areaVal.textContent = `${(state.sheet.W * state.sheet.L).toFixed(1)} m²`;
+
+    ui.verifyStatus.textContent = active ? `${Math.round(ratio * 100)}% of limit` : 'no current';
+    ui.verifyStatus.className = 'status' + (ratio > 0.92 && active ? '' : ' warn');
+
+    if (!active) {
+      dom.finiteNote.textContent = 'With K = 0 the field vanishes and the comparison is undefined.';
+    } else if (ratio > 0.985) {
+      dom.finiteNote.innerHTML = 'The probe is deep inside the <b>infinite-sheet limit</b>: edge effects have almost vanished.';
+    } else {
+      dom.finiteNote.innerHTML = 'Edge effects pull the field below μ₀K/2. <b>Grow W and L</b> and watch the probe value climb toward the limit.';
+    }
+
+    ui.chart1Sub.textContent = `x ${p.x.toFixed(1)} · y ${p.y.toFixed(1)}`;
+    ui.chart2Sub.textContent = `z ${p.z.toFixed(1)} m`;
+  }
+}
+
+function updateLoopVisuals() {
+  const L = inf.loop;
+  if (!L) return;
+  const lp = loopPhysics();
+  const colors = [lp.cb, 0, lp.ct, 0];
+
+  for (let i = 0; i < 4; i++) {
+    const c = colors[i];
+    const hex = Math.abs(c) < 1e-13 ? LOOP_ZERO : c > 0 ? LOOP_POS : LOOP_NEG;
+    L.edgeMats[i].color.setHex(hex);
+    L.edgeMats[i].emissive.setHex(hex);
+    L.edgeMats[i].emissiveIntensity = Math.abs(c) < 1e-13 ? 0.05 : 0.55;
+    L.cones[i].material.color.setHex(hex);
+    L.cones[i].visible = Math.abs(c) > 1e-13;
+  }
+
+  L.surfMat.opacity = lp.enclosed && state.K > 0.01 ? 0.13 : 0.05;
+  L.pierce.visible = lp.enclosed && state.K > 0.01;
+  if (L.pierce.visible) {
+    for (const a of L.pierce.children) a.setDirection(new THREE.Vector3(state.dir, 0, 0));
+  }
+
+  dom.segDots[0].style.background = Math.abs(lp.ct) < 1e-13 ? '#c2bcae' : lp.ct > 0 ? '#ff7a4d' : '#5fd6e8';
+  dom.segDots[1].style.background = Math.abs(lp.cb) < 1e-13 ? '#c2bcae' : lp.cb > 0 ? '#ff7a4d' : '#5fd6e8';
+}
+
+function updateKArrows() {
+  const dir = state.dir;
+
+  /* infinite */
+  {
+    const yy = 6.9, len = 2.7;
+    const x0 = dir > 0 ? -1.3 : 1.3;
+    inf.kArrow.position.set(x0, yy, 0.05);
+    inf.kArrow.setDirection(new THREE.Vector3(dir, 0, 0));
+    inf.kArrow.setLength(len, 0.5, 0.3);
+    inf.kLabel.position.set(x0 + dir * (len + 0.42), yy + 0.12, 0.3);
+  }
+  /* finite */
+  {
+    const W = state.sheet.W;
+    const yy = state.sheet.L / 2 + 0.95;
+    const len = clamp(W * 0.30, 0.5, 3.0);
+    const x0 = dir > 0 ? -len / 2 : len / 2;
+    fin.kArrow.position.set(x0, yy, 0.05);
+    fin.kArrow.setDirection(new THREE.Vector3(dir, 0, 0));
+    fin.kArrow.setLength(len, Math.min(0.42, len * 0.28), Math.min(0.26, len * 0.18));
+    fin.kLabel.position.set(x0 + dir * (len + 0.38), yy + 0.12, 0.3);
+  }
+}
+
+function updateArrowVisuals() {
+  const K = signedK();
+  const active = Math.abs(K) > 0.01;
+  const out = new Float64Array(3);
+
+  const finScale = clamp(0.115 * Math.max(state.sheet.W, state.sheet.L) + 0.2, 0.34, 1.25);
+  for (const [field, positions, mode] of [
+    [inf.arrows, INF_ARROW_POS, 'infinite'],
+    [fin.arrows, finiteArrowPositions(), 'finite'],
+  ]) {
+    field.group.visible = state.show.arrows && active;
+    if (!active) continue;
+    for (let i = 0; i < positions.length; i++) {
+      const [x, y, z] = positions[i];
+      if (mode === 'infinite') fieldInfinite(x, y, z, K, out);
+      else fieldFinite(x, y, z, state.sheet.W, state.sheet.L, K, out);
+      const mag = Math.hypot(out[0], out[1], out[2]);
+      const ratio = mag / B_REF;
+      const baseLen = mode === 'finite' ? finScale : 1.0;
+      let len = baseLen * Math.pow(clamp(ratio, 0, 2.35), 0.82);
+      if (mode === 'finite' && ratio < 0.11) len = 0;
+      if (mode === 'finite') len = Math.min(len, baseLen * 1.08);
+      cmap(ratio, _col);
+      setArrow(field, i, x, y, z, out[0], out[1], out[2], len, _col);
+    }
+    for (let i = positions.length; i < field.max; i++) {
+      setArrow(field, i, 0, 0, 0, 0, 1, 0, 0, _col);
+    }
+    commitArrows(field);
+  }
+}
+
+function applyVisibility() {
+  const active = Math.abs(signedK()) > 0.01;
+  inf.arrows.group.visible = state.show.arrows && active;
+  fin.arrows.group.visible = state.show.arrows && active;
+  inf.lines.visible = state.show.lines && active;
+  fin.lines.visible = state.show.lines && active && !growAnim;
+  if (inf.loop) {
+    inf.loop.group.visible = true;
+    const on = state.show.labels;
+    inf.loop.label.visible = on;
+    inf.loop.labelL.visible = on;
+    inf.loop.labelS.visible = on;
+  }
+  inf.kLabel.visible = state.show.labels;
+  inf.title.visible = state.show.labels;
+  fin.kLabel.visible = state.show.labels;
+  fin.title.visible = state.show.labels;
+  probe.drop.visible = state.show.labels && Math.abs(state.probe[state.mode].z) > 0.08;
+}
+
+function sheetFitDistance() {
+  return clamp(1.9 * Math.max(state.sheet.W, state.sheet.L) + 6, 7, 48);
+}
+
+function fitSheetDistance() {
+  if (state.mode !== 'finite') return;
+  const dir = camera.position.clone().sub(controls.target);
+  if (dir.lengthSq() < 1e-8) return;
+  const d = sheetFitDistance();
+  if (Math.abs(dir.length() - d) < 0.05) return;
+  dir.normalize();
+  camera.position.copy(controls.target).addScaledVector(dir, d);
+}
+
+function applySheetSize() {
+  const { W, L } = state.sheet;
+  fin.sheet.scale.set(W, L, 1);
+  fin.sheet.material.uniforms.uHalf.value.set(W / 2, L / 2);
+  updateFiniteBorder();
+  fitSheetDistance();
+
+  fin.title.position.set(-W / 2 + 0.2, -L / 2 - 0.7, 0.18);
+  updateKArrows();
+  updateFiniteArrowsOnly();
+  updateProbe();
+  updateReadouts();
+  markChartsDirty();
+  if (!growAnim) scheduleFiniteLines();
+}
+
+function updateFiniteArrowsOnly() {
+  const K = signedK();
+  const active = Math.abs(K) > 0.01;
+  const field = fin.arrows;
+  const out = new Float64Array(3);
+  field.group.visible = state.show.arrows && active;
+  if (!active) return;
+  const positions = finiteArrowPositions();
+  const S = Math.max(state.sheet.W, state.sheet.L);
+  const scale = clamp(0.115 * S + 0.2, 0.34, 1.25);
+  for (let i = 0; i < positions.length; i++) {
+    const [x, y, z] = positions[i];
+    fieldFinite(x, y, z, state.sheet.W, state.sheet.L, K, out);
+    const mag = Math.hypot(out[0], out[1], out[2]);
+    const ratio = mag / B_REF;
+    const len = Math.min(scale * Math.pow(clamp(ratio, 0, 2.35), 0.82), scale * 1.08);
+    cmap(ratio, _col);
+    setArrow(field, i, x, y, z, out[0], out[1], out[2], len, _col);
+  }
+  for (let i = positions.length; i < field.max; i++) setArrow(field, i, 0, 0, 0, 0, 1, 0, 0, _col);
+  commitArrows(field);
+}
+
+/* ---------------------------------------------------------------- */
+/*  field-line tracing                                              */
+/* ---------------------------------------------------------------- */
+function clearFiniteLines() {
+  for (const c of [...fin.lines.children]) {
+    fin.lines.remove(c);
+    if (c.geometry && c.geometry !== unitConeGeo) c.geometry.dispose();
+    if (c.material) c.material.dispose();
+  }
+  fin.lineArrows = [];
+}
+
+function traceFiniteLine(seed, W, L, sign) {
+  const pts = [];
+  const mags = [];
+  const p = seed.clone();
+  const start = seed.clone();
+  const out = new Float64Array(3);
+  const k1 = new THREE.Vector3(), k2 = new THREE.Vector3(), k3 = new THREE.Vector3(), k4 = new THREE.Vector3();
+  const tmp = new THREE.Vector3();
+  const h = 0.07;
+  const closeTol = Math.max(0.32, 0.04 * (W + L));
+  const reach = Math.max(10, 1.85 * Math.max(W, L));
+
+  function dirAt(q, target) {
+    fieldFinite(q.x, q.y, q.z, W, L, 1, out);
+    const m = Math.hypot(out[0], out[1], out[2]);
+    if (m < 1e-13) return 0;
+    target.set(out[0] / m, out[1] / m, out[2] / m).multiplyScalar(sign);
+    return m;
+  }
+
+  for (let i = 0; i < 1400; i++) {
+    const m = dirAt(p, k1);
+    if (!m) break;
+    pts.push(p.clone());
+    mags.push(m);
+
+    tmp.copy(p).addScaledVector(k1, h * 0.5);
+    if (!dirAt(tmp, k2)) break;
+    tmp.copy(p).addScaledVector(k2, h * 0.5);
+    if (!dirAt(tmp, k3)) break;
+    tmp.copy(p).addScaledVector(k3, h);
+    if (!dirAt(tmp, k4)) break;
+
+    p.addScaledVector(k1, h / 6).addScaledVector(k2, h / 3)
+      .addScaledVector(k3, h / 3).addScaledVector(k4, h / 6);
+
+    if (p.length() > reach) break;
+    if (i > 70 && p.distanceTo(start) < closeTol) {
+      pts.push(start.clone());
+      mags.push(mags[0]);
+      break;
+    }
+  }
+  return { pts, mags };
+}
+
+function rebuildFiniteLines() {
+  clearFiniteLines();
+  const { W, L } = state.sheet;
+  if (Math.abs(signedK()) < 0.01) {
+    fin.lines.visible = false;
+    return;
+  }
+
+  const h = 0.085;
+  const factors = [0.26, 0.38, 0.50];
+  const seeds = factors.map(f => new THREE.Vector3(0, 0, Math.min(6.2, Math.max(0.32, f * L + 0.12))));
+
+  const pathMat = new THREE.LineBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.64,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+
+  for (const seed of seeds) {
+    const { pts, mags } = traceFiniteLine(seed, W, L, state.dir);
+    if (pts.length < 8) continue;
+
+    const posArr = new Float32Array(pts.length * 3);
+    const colArr = new Float32Array(pts.length * 3);
+    for (let i = 0; i < pts.length; i++) {
+      posArr[i * 3] = pts[i].x;
+      posArr[i * 3 + 1] = pts[i].y;
+      posArr[i * 3 + 2] = pts[i].z;
+      const ratio = mags[i] / (MU0 / 2);
+      const c = cmap(ratio);
+      colArr[i * 3] = c.r; colArr[i * 3 + 1] = c.g; colArr[i * 3 + 2] = c.b;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+    const line = new THREE.Line(geo, pathMat);
+    line.renderOrder = 3;
+    fin.lines.add(line);
+
+    /* a few arrowheads along the loop */
+    for (const frac of [0.26, 0.72]) {
+      const idx = Math.min(pts.length - 2, Math.max(1, Math.round(frac * (pts.length - 1))));
+      const tangent = pts[idx + 1].clone().sub(pts[idx - 1]).normalize();
+      const mat = new THREE.MeshBasicMaterial({
+        color: cmap(mags[idx] / (MU0 / 2)).getHex(),
+        transparent: true, opacity: 0.95,
+      });
+      const cone = new THREE.Mesh(unitConeGeo, mat);
+      cone.position.copy(pts[idx]);
+      cone.quaternion.setFromUnitVectors(Y_AXIS, tangent);
+      cone.scale.set(0.062, 0.20, 0.062);
+      cone.renderOrder = 4;
+      fin.lines.add(cone);
+      fin.lineArrows.push(cone);
+    }
+  }
+
+  fin.lines.visible = state.show.lines && Math.abs(signedK()) > 0.01 && !growAnim;
+  applyVisibility();
+}
+
+function scheduleFiniteLines() {
+  clearTimeout(lineTimer);
+  lineTimer = setTimeout(() => {
+    if (state.mode === 'finite' && !growAnim) rebuildFiniteLines();
+  }, 130);
+}
+
+function markChartsDirty() { chartsDirty = true; }
+
+/* ---------------------------------------------------------------- */
+/*  charts                                                          */
+/* ---------------------------------------------------------------- */
+let lastChartDraw = 0;
+
+const CHART_FONT = '8px "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif';
+const CHART_FONT_BOLD = '600 8px "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif';
+
+function chartCtx(canvas) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(70, rect.width);
+  const h = Math.max(70, rect.height);
+  const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+  if (canvas.width !== pw || canvas.height !== ph) {
+    canvas.width = pw; canvas.height = ph;
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return { ctx, w, h };
+}
+
+function chartFrame(ctx, w, h, xMin, xMax, yMin, yMax, opt = {}) {
+  const m = { l: 43, r: 9, t: 20, b: 18 };
+  const x0 = m.l, x1 = w - m.r, y0 = m.t, y1 = h - m.b;
+  const X = v => x0 + (v - xMin) / (xMax - xMin) * (x1 - x0);
+  const Y = v => y0 + (yMax - v) / (yMax - yMin) * (y1 - y0);
+
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#efe8d9';
+  ctx.beginPath();
+  for (let i = 0; i <= 3; i++) {
+    const yy = y0 + (y1 - y0) * i / 3;
+    ctx.moveTo(x0, yy); ctx.lineTo(x1, yy);
+  }
+  for (let i = 0; i <= 3; i++) {
+    const xx = x0 + (x1 - x0) * i / 3;
+    ctx.moveTo(xx, y0); ctx.lineTo(xx, y1);
+  }
+  ctx.stroke();
+
+  if (yMin < 0 && yMax > 0) {
+    const yz = Y(0);
+    ctx.strokeStyle = '#d8cdb8';
+    ctx.beginPath(); ctx.moveTo(x0, yz); ctx.lineTo(x1, yz); ctx.stroke();
+  }
+
+  ctx.strokeStyle = '#e2d8c6';
+  ctx.beginPath();
+  ctx.moveTo(x0, y0); ctx.lineTo(x0, y1); ctx.lineTo(x1, y1);
+  ctx.stroke();
+
+  ctx.font = CHART_FONT;
+  ctx.fillStyle = '#999383';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  const yFmt = opt.yFmt || (v => v.toFixed(1));
+  for (let i = 0; i <= 4; i++) {
+    const val = yMax + (yMin - yMax) * i / 4;
+    ctx.fillText(yFmt(val), x0 - 4, y0 + (y1 - y0) * i / 4);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const xFmt = opt.xFmt || (v => v.toFixed(1));
+  for (let i = 0; i <= 2; i++) {
+    const val = xMin + (xMax - xMin) * i / 2;
+    ctx.fillText(xFmt(val), x0 + (x1 - x0) * i / 2, y1 + 3);
+  }
+
+  ctx.fillStyle = '#8c887a';
+  ctx.font = CHART_FONT_BOLD;
+  ctx.textAlign = 'left';
+  ctx.fillText(opt.yLabel || '', 0, 0);
+  ctx.textAlign = 'right';
+  ctx.fillText(opt.xLabel || '', w, 0);
+
+  return { x0, x1, y0, y1, X, Y };
+}
+
+function chartClip(ctx, f) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0);
+  ctx.clip();
+}
+
+function strokeSeries(ctx, pts, f, color, width = 1.9, dash = null) {
+  if (pts.length < 2) return;
+  ctx.beginPath();
+  for (let i = 0; i < pts.length; i++) {
+    const px = f.X(pts[i].x), py = f.Y(pts[i].y);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  if (dash) ctx.setLineDash(dash);
+  ctx.stroke();
+  if (dash) ctx.setLineDash([]);
+}
+
+function chartDot(ctx, px, py, color, r = 3) {
+  ctx.beginPath();
+  ctx.arc(px, py, r, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.lineWidth = 1.2;
+  ctx.strokeStyle = '#fffdf7';
+  ctx.stroke();
+}
+
+function chartVDashed(ctx, f, x, color) {
+  ctx.setLineDash([3, 3]);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(f.X(x), f.y0);
+  ctx.lineTo(f.X(x), f.y1);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+const microTick = v => {
+  const a = Math.abs(v);
+  if (a >= 100) return v.toFixed(0);
+  if (a >= 10) return v.toFixed(0);
+  if (a >= 1) return v.toFixed(1);
+  return v.toFixed(2);
+};
+const smallTick = v => {
+  const a = Math.abs(v);
+  if (a >= 10) return v.toFixed(0);
+  if (a >= 1) return v.toFixed(1);
+  return v.toFixed(2);
+};
+const meterTick = v => {
+  const a = Math.abs(v);
+  return a >= 10 ? v.toFixed(0) : v.toFixed(1);
+};
+
+/* ---------------- infinite: B_y(z) step ------------------------- */
+function drawInfChart1() {
+  const { ctx, w, h } = chartCtx(ui.chart1);
+  const b0u = B0() * 1e6;
+  const amp = Math.abs(b0u);
+  const yMax = Math.max(amp * 1.38, 0.35);
+  const f = chartFrame(ctx, w, h, -4.5, 4.5, -yMax, yMax, {
+    yLabel: 'B_y (µT)', xLabel: 'z (m)', yFmt: microTick, xFmt: meterTick,
+  });
+
+  const p = state.probe.infinite;
+  const lp = loopPhysics();
+
+  chartClip(ctx, f);
+
+  const bx0 = Math.max(-4.5, lp.zb), bx1 = Math.min(4.5, lp.zt);
+  if (bx1 > bx0) {
+    ctx.fillStyle = 'rgba(255,122,77,.09)';
+    ctx.fillRect(f.X(bx0), f.y0, f.X(bx1) - f.X(bx0), f.y1 - f.y0);
+  }
+
+  chartVDashed(ctx, f, 0, '#b9ab92');
+
+  ctx.strokeStyle = '#d9603a';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.moveTo(f.X(-4.5), f.Y(b0u));
+  ctx.lineTo(f.X(0), f.Y(b0u));
+  ctx.moveTo(f.X(0), f.Y(-b0u));
+  ctx.lineTo(f.X(4.5), f.Y(-b0u));
+  ctx.stroke();
+
+  if (amp > 0.01) {
+    ctx.font = CHART_FONT;
+    ctx.fillStyle = '#a9613f';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('+½μ₀K', f.X(4.4), f.Y(b0u) - 3);
+    ctx.textBaseline = 'top';
+    ctx.fillText('−½μ₀K', f.X(4.4), f.Y(-b0u) + 3);
+  }
+
+  /* loop edge markers */
+  for (const [z, val] of [[lp.zb, b0u], [lp.zt, -b0u]]) {
+    if (z >= -4.5 && z <= 4.5) chartDot(ctx, f.X(z), f.Y(val), '#ff7a4d', 3.2);
+  }
+
+  /* probe marker */
+  if (Math.abs(p.z) <= 4.5) {
+    const val = p.z >= 0 ? -b0u : b0u;
+    chartDot(ctx, f.X(p.z), f.Y(val), '#e0a63a', 3.4);
+  }
+
+  ctx.restore();
+}
+
+/* ---------------- infinite: loop integral vs z0 ----------------- */
+function drawInfChart2() {
+  const { ctx, w, h } = chartCtx(ui.chart2);
+  const b0 = B0();
+  const lp = loopPhysics();
+  const amp = Math.abs(b0 * lp.l * 2) * 1e3;       // mT·m
+  const yMax = Math.max(amp * 1.22, 0.05);
+  const xMax = 4.3;
+  const f = chartFrame(ctx, w, h, -xMax, xMax, -yMax, yMax, {
+    yLabel: '∮B·dl (mT·m)', xLabel: 'z₀ (m)', yFmt: smallTick, xFmt: meterTick,
+  });
+
+  chartClip(ctx, f);
+
+  const band0 = Math.max(-xMax, -lp.s), band1 = Math.min(xMax, lp.s);
+  if (band1 > band0) {
+    ctx.fillStyle = 'rgba(255,122,77,.075)';
+    ctx.fillRect(f.X(band0), f.y0, f.X(band1) - f.X(band0), f.y1 - f.y0);
+  }
+
+  const pts = [];
+  for (let i = 0; i <= 160; i++) {
+    const z0 = -xMax + (2 * xMax) * i / 160;
+    const val = b0 * lp.l * (signOf(z0 + lp.s) - signOf(z0 - lp.s)) * 1e3;
+    pts.push({ x: z0, y: val });
+  }
+  strokeSeries(ctx, pts, f, '#d9603a', 2.0);
+
+  chartVDashed(ctx, f, -lp.s, '#c7a98d');
+  chartVDashed(ctx, f, lp.s, '#c7a98d');
+  chartVDashed(ctx, f, 0, '#e3d4bb');
+
+  const cur = b0 * lp.l * (signOf(lp.z0 + lp.s) - signOf(lp.z0 - lp.s)) * 1e3;
+  if (Math.abs(lp.z0) <= xMax) chartDot(ctx, f.X(lp.z0), f.Y(cur), '#e0a63a', 3.6);
+
+  ctx.font = CHART_FONT;
+  ctx.fillStyle = '#a9613f';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'bottom';
+  if (amp > 0.01) {
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    ctx.fillText('2Bl', f.X(xMax - 0.12), f.Y(amp) + 11);
+  }
+
+  ctx.restore();
+}
+
+/* ---------------- finite: B_y(z) through probe ------------------ */
+function drawFinChart1() {
+  const { ctx, w, h } = chartCtx(ui.chart1);
+  const p = state.probe.finite;
+  const { W, L } = state.sheet;
+  const K = signedK();
+  const b0u = B0() * 1e6;
+  const out = new Float64Array(3);
+  const zMax = 4.2, zStart = 0.045;
+
+  const posPts = [], negPts = [];
+  let maxAbs = Math.abs(b0u);
+  for (let i = 0; i <= 78; i++) {
+    const z = zStart + (zMax - zStart) * i / 78;
+    fieldFinite(p.x, p.y, z, W, L, K, out);
+    posPts.push({ x: z, y: out[1] * 1e6 });
+    fieldFinite(p.x, p.y, -z, W, L, K, out);
+    negPts.push({ x: -z, y: out[1] * 1e6 });
+    maxAbs = Math.max(maxAbs, Math.abs(out[1] * 1e6));
+  }
+  const yMax = Math.max(maxAbs * 1.12, 0.2);
+  const f = chartFrame(ctx, w, h, -4.5, 4.5, -yMax, yMax, {
+    yLabel: 'B_y (µT)', xLabel: 'z (m)', yFmt: microTick, xFmt: meterTick,
+  });
+
+  chartClip(ctx, f);
+
+  if (Math.abs(b0u) > 1e-9) {
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = '#4aa99c';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(f.X(-4.5), f.Y(b0u)); ctx.lineTo(f.X(4.5), f.Y(b0u));
+    ctx.moveTo(f.X(-4.5), f.Y(-b0u)); ctx.lineTo(f.X(4.5), f.Y(-b0u));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  chartVDashed(ctx, f, 0, '#b9ab92');
+  strokeSeries(ctx, negPts, f, '#d9603a', 1.9);
+  strokeSeries(ctx, posPts, f, '#d9603a', 1.9);
+
+  if (Math.abs(p.z) >= 0.04 && Math.abs(p.z) <= 4.5) {
+    fieldFinite(p.x, p.y, p.z, W, L, K, out);
+    chartDot(ctx, f.X(p.z), f.Y(out[1] * 1e6), '#e0a63a', 3.4);
+  }
+
+  ctx.font = CHART_FONT;
+  ctx.fillStyle = '#4d8a80';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'top';
+  if (Math.abs(b0u) > 0.05) ctx.fillText('±μ₀K/2', f.X(4.4), f.Y(b0u) + 3);
+
+  ctx.restore();
+}
+
+/* ---------------- finite: B_y across the y-edge ---------------- */
+function drawFinChart2() {
+  const { ctx, w, h } = chartCtx(ui.chart2);
+  const p = state.probe.finite;
+  const { W, L } = state.sheet;
+  const K = signedK();
+  const b0u = B0() * 1e6;
+  const out = new Float64Array(3);
+
+  const yMin = -L / 2 - 3.1, yMax = L / 2 + 3.1;
+  let zUse = p.z;
+  if (Math.abs(zUse) < 0.07) zUse = zUse < 0 ? -0.07 : 0.07;
+
+  const pts = [];
+  let maxAbs = Math.abs(b0u);
+  for (let i = 0; i <= 120; i++) {
+    const y = yMin + (yMax - yMin) * i / 120;
+    fieldFinite(p.x, y, zUse, W, L, K, out);
+    pts.push({ x: y, y: out[1] * 1e6 });
+    maxAbs = Math.max(maxAbs, Math.abs(out[1] * 1e6));
+  }
+  const yDom = Math.max(maxAbs * 1.15, 0.15);
+  const f = chartFrame(ctx, w, h, yMin, yMax, -yDom, yDom, {
+    yLabel: 'B_y (µT)', xLabel: 'y (m)', yFmt: microTick, xFmt: meterTick,
+  });
+
+  chartClip(ctx, f);
+
+  ctx.fillStyle = 'rgba(56,191,174,.055)';
+  ctx.fillRect(f.X(-L / 2), f.y0, f.X(L / 2) - f.X(-L / 2), f.y1 - f.y0);
+
+  chartVDashed(ctx, f, -L / 2, '#7ab0a5');
+  chartVDashed(ctx, f, L / 2, '#7ab0a5');
+
+  strokeSeries(ctx, pts, f, '#d9603a', 1.9);
+
+  if (p.y >= yMin && p.y <= yMax) {
+    fieldFinite(p.x, p.y, zUse, W, L, K, out);
+    chartDot(ctx, f.X(p.y), f.Y(out[1] * 1e6), '#e0a63a', 3.4);
+  }
+
+  ctx.restore();
+}
+
+function drawCharts() {
+  try {
+    if (state.mode === 'infinite') {
+      drawInfChart1();
+      drawInfChart2();
+    } else {
+      drawFinChart1();
+      drawFinChart2();
+    }
+  } catch (err) {
+    console.error('chart draw failed', err);
+  }
+  lastChartDraw = performance.now();
+  chartsDirty = false;
+}
+
+/* ============================================================
+   4.  Interface: modes, controls, camera, probe dragging
+   ============================================================ */
+const VIEWS = {
+  '3d': {
+    pos: new THREE.Vector3(10.5, -13, 13),
+    target: new THREE.Vector3(0, 0, 0),
+  },
+  face: {
+    pos: new THREE.Vector3(0.6, -8.4, 20),
+    target: new THREE.Vector3(0, 0, 0),
+  },
+  edge: {
+    pos: new THREE.Vector3(23, 0.01, 3.2),
+    target: new THREE.Vector3(0, 0, 0.2),
+  },
+};
+
+const MODE_COPY = {
+  infinite: {
+    kicker: "Ampère's law · case 01",
+    title: 'Infinite current sheet',
+    badge: '∮B·dl = μ₀I<sub>enc</sub>',
+    formula: '∮B·dl = μ₀ K l &nbsp;→&nbsp; B = ½μ₀K',
+    note: 'The field is uniform on each side of the sheet and flips direction across it.',
+    verify: "Ampère's law check",
+    chart1: 'B<sub>y</sub> vs height z',
+    chart1Sub: 'step at the sheet',
+    chart2: 'Loop integral vs loop height',
+    chart2Sub: 'slide the loop',
+    hint: 'Drag to orbit · slide the loop · grab the glowing probe',
+    try: 'orbit until you see the loop edge-on, then slide the loop above the sheet. The enclosed current — and the loop integral — drop to zero.',
+  },
+  finite: {
+    kicker: 'Biot–Savart · case 02',
+    title: 'Finite current sheet',
+    badge: 'Biot–Savart · numerical',
+    formula: 'B(r) = (μ₀/4π) ∬ K × (r−r′) / |r−r′|³ dA′',
+    note: 'No symmetry shortcut: every strip of current contributes its own dB at the probe.',
+    verify: 'Biot–Savart vs infinite limit',
+    chart1: 'B<sub>y</sub> vs z through the probe',
+    chart1Sub: 'probe cross-section',
+    chart2: 'B<sub>y</sub> across the y edge',
+    chart2Sub: 'edge profile',
+    hint: 'Drag to orbit · resize the sheet · grab the glowing probe',
+    try: 'switch to the edge view to see the closed field lines, then shrink the sheet and watch the probe field drop below the ½μ₀K limit.',
+  },
+};
+
+function updateKDisplay() {
+  const dir = state.dir;
+  ui.kVal.textContent = `${state.K} A/m`;
+  ui.dirTag.textContent = state.K === 0 ? 'K = 0' : `K ${dir > 0 ? '+' : '−'}x̂`;
+  ui.kgBadge.innerHTML = `<b>K</b> = ${dir < 0 ? '−' : ''}${state.K} A/m`;
+}
+
+function paintRange(el) {
+  const min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+  const pctFill = max > min ? (val - min) / (max - min) * 100 : 0;
+  el.style.setProperty('--fill', `${clamp(pctFill, 0, 100).toFixed(2)}%`);
+}
+
+function setMode(next) {
+  if (next !== 'finite') next = 'infinite';
+  state.mode = next;
+  if (growAnim) {
+    growAnim = null;
+    ui.growBtn.disabled = false;
+  }
+
+  const copy = MODE_COPY[next];
+  const infinite = next === 'infinite';
+  infGroup.visible = infinite;
+  finGroup.visible = !infinite;
+
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    const on = tab.dataset.mode === next;
+    tab.classList.toggle('is-active', on);
+    tab.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  document.querySelectorAll('[data-mode-panel]').forEach(panel => {
+    panel.hidden = panel.dataset.modePanel !== next;
+  });
+  fitSheetDistance();
+
+  const legendLoop = $('#legendLoop');
+  if (legendLoop) legendLoop.hidden = !infinite;
+  const tryText = $('#tryText');
+  if (tryText) tryText.textContent = copy.try;
+
+  ui.stageKicker.textContent = copy.kicker;
+  ui.stageTitle.textContent = copy.title;
+  ui.modeBadge.innerHTML = copy.badge;
+  ui.stageFormula.innerHTML = copy.formula;
+  ui.stageNote.textContent = copy.note;
+  ui.verifyTitle.textContent = copy.verify;
+  ui.chart1Title.innerHTML = copy.chart1;
+  ui.chart1Sub.textContent = copy.chart1Sub;
+  ui.chart2Title.innerHTML = copy.chart2;
+  ui.chart2Sub.textContent = copy.chart2Sub;
+  ui.chart1.setAttribute('aria-label', `Chart of ${copy.chart1.replace(/<[^>]+>/g, '')}`);
+  ui.chart2.setAttribute('aria-label', `Chart of ${copy.chart2.replace(/<[^>]+>/g, '')}`);
+
+  applyVisibility();
+  updateProbe();
+  updateReadouts();
+  updateKArrows();
+  updateLoopVisuals();
+  markChartsDirty();
+}
+
+/* ---------------- sliders, toggles, buttons -------------------- */
+function requestArrowUpdate() {
+  arrowsDirty = true;
+}
+
+function onKInput() {
+  state.K = clamp(parseInt(ui.kRange.value, 10) || 0, 0, 1500);
+  paintRange(ui.kRange);
+  updateKDisplay();
+  requestArrowUpdate();
+  updateLoopVisuals();
+  applyVisibility();
+  updateProbe();
+  updateReadouts();
+  markChartsDirty();
+}
+
+function onReverse() {
+  state.dir *= -1;
+  updateKDisplay();
+  updateArrowVisuals();
+  buildInfiniteLines();
+  updateLoopGeometry();
+  updateLoopVisuals();
+  if (state.mode === 'finite') {
+    clearTimeout(lineTimer);
+    rebuildFiniteLines();
+  }
+  updateProbe();
+  updateReadouts();
+  markChartsDirty();
+}
+
+function onLoopInput(which) {
+  const el = which === 'l' ? ui.loopL : which === 's' ? ui.loopS : ui.loopZ;
+  paintRange(el);
+  const key = which === 'z' ? 'z0' : which;
+  state.loop[key] = parseFloat(el.value);
+  const out = which === 'l' ? ui.loopLVal : which === 's' ? ui.loopSVal : ui.loopZVal;
+  out.textContent = `${state.loop[key].toFixed(1)} m`;
+  updateLoopGeometry();
+  updateLoopVisuals();
+  updateReadouts();
+  markChartsDirty();
+}
+
+function refreshSheetLabels() {
+  ui.sheetWVal.textContent = `${state.sheet.W.toFixed(1)} m`;
+  ui.sheetLVal.textContent = `${state.sheet.L.toFixed(1)} m`;
+  ui.sheetW.value = state.sheet.W.toFixed(1);
+  ui.sheetL.value = state.sheet.L.toFixed(1);
+  paintRange(ui.sheetW);
+  paintRange(ui.sheetL);
+}
+
+function cancelGrow() {
+  if (!growAnim) return;
+  growAnim = null;
+  ui.growBtn.disabled = false;
+}
+
+function onSheetInput() {
+  cancelGrow();
+  state.sheet.W = clamp(parseFloat(ui.sheetW.value) || 1, 1, 16);
+  state.sheet.L = clamp(parseFloat(ui.sheetL.value) || 1, 1, 16);
+  refreshSheetLabels();
+  applySheetSize();
+}
+
+function startGrow() {
+  if (growAnim) return;
+  growAnim = {
+    start: performance.now(),
+    dur: 1650,
+    w0: state.sheet.W,
+    l0: state.sheet.L,
+  };
+  ui.growBtn.disabled = true;
+}
+
+function resetSheet() {
+  cancelGrow();
+  state.sheet.W = 8;
+  state.sheet.L = 8;
+  refreshSheetLabels();
+  applySheetSize();
+  clearTimeout(lineTimer);
+  rebuildFiniteLines();
+}
+
+function onToggle(which, el) {
+  state.show[which] = el.checked;
+  applyVisibility();
+  if (which === 'arrows' && el.checked) requestArrowUpdate();
+}
+
+/* ---------------- camera --------------------------------------- */
+function clearViewActive() {
+  document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('is-active'));
+}
+
+function flyTo(pos, target, dur = 900) {
+  camTween = {
+    start: performance.now(),
+    dur,
+    p0: camera.position.clone(),
+    p1: pos.clone(),
+    t0: controls.target.clone(),
+    t1: target.clone(),
+  };
+}
+
+function applyView(name) {
+  const view = VIEWS[name] || VIEWS['3d'];
+  const pos = view.pos.clone();
+  const target = view.target.clone();
+  if (state.mode === 'finite') {
+    const fit = sheetFitDistance();
+    if (name === 'reset' || name === '3d') {
+      pos.normalize().multiplyScalar(fit);
+      target.set(0, 0, 0);
+    } else {
+      const k = fit / 20.6;
+      pos.multiplyScalar(k);
+      target.multiplyScalar(k);
+    }
+  }
+  flyTo(pos, target, name === 'reset' ? 720 : 950);
+  clearViewActive();
+  const btn = document.querySelector(`.view-btn[data-view="${name === 'reset' ? '3d' : name}"]`);
+  if (btn) btn.classList.add('is-active');
+}
+
+function updateCamTween(now) {
+  if (!camTween) return;
+  const k = clamp((now - camTween.start) / camTween.dur, 0, 1);
+  const e = easeInOut(k);
+  camera.position.lerpVectors(camTween.p0, camTween.p1, e);
+  controls.target.lerpVectors(camTween.t0, camTween.t1, e);
+  if (k >= 1) camTween = null;
+}
+
+/* ---------------- probe dragging -------------------------------- */
+const raycaster = new THREE.Raycaster();
+const pointerNDC = new THREE.Vector2();
+const dragPlane = new THREE.Plane();
+const dragPoint = new THREE.Vector3();
+const dragOffset = new THREE.Vector3();
+const viewDir = new THREE.Vector3();
+let draggingProbe = false;
+let dragPointerId = null;
+
+function pointerFromEvent(e) {
+  const rect = ui.scene.getBoundingClientRect();
+  pointerNDC.x = ((e.clientX - rect.left) / Math.max(1, rect.width)) * 2 - 1;
+  pointerNDC.y = -((e.clientY - rect.top) / Math.max(1, rect.height)) * 2 + 1;
+  raycaster.setFromCamera(pointerNDC, camera);
+}
+
+function probeHitTest(e) {
+  pointerFromEvent(e);
+  scene.updateMatrixWorld(true);
+  return raycaster.intersectObject(probe.hit, false).length > 0;
+}
+
+function clampProbePoint(p) {
+  const lim = state.mode === 'finite' ? 8.4 : 7.2;
+  p.x = clamp(p.x, -lim, lim);
+  p.y = clamp(p.y, -lim, lim);
+  p.z = clamp(p.z, -6.4, 6.4);
+  if (Math.abs(p.z) < 0.18) p.z = p.z < 0 ? -0.18 : 0.18;
+  return p;
+}
+
+function writeProbePosition() {
+  const p = state.probe[state.mode];
+  updateProbe();
+  updateReadouts();
+  markChartsDirty();
+}
+
+function onStagePointerDown(e) {
+  if (e.target !== ui.scene || e.button !== 0) return;
+  if (!probeHitTest(e)) return;
+
+  /* Claim the gesture before OrbitControls sees it. */
+  e.preventDefault();
+  e.stopPropagation();
+
+  scene.updateMatrixWorld(true);
+  draggingProbe = true;
+  dragPointerId = e.pointerId;
+  controls.enabled = false;
+  ui.scene.style.cursor = 'grabbing';
+
+  camera.getWorldDirection(viewDir);
+  dragPlane.setFromNormalAndCoplanarPoint(viewDir, probe.group.position);
+  if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
+    dragOffset.copy(probe.group.position).sub(dragPoint);
+  } else {
+    dragOffset.set(0, 0, 0);
+  }
+
+  try { ui.scene.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+}
+
+function onScenePointerMove(e) {
+  if (draggingProbe && e.pointerId === dragPointerId) {
+    pointerFromEvent(e);
+    if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
+      dragPoint.add(dragOffset);
+      clampProbePoint(dragPoint);
+      const p = state.probe[state.mode];
+      p.x = dragPoint.x;
+      p.y = dragPoint.y;
+      p.z = dragPoint.z;
+      writeProbePosition();
+    }
+    return;
+  }
+
+  if (e.buttons !== 0) return;
+  if (probeHitTest(e)) {
+    ui.scene.style.cursor = 'pointer';
+  } else {
+    ui.scene.style.cursor = 'grab';
+  }
+}
+
+function endProbeDrag(e) {
+  if (!draggingProbe) return;
+  if (e && e.pointerId !== undefined && e.pointerId !== dragPointerId) return;
+  draggingProbe = false;
+  dragPointerId = null;
+  controls.enabled = true;
+  ui.scene.style.cursor = 'grab';
+  try {
+    if (e && ui.scene.hasPointerCapture(e.pointerId)) ui.scene.releasePointerCapture(e.pointerId);
+  } catch (err) { /* ignore */ }
+}
+
+/* ---------------- axis gizmo ----------------------------------- */
+function drawAxesHud() {
+  const cv = ui.axesCanvas;
+  if (!cv) return;
+  const rect = cv.getBoundingClientRect();
+  const size = Math.round(Math.min(rect.width, rect.height));
+  if (size < 24) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const px = Math.round(size * dpr);
+  if (cv.width !== px || cv.height !== px) {
+    cv.width = px;
+    cv.height = px;
+  }
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+
+  const cx = size / 2, cy = size / 2, R = size * 0.28;
+  const inverse = camera.quaternion.clone().invert();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, R * 1.34, 0, Math.PI * 2);
+  ctx.strokeStyle = 'rgba(150,200,182,.13)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  const axes = [
+    { label: 'x', v: new THREE.Vector3(1, 0, 0), color: '#ff8a5c' },
+    { label: 'y', v: new THREE.Vector3(0, 1, 0), color: '#63e6c8' },
+    { label: 'z', v: new THREE.Vector3(0, 0, 1), color: '#f0c87c' },
+  ].map(axis => {
+    const q = axis.v.clone().applyQuaternion(inverse);
+    return { ...axis, x: q.x, y: -q.y, z: q.z };
+  }).sort((a, b) => a.z - b.z);
+
+  for (const axis of axes) {
+    const near = clamp((axis.z + 1) / 2, 0, 1);
+    const ex = cx + axis.x * R, ey = cy + axis.y * R;
+    ctx.globalAlpha = 0.42 + 0.58 * near;
+    ctx.strokeStyle = axis.color;
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(ex, ey, 2.1, 0, Math.PI * 2);
+    ctx.fillStyle = axis.color;
+    ctx.fill();
+
+    ctx.globalAlpha = 0.55 + 0.45 * near;
+    ctx.fillStyle = axis.color;
+    ctx.font = '600 7px "Avenir Next","Segoe UI",Helvetica,Arial,sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lx = cx + axis.x * R * 1.3;
+    const ly = cy + axis.y * R * 1.3;
+    ctx.fillText(axis.label.toUpperCase(), lx, ly);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 1.6, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(220,240,232,.75)';
+  ctx.fill();
+}
+
+/* ---------------- help, sizing, boot --------------------------- */
+function openHelp() {
+  if (!ui.helpDialog) return;
+  if (typeof ui.helpDialog.showModal === 'function') {
+    if (!ui.helpDialog.open) ui.helpDialog.showModal();
+  } else {
+    ui.helpDialog.setAttribute('open', '');
+  }
+}
+
+function closeHelp() {
+  if (!ui.helpDialog) return;
+  if (typeof ui.helpDialog.close === 'function') {
+    if (ui.helpDialog.open) ui.helpDialog.close();
+  } else {
+    ui.helpDialog.removeAttribute('open');
+  }
+}
+
+function resize() {
+  const rect = ui.stage.getBoundingClientRect();
+  const w = Math.max(2, Math.round(rect.width));
+  const h = Math.max(2, Math.round(rect.height));
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  markChartsDirty();
+}
+
+/* ---------------- animation loop -------------------------------- */
+function updateLabelScales() {
+  const k = clamp(camera.position.distanceTo(controls.target) / 20.6, 0.35, 1.8);
+  const labels = [
+    inf.title, fin.title, inf.kLabel, fin.kLabel,
+    inf.loop && inf.loop.label, inf.loop && inf.loop.labelL, inf.loop && inf.loop.labelS,
+  ];
+  for (const sp of labels) {
+    if (!sp || !sp.userData.baseScale) continue;
+    const b = sp.userData.baseScale;
+    sp.scale.set(b.w * k, b.h * k, 1);
+  }
+}
+
+let phase = 0;
+let lastT = performance.now();
+let arrowsDirty = false;
+
+function tick(now) {
+  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000));
+  lastT = now;
+
+  if (growAnim) {
+    const k = clamp((now - growAnim.start) / growAnim.dur, 0, 1);
+    const e = easeInOut(k);
+    state.sheet.W = lerp(growAnim.w0, 16, e);
+    state.sheet.L = lerp(growAnim.l0, 16, e);
+    refreshSheetLabels();
+    applySheetSize();
+    if (k >= 1) {
+      growAnim = null;
+      ui.growBtn.disabled = false;
+      state.sheet.W = 16;
+      state.sheet.L = 16;
+      refreshSheetLabels();
+      applySheetSize();
+      clearTimeout(lineTimer);
+      rebuildFiniteLines();
+      markChartsDirty();
+    }
+  }
+
+  if (state.show.flow) phase += dt * 1.15;
+  const phaseU = phase % 1000;
+  if (inf.sheet) inf.sheet.material.uniforms.uPhase.value = phaseU;
+  if (fin.sheet) fin.sheet.material.uniforms.uPhase.value = phaseU;
+
+  if (arrowsDirty) {
+    updateArrowVisuals();
+    arrowsDirty = false;
+  }
+
+  const pulse = 1 + 0.06 * Math.sin(now * 0.0034);
+  probe.halo.scale.set(1.55 * pulse, 1.55 * pulse, 1);
+  probe.halo.material.opacity = 0.82 + 0.12 * Math.sin(now * 0.0034);
+  probe.ringA.rotation.x = now * 0.00042;
+  probe.ringB.rotation.y = now * 0.00042;
+
+  updateCamTween(now);
+  controls.update();
+  updateLabelScales();
+  drawAxesHud();
+
+  if (chartsDirty && now - lastChartDraw > 65) drawCharts();
+
+  renderer.render(scene, camera);
+
+  if (firstFrame) {
+    firstFrame = false;
+    window.__labReady = true;
+    ui.loading.style.opacity = '0';
+    setTimeout(() => { ui.loading.style.display = 'none'; }, 560);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- wiring --------------------------------------- */
+function bindUI() {
+  ui.kRange.addEventListener('input', onKInput);
+  ui.reverseBtn.addEventListener('click', onReverse);
+
+  ui.loopL.addEventListener('input', () => onLoopInput('l'));
+  ui.loopS.addEventListener('input', () => onLoopInput('s'));
+  ui.loopZ.addEventListener('input', () => onLoopInput('z'));
+
+  ui.sheetW.addEventListener('input', onSheetInput);
+  ui.sheetL.addEventListener('input', onSheetInput);
+  ui.growBtn.addEventListener('click', startGrow);
+  ui.resetSizeBtn.addEventListener('click', resetSheet);
+
+  ui.tArrows.addEventListener('change', () => onToggle('arrows', ui.tArrows));
+  ui.tLines.addEventListener('change', () => onToggle('lines', ui.tLines));
+  ui.tLabels.addEventListener('change', () => onToggle('labels', ui.tLabels));
+  ui.tFlow.addEventListener('change', () => onToggle('flow', ui.tFlow));
+
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => setMode(tab.dataset.mode));
+  });
+  document.querySelectorAll('.view-btn').forEach(btn => {
+    btn.addEventListener('click', () => applyView(btn.dataset.view));
+  });
+
+  ui.helpBtn.addEventListener('click', openHelp);
+  const close = $('#closeHelp');
+  if (close) close.addEventListener('click', closeHelp);
+  ui.helpDialog.addEventListener('click', e => {
+    if (e.target === ui.helpDialog) closeHelp();
+  });
+
+  controls.addEventListener('start', () => {
+    camTween = null;
+    clearViewActive();
+  });
+
+  ui.stage.addEventListener('pointerdown', onStagePointerDown, true);
+  ui.scene.addEventListener('pointermove', onScenePointerMove);
+  ui.scene.addEventListener('pointerup', endProbeDrag);
+  ui.scene.addEventListener('pointercancel', endProbeDrag);
+  window.addEventListener('blur', () => endProbeDrag());
+
+  document.addEventListener('keydown', e => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (/INPUT|TEXTAREA|SELECT/.test(tag) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === '1') setMode('infinite');
+    else if (e.key === '2') setMode('finite');
+    else if (e.key === 'r' || e.key === 'R') applyView('reset');
+    else if (e.key === '?' || e.key === 'h' || e.key === 'H') openHelp();
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => resize()).observe(ui.stage);
+  }
+  window.addEventListener('resize', resize);
+
+  for (const el of [ui.kRange, ui.loopL, ui.loopS, ui.loopZ, ui.sheetW, ui.sheetL]) {
+    paintRange(el);
+  }
+  ui.scene.style.cursor = 'grab';
+}
+
+/* ---------------- init ----------------------------------------- */
+function boot() {
+  bindUI();
+  updateKDisplay();
+  setMode('infinite');
+  updateArrowVisuals();
+  updateLoopGeometry();
+  updateLoopVisuals();
+  updateProbe();
+  updateReadouts();
+  applySheetSize();
+  clearTimeout(lineTimer);
+  rebuildFiniteLines();
+  resize();
+  drawCharts();
+  requestAnimationFrame(tick);
+}
+
+boot();
+
+/* __PART5_END__ */
+
+</script>
+</body>
+</html>
