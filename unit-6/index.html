@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unit 6 — Physics Labs & Simulations</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --badge-bg: #0f172a;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --badge-bg: #f1f5f9;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+      flex: 1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.875rem;
+      color: var(--accent);
+      text-decoration: none;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .breadcrumb:hover {
+      text-decoration: underline;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+      font-size: 1rem;
+    }
+
+    .theme-toggle {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      padding: 0.5rem 0.85rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      background: var(--surface-hover);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.85rem;
+      padding: 1.4rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      background: var(--surface-hover);
+      box-shadow: var(--shadow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.9rem;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .arrow {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      transition: transform 0.18s ease, color 0.18s ease;
+    }
+
+    .card:hover .arrow {
+      transform: translateX(3px);
+      color: var(--accent);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+
+    .card p {
+      font-size: 0.925rem;
+      color: var(--text-muted);
+      margin-bottom: 1.1rem;
+    }
+
+    .filename {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: var(--badge-bg);
+      border: 1px solid var(--border);
+      padding: 0.25rem 0.55rem;
+      border-radius: 0.4rem;
+      align-self: flex-start;
+      word-break: break-all;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <a href="../" class="breadcrumb">&larr; Back to All Units</a>
+        <h1>Unit 6: Interactive Labs &amp; Simulations</h1>
+        <p class="subtitle">Select an activity below to launch the simulation in your browser.</p>
+      </div>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
+        <span id="themeIcon">☀️</span> <span id="themeLabel">Light Mode</span>
+      </button>
+    </header>
+
+    <main class="grid">
+      <a class="card" href="blowgun-lab.html">
+        <div>
+          <div class="card-top">
+            <span class="tag">Lab</span>
+            <span class="arrow">&rarr;</span>
+          </div>
+          <h2>Blowgun Lab</h2>
+          <p>Explore work, kinetic energy, and projectile kinematics inside a barrel.</p>
+        </div>
+        <span class="filename">blowgun-lab.html</span>
+      </a>
+
+      <a class="card" href="fan-cart.html">
+        <div>
+          <div class="card-top">
+            <span class="tag">Simulation</span>
+            <span class="arrow">&rarr;</span>
+          </div>
+          <h2>Fan Cart</h2>
+          <p>Investigate constant thrust, work done over distance, and changes in kinetic energy.</p>
+        </div>
+        <span class="filename">fan-cart.html</span>
+      </a>
+
+      <a class="card" href="rollercoaster.html">
+        <div>
+          <div class="card-top">
+            <span class="tag">Simulation</span>
+            <span class="arrow">&rarr;</span>
+          </div>
+          <h2>Roller Coaster</h2>
+          <p>Analyze gravitational potential energy, kinetic energy, and conservation along a track.</p>
+        </div>
+        <span class="filename">rollercoaster.html</span>
+      </a>
+
+      <a class="card" href="tower_launch_honors_physics_challenge.html">
+        <div>
+          <div class="card-top">
+            <span class="tag">Honors Challenge</span>
+            <span class="arrow">&rarr;</span>
+          </div>
+          <h2>Tower Launch Challenge</h2>
+          <p>Apply energy conservation and projectile motion to solve an elevated launch problem.</p>
+        </div>
+        <span class="filename">tower_launch_honors_physics_challenge.html</span>
+      </a>
+
+      <a class="card" href="zipline_lab.html">
+        <div>
+          <div class="card-top">
+            <span class="tag">Lab</span>
+            <span class="arrow">&rarr;</span>
+          </div>
+          <h2>Zipline Lab</h2>
+          <p>Model energy transfer, elevation drop, and speed along an inclined cable.</p>
+        </div>
+        <span class="filename">zipline_lab.html</span>
+      </a>
+    </main>
+  </div>
+
+  <footer>
+    Unit 6 &bull; Hosted on GitHub Pages
+  </footer>
+
+  <script>
+    const toggleBtn = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const root = document.documentElement;
+
+    function applyTheme(theme) {
+      if (theme === "light") {
+        root.setAttribute("data-theme", "light");
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark Mode";
+      } else {
+        root.removeAttribute("data-theme");
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light Mode";
+      }
+    }
+
+    const savedTheme = localStorage.getItem("unit6-theme");
+    if (savedTheme) applyTheme(savedTheme);
+
+    toggleBtn.addEventListener("click", () => {
+      const isLight = root.getAttribute("data-theme") === "light";
+      const next = isLight ? "dark" : "light";
+      localStorage.setItem("unit6-theme", next);
+      applyTheme(next);
+    });
+  </script>
+</body>
+</html>
