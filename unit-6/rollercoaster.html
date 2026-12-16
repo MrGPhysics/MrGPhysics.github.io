@@ -1,0 +1,4770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Design a rollercoaster, place five speed traps, and use conservation of energy to predict the car's speed within 1–2%.">
+  <title>Kinetic Park — Coaster Energy Lab</title>
+  <meta name="theme-color" content="#f3eee3">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23172a3a'/%3E%3Cpath d='M12 45c0-13 9-23 20-23s20 10 20 23' fill='none' stroke='%23fffdf7' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='45' r='4' fill='%23e4572e'/%3E%3C/svg%3E">
+  <style>
+/* ============================================================
+   Kinetic Park — Coaster Energy Lab
+   ============================================================ */
+
+:root {
+  --bg: #f3eee3;
+  --paper: #fffdf8;
+  --paper-soft: #f8f4ea;
+  --ink: #172433;
+  --ink-soft: #4e5e69;
+  --muted: #7a888f;
+  --faint: #a5afb2;
+
+  --line: #e6dfd1;
+  --line-strong: #d9d0bf;
+
+  --coral: #e4572e;
+  --coral-deep: #bf3f1b;
+  --coral-soft: #fbe8df;
+  --gold: #f0b64a;
+  --gold-soft: #fdf2d6;
+  --teal: #147c76;
+  --teal-deep: #0f5f5b;
+  --teal-soft: #e5f2ee;
+  --navy: #172a3a;
+  --navy-soft: #253c4d;
+  --red-soft: #fbe7e1;
+
+  --shadow-sm: 0 1px 2px rgba(23, 36, 51, 0.04), 0 8px 24px -14px rgba(23, 36, 51, 0.18);
+  --shadow-lg: 0 1px 2px rgba(23, 36, 51, 0.04), 0 22px 50px -24px rgba(23, 36, 51, 0.28);
+
+  --radius: 24px;
+  --radius-sm: 14px;
+  --font: "Avenir Next", "Segoe UI", "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  background:
+    radial-gradient(1000px 560px at 88% -12%, rgba(240, 182, 74, 0.20), transparent 62%),
+    radial-gradient(900px 620px at -4% -4%, rgba(20, 124, 118, 0.09), transparent 58%),
+    radial-gradient(800px 500px at 56% 110%, rgba(228, 87, 46, 0.06), transparent 60%),
+    var(--bg);
+}
+
+::selection {
+  background: rgba(228, 87, 46, 0.2);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 100;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 13px;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-160%);
+  transition: transform 160ms ease, opacity 160ms ease;
+}
+
+.skip-link:focus {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.page {
+  max-width: 1460px;
+  margin: 0 auto;
+  padding: 26px 34px 52px;
+}
+
+/* ============================== header ============================== */
+
+.site-head {
+  margin-bottom: 26px;
+}
+
+.topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(23, 36, 51, 0.1);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  color: var(--paper);
+  background: var(--navy);
+  box-shadow: 0 7px 16px -8px rgba(23, 42, 58, 0.55);
+}
+
+.brand-mark svg {
+  width: 27px;
+  height: 27px;
+}
+
+.brand-name {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.19em;
+  line-height: 1;
+}
+
+.brand-name em {
+  font-style: normal;
+  color: var(--coral);
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.const-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 253, 248, 0.66);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  white-space: nowrap;
+}
+
+.const-chip span {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--teal);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 338px;
+  align-items: end;
+  gap: 46px;
+  padding: 34px 2px 10px;
+}
+
+.eyebrow {
+  display: block;
+  margin: 0 0 14px;
+  color: var(--teal-deep);
+  font-size: 10.8px;
+  font-weight: 800;
+  letter-spacing: 0.155em;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.eyebrow > span {
+  white-space: nowrap;
+}
+
+.eyebrow-dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin: 0 8px 2px;
+  border-radius: 50%;
+  background: var(--coral);
+  vertical-align: middle;
+}
+
+.hero h1 {
+  margin: 0;
+  max-width: 760px;
+  font-size: clamp(42px, 5.35vw, 72px);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.052em;
+}
+
+.hero h1 span {
+  color: var(--coral);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: -0.038em;
+}
+
+.lede {
+  max-width: 590px;
+  margin: 20px 0 0;
+  color: var(--ink-soft);
+  font-size: 15.5px;
+  line-height: 1.66;
+}
+
+.lede strong {
+  color: var(--ink);
+  font-weight: 750;
+}
+
+.mission-card {
+  position: relative;
+  padding: 20px 21px 18px;
+  border: 1px solid rgba(23, 36, 51, 0.11);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(255, 253, 248, 0.94), rgba(249, 244, 232, 0.86));
+  box-shadow: var(--shadow-sm);
+}
+
+.mission-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 46px;
+  height: 3px;
+  border-radius: 18px 0 3px 0;
+  background: var(--coral);
+}
+
+.mission-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.kicker span {
+  color: var(--faint);
+}
+
+.mission-card .ratio-badge {
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mission-card > p {
+  margin: 13px 0 15px;
+  color: var(--ink-soft);
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 1.46;
+}
+
+.mission-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.mission-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.meta-dot,
+.legend-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.meta-dot.coral,
+.legend-dot.coral {
+  background: var(--coral);
+}
+
+.meta-dot.teal,
+.legend-dot.teal {
+  background: var(--teal);
+}
+
+.meta-dot.gold,
+.legend-dot.gold {
+  background: var(--gold);
+}
+
+/* ============================== buttons ============================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 11px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease, color 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible,
+.step:focus-visible,
+.tolerance-toggle button:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 3px;
+}
+
+.btn-primary {
+  min-height: 46px;
+  padding: 0 18px;
+  background: var(--navy);
+  color: #fffdf7;
+  box-shadow: 0 9px 20px -12px rgba(23, 42, 58, 0.7);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #0f202e;
+  box-shadow: 0 12px 24px -12px rgba(23, 42, 58, 0.8);
+}
+
+.btn-primary:disabled {
+  background: #d8d6ce;
+  color: #8d8e89;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: #fff;
+  border-color: #c9bfad;
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+}
+
+.btn-quiet:hover {
+  background: var(--paper);
+  border-color: var(--line-strong);
+}
+
+.btn-small {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 11.5px;
+}
+
+.btn-small svg {
+  width: 14px;
+  height: 14px;
+}
+
+.btn-block {
+  width: 100%;
+  justify-content: space-between;
+  padding-inline: 18px;
+}
+
+.btn-arrow {
+  font-size: 17px;
+  font-weight: 400;
+  opacity: 0.7;
+  transition: transform 140ms ease;
+}
+
+.btn-block:hover .btn-arrow {
+  transform: translateX(3px);
+}
+
+.btn-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.btn-link {
+  align-self: center;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-color: rgba(122, 136, 143, 0.4);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.btn-link:hover {
+  color: var(--coral-deep);
+  text-decoration-color: currentColor;
+}
+
+.btn-link:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  text-decoration: none;
+}
+
+/* ============================== cards / grid ============================== */
+
+.app-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.63fr) minmax(352px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.card {
+  min-width: 0;
+  border: 1px solid rgba(23, 36, 51, 0.09);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-lg);
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.stage-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 18px 20px 13px;
+}
+
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+.step:hover {
+  color: var(--ink);
+  background: var(--paper-soft);
+}
+
+.step-num {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.step.is-active {
+  color: var(--ink);
+}
+
+.step.is-active .step-num {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: #fffdf7;
+}
+
+.step.is-done .step-num {
+  border-color: var(--teal);
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+.step-rule {
+  width: 22px;
+  height: 1px;
+  background: var(--line);
+}
+
+.mode-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.mode-chip::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+.mode-chip.soft {
+  background: var(--teal-soft);
+  border-color: transparent;
+  color: var(--teal-deep);
+}
+
+.mode-chip.soft::before {
+  background: var(--teal);
+}
+
+.mode-chip.is-running::before {
+  animation: pulse 1s ease-in-out infinite;
+  background: var(--gold);
+}
+
+/* ============================== stage ============================== */
+
+.stage-wrap {
+  position: relative;
+  margin: 0 14px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #d8edf2;
+  isolation: isolate;
+}
+
+#coasterSvg {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1000 / 600;
+  touch-action: none;
+  user-select: none;
+}
+
+.stage-wrap.mode-design #coasterSvg {
+  cursor: default;
+}
+
+.stage-wrap.mode-traps #coasterSvg {
+  cursor: crosshair;
+}
+
+.axis-label {
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  fill: #65808a;
+}
+
+/* steam / cloud motion */
+.cloud {
+  animation: cloud-drift 40s ease-in-out infinite alternate;
+}
+
+.cloud-b {
+  animation-duration: 53s;
+  animation-direction: alternate-reverse;
+}
+
+.cloud-c {
+  animation-duration: 46s;
+  animation-delay: -17s;
+}
+
+@keyframes cloud-drift {
+  from { transform: translateX(-8px); }
+  to { transform: translateX(18px); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.75); }
+}
+
+/* dynamic SVG bits */
+.track-shadow {
+  fill: none;
+  stroke: #263a44;
+  stroke-width: 10;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.34;
+}
+
+.track-rail {
+  fill: none;
+  stroke: url(#railGradient);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.track-highlight {
+  fill: none;
+  stroke: #ffd7c1;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.72;
+}
+
+.track-ties {
+  fill: none;
+  stroke: #7b3020;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  opacity: 0.38;
+}
+
+.support {
+  stroke: #5c7777;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0.48;
+}
+
+.support-brace {
+  stroke: #76908d;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  opacity: 0.33;
+}
+
+.support-foot {
+  fill: #597371;
+  opacity: 0.5;
+}
+
+.start-platform {
+  fill: #f2e3c2;
+  stroke: #42645e;
+  stroke-width: 1.4;
+}
+
+.start-pole {
+  stroke: #42645e;
+  stroke-width: 2;
+}
+
+.start-sign {
+  fill: #17303a;
+}
+
+.start-text {
+  fill: #fdf8e9;
+  font-family: var(--font);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.start-height {
+  fill: #d7e5da;
+  font-family: var(--font);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.knot {
+  cursor: grab;
+  outline: none;
+}
+
+.knot:active {
+  cursor: grabbing;
+}
+
+.knot .knot-halo {
+  fill: rgba(240, 182, 74, 0.25);
+  transition: r 150ms ease, opacity 150ms ease;
+}
+
+.knot .knot-ring {
+  fill: #fffaf0;
+  stroke: var(--coral);
+  stroke-width: 3;
+  filter: drop-shadow(0 2px 3px rgba(33, 49, 54, 0.22));
+  transition: fill 150ms ease;
+}
+
+.knot .knot-core {
+  fill: var(--gold);
+}
+
+.knot:hover .knot-halo,
+.knot.is-dragging .knot-halo {
+  r: 16;
+  opacity: 0.9;
+}
+
+.knot:hover .knot-ring,
+.knot.is-dragging .knot-ring {
+  fill: #fff;
+}
+
+.knot:focus-visible .knot-halo {
+  r: 17;
+  fill: rgba(228, 87, 46, 0.25);
+}
+
+.track-warning {
+  fill: none;
+  stroke: #c63e22;
+  stroke-width: 2;
+  stroke-dasharray: 5 5;
+  opacity: 0.85;
+}
+
+.warning-label {
+  fill: #a93420;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.trap-marker {
+  cursor: grab;
+  outline: none;
+}
+
+.trap-marker.is-locked {
+  cursor: default;
+}
+
+.trap-marker .trap-pole {
+  stroke: #0d615d;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.trap-marker .trap-ring-outer {
+  fill: #e7f6f2;
+  stroke: #0f6e69;
+  stroke-width: 2;
+  filter: drop-shadow(0 2px 4px rgba(17, 50, 49, 0.22));
+}
+
+.trap-marker .trap-ring-inner {
+  fill: #147c76;
+}
+
+.trap-marker .trap-num {
+  fill: #fffdf7;
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.trap-marker .trap-caption {
+  fill: #0b5551;
+  font-family: var(--font);
+  font-size: 9px;
+  font-weight: 800;
+  text-anchor: middle;
+  letter-spacing: 0.06em;
+}
+
+.trap-marker.is-correct .trap-ring-outer {
+  fill: #e3f5ea;
+  stroke: #18744c;
+  animation: trap-pop 420ms ease;
+}
+
+.trap-marker.is-correct .trap-ring-inner {
+  fill: #18744c;
+}
+
+.trap-marker.is-missed .trap-ring-outer {
+  fill: #fae7df;
+  stroke: #c64d2a;
+  animation: trap-pop 420ms ease;
+}
+
+.trap-marker.is-missed .trap-ring-inner {
+  fill: #c64d2a;
+}
+
+.trap-measured {
+  fill: #17303a;
+  font-family: var(--font);
+  font-size: 10px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.trap-measured-bg {
+  fill: #fffdf7;
+  stroke: rgba(23, 48, 58, 0.16);
+  stroke-width: 1;
+}
+
+@keyframes trap-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+.cart-body {
+  fill: url(#cartBody);
+  stroke: #734a14;
+  stroke-width: 1.4;
+}
+
+.cart-stripe {
+  fill: #17303a;
+}
+
+.cart-wheel {
+  fill: #17303a;
+}
+
+.cart-wheel-hub {
+  fill: #f8e9bd;
+}
+
+.cart-rider {
+  fill: #f7d3b1;
+}
+
+.cart-rider-hair {
+  fill: #463c35;
+}
+
+.cart-handle {
+  stroke: #17303a;
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+
+.cart-motion {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2;
+  stroke-linecap: round;
+  opacity: 0;
+}
+
+.cart-group.is-running .cart-motion {
+  opacity: 0.7;
+  animation: motion-flicker 420ms ease-in-out infinite;
+}
+
+@keyframes motion-flicker {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.72; }
+}
+
+.stage-tip {
+  position: absolute;
+  z-index: 4;
+  max-width: 200px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(23, 42, 58, 0.94);
+  color: #fffdf7;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.run-hud {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: rgba(23, 42, 58, 0.9);
+  color: #fffdf7;
+  font-size: 10.5px;
+  font-weight: 650;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 8px 22px -12px rgba(0, 0, 0, 0.5);
+}
+
+.run-hud strong {
+  color: #ffd577;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
+.run-hud-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ffd577;
+  animation: pulse 900ms ease-in-out infinite;
+}
+
+.stage-toast {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 16px;
+  max-width: min(440px, calc(100% - 32px));
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: rgba(23, 42, 58, 0.95);
+  color: #fffdf7;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 8px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+}
+
+.stage-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.stage-toast.is-error {
+  background: #8d2f1b;
+}
+
+.stage-toast.is-warn {
+  background: #705217;
+}
+
+.stage-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 20px 14px;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--teal);
+  box-shadow: 0 0 0 3px rgba(20, 124, 118, 0.1);
+}
+
+.status-dot.is-warn {
+  background: var(--coral);
+  box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.12);
+}
+
+.status-dot.is-run {
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(240, 182, 74, 0.16);
+  animation: pulse 900ms ease-in-out infinite;
+}
+
+.stage-legend {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: none;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.stage-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ============================== side panel ============================== */
+
+.side-panel {
+  padding: 25px 24px 21px;
+  min-height: 100%;
+}
+
+.panel-step {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+  animation: panel-in 240ms ease both;
+}
+
+.panel-step[hidden] {
+  display: none;
+}
+
+@keyframes panel-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-head {
+  padding-bottom: 1px;
+}
+
+.panel-head h2 {
+  margin: 7px 0 8px;
+  font-size: clamp(25px, 2.4vw, 31px);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.045em;
+}
+
+.panel-head > p:not(.kicker) {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.panel-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.count-pill {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--paper-soft);
+  color: var(--ink-soft);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+}
+
+.count-pill.is-full {
+  background: var(--teal);
+  color: #fffdf7;
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.stat {
+  padding: 11px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+}
+
+.stat-label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  line-height: 1.2;
+}
+
+.stat strong {
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stat strong i {
+  color: var(--faint);
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 650;
+}
+
+.check-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #cfe6dc;
+  border-radius: 11px;
+  background: var(--teal-soft);
+}
+
+.check-card.is-warn {
+  border-color: #f0cec4;
+  background: var(--red-soft);
+}
+
+.check-icon {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  flex: none;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+}
+
+.check-card.is-warn .check-icon {
+  background: var(--coral);
+}
+
+.check-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.check-card strong {
+  display: block;
+  color: var(--teal-deep);
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+.check-card.is-warn strong {
+  color: #96351f;
+}
+
+.check-card p {
+  margin: 2px 0 0;
+  color: #487a70;
+  font-size: 10.5px;
+  line-height: 1.42;
+}
+
+.check-card.is-warn p {
+  color: #a85a45;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.control-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.control-head label {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.control-head output {
+  color: var(--teal-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.optional {
+  margin-left: 5px;
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.control-hint {
+  margin: -1px 0 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--coral), #f2c36b 56%, #dcd6c8);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--coral), #f2c36b 56%, #dcd6c8);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  width: 17px;
+  height: 17px;
+  margin-top: -6.5px;
+  border: 2px solid #fffdf8;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 1px 5px rgba(37, 45, 45, 0.3);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #fffdf8;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 1px 5px rgba(37, 45, 45, 0.3);
+}
+
+/* traps */
+.trap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trap-slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 43px;
+  padding: 7px 10px;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  background: rgba(248, 244, 234, 0.55);
+  color: var(--muted);
+  font-size: 10.5px;
+}
+
+.trap-slot.is-filled {
+  border-style: solid;
+  border-color: #cfe3dc;
+  background: var(--teal-soft);
+  color: var(--teal-deep);
+}
+
+.trap-slot .slot-num {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.trap-slot.is-filled .slot-num {
+  background: var(--teal);
+  color: #fff;
+}
+
+.trap-slot .slot-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.trap-slot .slot-main strong {
+  display: block;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.trap-slot .slot-main span {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 9.5px;
+}
+
+.trap-slot.is-filled .slot-main span {
+  color: #4f857b;
+}
+
+.trap-slot .slot-x {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #7a9a93;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.trap-slot .slot-x:hover {
+  background: rgba(20, 124, 118, 0.12);
+  color: var(--teal-deep);
+}
+
+.aside-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+}
+
+.aside-tip-icon {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  color: var(--coral);
+}
+
+.aside-tip-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.aside-tip p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.45;
+}
+
+.aside-tip strong {
+  color: var(--ink-soft);
+}
+
+/* predictions */
+.predict-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.start-readout {
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.start-readout strong {
+  margin-left: 3px;
+  color: var(--teal-deep);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.tolerance-toggle {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper-soft);
+}
+
+.tolerance-toggle button {
+  min-width: 38px;
+  height: 23px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.tolerance-toggle button.is-selected {
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(23, 36, 51, 0.12);
+}
+
+.tolerance-toggle button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.prediction-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pred-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 103px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.pred-row:focus-within {
+  border-color: #e7b8a9;
+  background: #fffaf4;
+}
+
+.pred-row.is-correct {
+  border-color: #b9dccd;
+  background: #edf7f2;
+}
+
+.pred-row.is-close {
+  border-color: #ead39d;
+  background: #fdf8e9;
+}
+
+.pred-row.is-off {
+  border-color: #efc6b9;
+  background: #fdf0ea;
+}
+
+.pred-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.trap-badge {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--teal);
+  color: #fff;
+  font-size: 8.5px;
+  font-weight: 800;
+}
+
+.pred-label .height {
+  display: block;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pred-label .sub {
+  display: block;
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 8.5px;
+}
+
+.pred-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.pred-input-wrap input {
+  width: 100%;
+  height: 34px;
+  padding: 0 34px 0 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  outline: none;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+  -moz-appearance: textfield;
+}
+
+.pred-input-wrap input::-webkit-outer-spin-button,
+.pred-input-wrap input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.pred-input-wrap input:focus {
+  border-color: var(--coral);
+  box-shadow: 0 0 0 3px rgba(228, 87, 46, 0.12);
+}
+
+.pred-input-wrap input:disabled {
+  color: var(--ink);
+  background: transparent;
+  border-color: transparent;
+  opacity: 1;
+}
+
+.pred-input-wrap .unit {
+  position: absolute;
+  right: 8px;
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 650;
+  pointer-events: none;
+}
+
+.pred-result {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-top: 1px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.pred-result:empty {
+  display: none;
+}
+
+.pred-result strong {
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.error-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.error-badge.is-correct {
+  background: #d9f0e3;
+  color: #146543;
+}
+
+.error-badge.is-close {
+  background: #fbeccb;
+  color: #815712;
+}
+
+.error-badge.is-off {
+  background: #f9ddd4;
+  color: #9a351c;
+}
+
+.hint-details {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-soft);
+}
+
+.hint-details summary {
+  padding: 9px 11px;
+  color: var(--ink-soft);
+  font-size: 10.5px;
+  font-weight: 750;
+  cursor: pointer;
+  list-style: none;
+}
+
+.hint-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.hint-details summary::after {
+  content: "+";
+  float: right;
+  color: var(--coral);
+  font-weight: 500;
+}
+
+.hint-details[open] summary::after {
+  content: "−";
+}
+
+.hint-body {
+  padding: 0 11px 10px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.hint-body p {
+  margin: 0 0 5px;
+}
+
+.eq {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.eq.accent {
+  color: var(--coral-deep);
+}
+
+.eq-small {
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--paper);
+  font-size: 13.5px;
+}
+
+.result-summary {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #f9f5eb;
+  box-shadow: 0 12px 26px -18px rgba(23, 42, 58, 0.7);
+  animation: panel-in 340ms ease both;
+}
+
+.result-summary[hidden] {
+  display: none;
+}
+
+.result-summary:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.score-row {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.score-big {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  padding-right: 13px;
+  border-right: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.score-big strong {
+  font-size: 29px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: #ffd577;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-big span {
+  margin-top: 3px;
+  color: #a9bfca;
+  font-size: 8px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.score-copy strong {
+  display: block;
+  color: #fffdf7;
+  font-size: 11.5px;
+  font-weight: 750;
+}
+
+.score-copy p {
+  margin: 3px 0 0;
+  color: #a9bfca;
+  font-size: 9.5px;
+  line-height: 1.4;
+}
+
+.score-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.13);
+  color: #a9bfca;
+  font-size: 8.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.result-actions .btn-secondary {
+  min-height: 30px;
+  padding: 0 11px;
+  border-color: transparent;
+  background: #f7f1e4;
+  font-size: 10px;
+}
+
+.result-actions .btn-link {
+  color: #b7c8d0;
+  font-size: 10px;
+}
+
+/* ============================== result list ============================== */
+
+.result-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.result-row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper-soft);
+}
+
+.result-row.is-correct {
+  border-color: #c9e3d6;
+  background: #eff8f3;
+}
+
+.result-row.is-close {
+  border-color: #eed9a9;
+  background: #fcf6e8;
+}
+
+.result-row.is-off {
+  border-color: #efc7b9;
+  background: #fdf1eb;
+}
+
+.result-row .trap-badge {
+  width: 20px;
+  height: 20px;
+  font-size: 8px;
+}
+
+.result-cell {
+  min-width: 0;
+}
+
+.result-cell span {
+  display: block;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.result-cell strong {
+  display: block;
+  margin-top: 1px;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.result-error {
+  padding: 3px 5px;
+  border-radius: 4px;
+  font-size: 8.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.result-error.is-correct {
+  background: #d7eee1;
+  color: #126240;
+}
+
+.result-error.is-close {
+  background: #f8e9c5;
+  color: #7c5611;
+}
+
+.result-error.is-off {
+  background: #f8ddd3;
+  color: #99361c;
+}
+
+/* ============================== lower cards ============================== */
+
+.below-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.18fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.energy-card,
+.notes-card {
+  padding: 21px 22px 19px;
+}
+
+.card-head-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.card-head-row h2 {
+  margin: 6px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.energy-total-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.energy-total-row strong {
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.energy-bar {
+  display: flex;
+  height: 27px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #e7e1d5;
+  box-shadow: inset 0 1px 2px rgba(23, 36, 51, 0.08);
+}
+
+.energy-fill {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  overflow: hidden;
+  color: #fffdf7;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  transition: width 220ms ease;
+}
+
+.energy-fill span {
+  padding-left: 8px;
+  opacity: 0.8;
+}
+
+.energy-fill.pe {
+  background: linear-gradient(180deg, #f4c25e, #e8a830);
+}
+
+.energy-fill.ke {
+  background: linear-gradient(180deg, #20958d, #106d68);
+}
+
+.energy-legend-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 13px;
+}
+
+.energy-key {
+  display: grid;
+  grid-template-columns: auto auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 1px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.energy-key .legend-dot {
+  grid-row: 1 / -1;
+  width: 7px;
+  height: 7px;
+}
+
+.pe-dot {
+  background: var(--gold);
+}
+
+.ke-dot {
+  background: var(--teal);
+}
+
+.energy-key strong {
+  grid-column: 2;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-key {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  color: var(--muted);
+  font-size: 9.5px;
+  font-weight: 600;
+}
+
+.speed-key strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.speed-key strong.is-locked {
+  color: var(--faint);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.speed-key strong svg {
+  width: 12px;
+  height: 12px;
+}
+
+.energy-note {
+  margin: 15px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+/* notes */
+.formula-stamp {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: var(--teal-deep);
+  font-family: var(--serif);
+  font-size: 11px;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.notes-body {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 25px;
+  margin-top: 19px;
+}
+
+.notes-formula {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 14px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background:
+    linear-gradient(160deg, rgba(248, 244, 234, 0.78), rgba(239, 246, 240, 0.7));
+}
+
+.notes-formula .eq {
+  font-size: 16px;
+}
+
+.notes-formula .eq.accent {
+  font-size: 18px;
+}
+
+.assumption {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: 5px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(23, 36, 51, 0.09);
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.4;
+}
+
+.assumption svg {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  margin-top: 1px;
+}
+
+.notes-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.notes-list li {
+  display: flex;
+  gap: 9px;
+}
+
+.note-num {
+  flex: none;
+  color: var(--coral);
+  font-family: var(--serif);
+  font-size: 12px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.notes-list strong {
+  display: block;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 750;
+}
+
+.notes-list p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 9.5px;
+  line-height: 1.45;
+}
+
+.site-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 2px 0;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.site-foot strong {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* ============================== confetti ============================== */
+
+.confetti-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti-layer i {
+  position: absolute;
+  top: 12%;
+  width: 7px;
+  height: 11px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 2s cubic-bezier(0.2, 0.7, 0.35, 1) forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate(0, -12px) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), 440px) rotate(var(--rot, 240deg));
+  }
+}
+
+/* ============================== responsive ============================== */
+
+@media (max-width: 1180px) {
+  .page {
+    padding-inline: 24px;
+  }
+
+  .hero {
+    gap: 30px;
+  }
+
+  .app-grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(326px, 0.88fr);
+  }
+
+  .stage-foot {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .side-panel {
+    padding-inline: 19px;
+  }
+
+  .notes-body {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 960px) {
+  .hero {
+    grid-template-columns: 1fr;
+    align-items: start;
+    padding-top: 28px;
+  }
+
+  .mission-card {
+    max-width: 520px;
+  }
+
+  .app-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .side-panel {
+    padding: 24px;
+  }
+
+  .panel-step {
+    max-width: 620px;
+  }
+
+  .below-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .notes-body {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+
+  .stage-foot {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+@media (max-width: 680px) {
+  .page {
+    padding: 16px 14px 36px;
+  }
+
+  .topline {
+    align-items: flex-start;
+  }
+
+  .brand-mark {
+    width: 35px;
+    height: 35px;
+    border-radius: 11px;
+  }
+
+  .brand-mark svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .brand-name {
+    font-size: 11px;
+  }
+
+  .const-chip {
+    display: none;
+  }
+
+  .hero {
+    gap: 22px;
+    padding-top: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(38px, 12vw, 54px);
+  }
+
+  .lede {
+    font-size: 14px;
+  }
+
+  .mission-card {
+    padding: 17px;
+  }
+
+  .stage-top {
+    flex-wrap: wrap;
+    padding: 14px 13px 10px;
+    gap: 8px;
+  }
+
+  .stepper {
+    gap: 2px;
+  }
+
+  .step {
+    padding: 5px 4px;
+    font-size: 10px;
+    gap: 4px;
+  }
+
+  .step-num {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+  }
+
+  .step-rule {
+    width: 8px;
+  }
+
+  .mode-chip {
+    font-size: 8px;
+    padding: 5px 7px;
+  }
+
+  .stage-wrap {
+    margin-inline: 8px;
+    border-radius: 13px;
+  }
+
+  #coasterSvg {
+    min-height: 275px;
+  }
+
+  .trap-marker .trap-ring-outer {
+    r: 15px;
+  }
+
+  .trap-marker .trap-ring-inner {
+    r: 10px;
+  }
+
+  .trap-marker .trap-num {
+    font-size: 13px;
+  }
+
+  .trap-marker .trap-caption {
+    font-size: 11px;
+  }
+
+  .trap-marker .trap-measured {
+    font-size: 11px;
+  }
+
+  .stage-foot {
+    padding: 9px 13px 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .stage-legend {
+    display: none;
+  }
+
+  .side-panel {
+    padding: 20px 17px 18px;
+    border-radius: 20px;
+  }
+
+  .panel-head h2 {
+    font-size: 27px;
+  }
+
+  .stat strong {
+    font-size: 15px;
+  }
+
+  .below-grid {
+    margin-top: 14px;
+  }
+
+  .energy-card,
+  .notes-card {
+    padding: 18px 16px 16px;
+    border-radius: 20px;
+  }
+
+  .card-head-row h2 {
+    font-size: 20px;
+  }
+
+  .energy-legend-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .speed-key {
+    align-items: flex-start;
+  }
+
+  .notes-body {
+    grid-template-columns: 1fr;
+  }
+
+  .site-foot {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#lab">Skip to the lab</a>
+
+  <div class="page">
+    <header class="site-head">
+      <div class="topline">
+        <a class="brand" href="#" aria-label="Kinetic Park home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 34 34" fill="none">
+              <path d="M5 25c0-7 5-12 12-12s12 5 12 12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M5 25c4 0 7-8 12-8s8 8 12 8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+              <circle cx="17" cy="25" r="2.5" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-name">KINETIC <em>PARK</em></span>
+        </a>
+
+        <div class="top-actions">
+          <span class="const-chip"><span>g</span> = 9.81 m/s²</span>
+          <button class="btn btn-quiet btn-small" id="resetLab" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 2.6-6.4"></path><path d="M3 4v5h5"></path>
+            </svg>
+            Reset lab
+          </button>
+        </div>
+      </div>
+
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow"><span>Conservation of energy</span><span class="eyebrow-dot" aria-hidden="true"></span><span>Rollercoaster design</span></p>
+          <h1>Design the ride.<br><span>Predict the speed.</span></h1>
+          <p class="lede">
+            Shape a track, plant five speed traps, and use the energy ledger to call the
+            car’s speed at each one. Get within <strong>2%</strong> to pass the test.
+          </p>
+        </div>
+
+        <aside class="mission-card" aria-label="Mission brief">
+          <div class="mission-top">
+            <span class="kicker">Your mission</span>
+            <span class="ratio-badge">5 traps · ±2%</span>
+          </div>
+          <p>Build a gravity-powered coaster that clears every hill. Then predict the speed at five points.</p>
+          <div class="mission-meta">
+            <span><i class="meta-dot coral"></i>Ideal track</span>
+            <span><i class="meta-dot teal"></i>No friction</span>
+            <span><i class="meta-dot gold"></i>550 kg car</span>
+          </div>
+        </aside>
+      </div>
+    </header>
+
+    <main class="app-grid" id="lab">
+      <!-- ============================ STAGE ============================ -->
+      <section class="card stage-card" aria-labelledby="stageTitle">
+        <div class="stage-top">
+          <nav class="stepper" aria-label="Lab steps">
+            <button class="step is-active" type="button" data-step="1" aria-current="step">
+              <span class="step-num">1</span><span class="step-label">Design</span>
+            </button>
+            <span class="step-rule" aria-hidden="true"></span>
+            <button class="step" type="button" data-step="2">
+              <span class="step-num">2</span><span class="step-label">Place traps</span>
+            </button>
+            <span class="step-rule" aria-hidden="true"></span>
+            <button class="step" type="button" data-step="3">
+              <span class="step-num">3</span><span class="step-label">Predict</span>
+            </button>
+          </nav>
+          <span class="mode-chip" id="modeChip">Design mode</span>
+        </div>
+
+        <h2 class="sr-only" id="stageTitle">Interactive rollercoaster track</h2>
+
+        <div class="stage-wrap" id="stageWrap">
+          <svg id="coasterSvg" viewBox="0 0 1000 600" role="img" aria-labelledby="svgTitle svgDesc" preserveAspectRatio="xMidYMid meet">
+            <title id="svgTitle">Rollercoaster design area</title>
+            <desc id="svgDesc">A side view of a rollercoaster track through a park. Drag the gold control nodes to change the hills.</desc>
+            <defs>
+              <linearGradient id="skyGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#c8e6ee"/>
+                <stop offset="56%" stop-color="#e8f2ed"/>
+                <stop offset="100%" stop-color="#f8ecd4"/>
+              </linearGradient>
+              <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fff4c8" stop-opacity=".95"/>
+                <stop offset="55%" stop-color="#f9d783" stop-opacity=".42"/>
+                <stop offset="100%" stop-color="#f9d783" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#b6d4c8"/>
+                <stop offset="100%" stop-color="#d3e1d2"/>
+              </linearGradient>
+              <linearGradient id="hillMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8ebcae"/>
+                <stop offset="100%" stop-color="#b7d3c1"/>
+              </linearGradient>
+              <linearGradient id="groundGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a9c3a0"/>
+                <stop offset="100%" stop-color="#d9ccab"/>
+              </linearGradient>
+              <linearGradient id="railGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#f1734b"/>
+                <stop offset="100%" stop-color="#d84a29"/>
+              </linearGradient>
+              <linearGradient id="cartBody" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffd25e"/>
+                <stop offset="100%" stop-color="#eba82f"/>
+              </linearGradient>
+              <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="10"/>
+              </filter>
+              <filter id="cartShadow" x="-40%" y="-40%" width="180%" height="200%">
+                <feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#18313a" flood-opacity=".28"/>
+              </filter>
+              <filter id="trapGlow" x="-80%" y="-80%" width="260%" height="260%">
+                <feGaussianBlur stdDeviation="6"/>
+              </filter>
+            </defs>
+
+            <!-- sky / scenery -->
+            <rect width="1000" height="600" fill="url(#skyGradient)"/>
+            <circle cx="852" cy="112" r="112" fill="url(#sunGlow)"/>
+            <circle cx="852" cy="112" r="38" fill="#f7d386" opacity=".82"/>
+
+            <g class="clouds" opacity=".82" fill="#fffdf6">
+              <g class="cloud cloud-a">
+                <ellipse cx="186" cy="118" rx="74" ry="17"/>
+                <circle cx="156" cy="108" r="24"/><circle cx="192" cy="98" r="31"/><circle cx="228" cy="113" r="21"/>
+              </g>
+              <g class="cloud cloud-b">
+                <ellipse cx="672" cy="78" rx="58" ry="13"/>
+                <circle cx="649" cy="71" r="18"/><circle cx="681" cy="62" r="24"/><circle cx="706" cy="73" r="16"/>
+              </g>
+              <g class="cloud cloud-c">
+                <ellipse cx="466" cy="168" rx="44" ry="10"/>
+                <circle cx="451" cy="162" r="14"/><circle cx="476" cy="156" r="18"/><circle cx="493" cy="165" r="12"/>
+              </g>
+            </g>
+
+            <path d="M0 424C73 391 132 413 202 392c79-24 133 13 218 1 83-11 124-51 214-38 99 14 179 14 366-20v265H0Z" fill="url(#hillBack)"/>
+            <path d="M0 465c88-31 152-9 247-30 98-22 152 16 251 3 95-12 151-34 253-15 74 14 157 15 249-6v183H0Z" fill="url(#hillMid)" opacity=".9"/>
+
+            <g class="tree-line" fill="#679a82" opacity=".78">
+              <path d="M40 468l9-28 9 28z"/><path d="M67 466l12-37 12 37z"/><path d="M108 464l8-25 8 25z"/>
+              <path d="M280 460l10-30 10 30z"/><path d="M321 463l8-24 8 24z"/><path d="M610 458l9-28 9 28z"/>
+              <path d="M645 460l12-36 12 36z"/><path d="M770 458l8-24 8 24z"/><path d="M925 455l11-32 11 32z"/>
+            </g>
+
+            <rect x="0" y="492" width="1000" height="108" fill="url(#groundGradient)"/>
+            <path d="M0 492h1000" stroke="#6f947d" stroke-width="2" opacity=".5"/>
+            <g stroke="#b4a988" stroke-width="1.2" opacity=".44">
+              <path d="M30 545h86M174 570h96M370 536h74M541 566h102M745 540h98M870 577h86"/>
+            </g>
+            <g class="fence" stroke="#f4e8cd" stroke-width="2.4" stroke-linecap="round" opacity=".9">
+              <path d="M18 506v-15M62 506v-15M106 506v-15M150 506v-15M194 506v-15M238 506v-15M282 506v-15M326 506v-15M370 506v-15M414 506v-15M458 506v-15M502 506v-15M546 506v-15M590 506v-15M634 506v-15M678 506v-15M722 506v-15M766 506v-15M810 506v-15M854 506v-15M898 506v-15M942 506v-15M986 506v-15"/>
+              <path d="M18 498h968"/>
+            </g>
+
+            <!-- height guides -->
+            <g class="height-guides" aria-hidden="true">
+              <g opacity=".42">
+                <path d="M56 405h902" stroke="#5d7a83" stroke-width="1" stroke-dasharray="3 9"/>
+                <text x="42" y="409" text-anchor="end" class="axis-label">10 m</text>
+              </g>
+              <g opacity=".3">
+                <path d="M56 290h902" stroke="#5d7a83" stroke-width="1" stroke-dasharray="3 9"/>
+                <text x="42" y="294" text-anchor="end" class="axis-label">20 m</text>
+              </g>
+              <g opacity=".22">
+                <path d="M56 175h902" stroke="#5d7a83" stroke-width="1" stroke-dasharray="3 9"/>
+                <text x="42" y="179" text-anchor="end" class="axis-label">30 m</text>
+              </g>
+            </g>
+
+            <!-- dynamic layers -->
+            <g id="supportLayer"></g>
+            <g id="trackLayer"></g>
+            <g id="markerLayer"></g>
+            <g id="trapLayer"></g>
+            <g id="cartLayer"></g>
+            <g id="handleLayer"></g>
+            <g id="overlayLayer"></g>
+          </svg>
+
+          <div class="stage-tip" id="stageTip" role="status" hidden></div>
+          <div class="run-hud" id="runHud" hidden>
+            <span class="run-hud-dot"></span>
+            <span id="runHudLabel">Running test</span>
+            <strong id="runHudSpeed">0.0 m/s</strong>
+          </div>
+          <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="stage-foot">
+          <div class="status-line" aria-live="polite">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Drag a gold node to reshape the track.</span>
+          </div>
+          <div class="stage-legend" aria-label="Legend">
+            <span><i class="legend-dot coral"></i>Rail</span>
+            <span><i class="legend-dot gold"></i>Control node</span>
+            <span><i class="legend-dot teal"></i>Speed trap</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ SIDE PANEL ============================ -->
+      <aside class="card side-panel" aria-label="Lab controls">
+        <!-- STEP 1 -->
+        <section class="panel-step" data-panel="1">
+          <header class="panel-head">
+            <p class="kicker">Step 01 <span>·</span> Design</p>
+            <h2>Shape the ride</h2>
+            <p>Drag the gold nodes to shape the hills. Every crest must sit below the car’s launch energy line.</p>
+          </header>
+
+          <div class="stat-grid">
+            <div class="stat">
+              <span class="stat-label">Start height</span>
+              <strong id="statStart">36.7 <i>m</i></strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Track length</span>
+              <strong id="statLength">74.1 <i>m</i></strong>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Highest point</span>
+              <strong id="statHighest">36.7 <i>m</i></strong>
+            </div>
+          </div>
+
+          <div class="check-card is-ok" id="energyCheck">
+            <span class="check-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </span>
+            <div>
+              <strong id="checkTitle">Energy check passed</strong>
+              <p id="checkText">The car clears every crest with energy to spare.</p>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="startHeight">Start height</label>
+              <output id="startHeightOut" for="startHeight">36.7 m</output>
+            </div>
+            <input id="startHeight" type="range" min="12" max="40" step="0.1" value="36.8">
+          </div>
+
+          <div class="control-group">
+            <div class="control-head">
+              <label for="launchSpeed">Push-off speed <span class="optional">optional</span></label>
+              <output id="launchSpeedOut" for="launchSpeed">0.0 m/s</output>
+            </div>
+            <input id="launchSpeed" type="range" min="0" max="4" step="0.1" value="0">
+            <p class="control-hint">At 0 m/s, gravity alone powers the ride.</p>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="lockTrack" type="button">
+            Lock track <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="btn btn-link" id="resetTrack" type="button">Reset the track shape</button>
+        </section>
+
+        <!-- STEP 2 -->
+        <section class="panel-step" data-panel="2" hidden>
+          <header class="panel-head">
+            <p class="kicker">Step 02 <span>·</span> Speed traps</p>
+            <div class="panel-title-row">
+              <h2>Place five traps</h2>
+              <span class="count-pill" id="trapCount">0 / 5</span>
+            </div>
+            <p>Click directly on the rail to drop a speed trap. Drag a trap along the track to reposition it.</p>
+          </header>
+
+          <div class="trap-list" id="trapSlots" aria-live="polite"></div>
+
+          <div class="aside-tip">
+            <span class="aside-tip-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <p><strong>Good trap, good data.</strong> Spread the traps across different heights so the speed changes meaningfully.</p>
+          </div>
+
+          <button class="btn btn-primary btn-block" id="toPredict" type="button" disabled>
+            Make predictions <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="btn btn-link" id="clearTraps" type="button">Clear all traps</button>
+        </section>
+
+        <!-- STEP 3 -->
+        <section class="panel-step" data-panel="3" hidden>
+          <header class="panel-head">
+            <p class="kicker">Step 03 <span>·</span> Predict</p>
+            <h2>Call the speed</h2>
+            <p>Use the launch energy and each trap’s height to predict the car’s speed.</p>
+          </header>
+
+          <div class="predict-meta">
+            <span class="start-readout">Start height <strong id="predictStartH">36.7 m</strong></span>
+            <div class="tolerance-toggle" role="group" aria-label="Accuracy tolerance">
+              <button type="button" data-tolerance="0.02" class="is-selected" aria-pressed="true">±2%</button>
+              <button type="button" data-tolerance="0.01" aria-pressed="false">±1%</button>
+            </div>
+          </div>
+
+          <div class="prediction-list" id="predictionList"></div>
+
+          <details class="hint-details">
+            <summary>Need a nudge?</summary>
+            <div class="hint-body">
+              <p>Total energy is conserved. At the start, all of it is gravitational potential energy (plus any push-off kinetic energy).</p>
+              <p class="eq eq-small">mgh₀ + ½mv₀² = mgh + ½mv²</p>
+              <p>Mass cancels. Rearrange and solve for <i>v</i>:</p>
+              <p class="eq eq-small accent">v = √(v₀² + 2g(h₀ − h))</p>
+            </div>
+          </details>
+
+          <button class="btn btn-primary btn-block" id="runTest" type="button" disabled>
+            <svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" fill="currentColor"/></svg>
+            <span id="runTestLabel">Run the test</span>
+          </button>
+
+          <div class="result-summary" id="resultSummary" tabindex="-1" aria-live="polite" hidden>
+            <div class="score-row">
+              <div class="score-big"><strong id="scoreValue">0/5</strong><span id="scoreCaption">within ±2%</span></div>
+              <div class="score-copy">
+                <strong id="scoreTitle">Test complete</strong>
+                <p id="scoreText"></p>
+              </div>
+            </div>
+            <div class="score-meta">
+              <span id="avgError">Average error —</span>
+              <span id="strictNote">Standard challenge</span>
+            </div>
+            <div class="result-actions">
+              <button class="btn btn-secondary btn-small" id="tryAgain" type="button">Try again</button>
+              <button class="btn btn-link btn-small" id="editTrack" type="button">Edit track</button>
+            </div>
+          </div>
+
+          <div class="result-list" id="resultList" hidden></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- ============================ LOWER PANELS ============================ -->
+    <section class="below-grid" aria-label="Energy readout and physics notes">
+      <article class="card energy-card">
+        <div class="card-head-row">
+          <div>
+            <p class="kicker">Live readout <span>· 550 kg car</span></p>
+            <h2>Energy ledger</h2>
+          </div>
+          <span class="mode-chip soft" id="energyPosition">At the station</span>
+        </div>
+
+        <div class="energy-total-row">
+          <span>Total mechanical energy</span>
+          <strong id="totalEnergy">198.4 kJ</strong>
+        </div>
+
+        <div class="energy-bar" aria-label="Potential and kinetic energy split">
+          <div class="energy-fill pe" id="peFill"><span>PE</span></div>
+          <div class="energy-fill ke" id="keFill"><span>KE</span></div>
+        </div>
+
+        <div class="energy-legend-row">
+          <div class="energy-key">
+            <span class="legend-dot pe-dot"></span>
+            <span>Potential</span>
+            <strong id="peValue">198.4 kJ</strong>
+          </div>
+          <div class="energy-key">
+            <span class="legend-dot ke-dot"></span>
+            <span>Kinetic</span>
+            <strong id="keValue">0.0 kJ</strong>
+          </div>
+          <div class="speed-key">
+            <span>Car speed</span>
+            <strong id="liveSpeed" class="is-locked">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Locked
+            </strong>
+          </div>
+        </div>
+
+        <p class="energy-note" id="energyNote">The total stays constant. As the car drops, PE converts into KE — and back again on the next hill.</p>
+      </article>
+
+      <article class="card notes-card">
+        <div class="card-head-row">
+          <div>
+            <p class="kicker">Field notes</p>
+            <h2>The physics, in three beats</h2>
+          </div>
+          <span class="formula-stamp">E = KE + PE</span>
+        </div>
+
+        <div class="notes-body">
+          <div class="notes-formula">
+            <p class="eq">mgh₀ + ½mv₀² = mgh + ½mv²</p>
+            <p class="eq accent">v = √(v₀² + 2g(h₀ − h))</p>
+            <div class="assumption">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              Ideal model: no friction or air resistance. The car always stays on the rails.
+            </div>
+          </div>
+
+          <ol class="notes-list">
+            <li>
+              <span class="note-num">01</span>
+              <div><strong>Energy is conserved</strong><p>The car’s total mechanical energy is the same at the station and at every trap.</p></div>
+            </li>
+            <li>
+              <span class="note-num">02</span>
+              <div><strong>Height trades for speed</strong><p>Losing height converts potential energy into kinetic energy. Gaining height does the reverse.</p></div>
+            </li>
+            <li>
+              <span class="note-num">03</span>
+              <div><strong>Mass cancels out</strong><p>Every term contains mass, so a heavy car and a light car reach the same speed.</p></div>
+            </li>
+          </ol>
+        </div>
+      </article>
+    </section>
+
+    <footer class="site-foot">
+      <span>Kinetic Park · Coaster Energy Lab</span>
+      <span>Built for exploring <strong>E<sub>k</sub> + E<sub>p</sub> = constant</strong></span>
+    </footer>
+  </div>
+
+  <script>
+/* ============================================================
+   Kinetic Park — Coaster Energy Lab
+   Ideal, frictionless rollercoaster physics with a draggable
+   height profile, five speed traps, and an energy-conservation
+   prediction challenge.
+   ============================================================ */
+
+(() => {
+  "use strict";
+
+  const G = 9.81;                 // m/s²
+  const PXM = 11.5;               // world pixels per metre
+  const GROUND_Y = 520;           // world y of 0 m
+  const CART_MASS = 550;          // kg, car + riders (mass cancels for speed)
+  const SAMPLE_COUNT = 820;
+  const MIN_POINT_GAP = 58;       // world px between control nodes
+  const MIN_START_HEIGHT = 12;    // m
+  const MAX_START_HEIGHT = 40;    // m
+  const TRAP_MIN_FRACTION = 0.045;
+  const TRAP_MAX_FRACTION = 0.965;
+  const TRAP_MIN_SEPARATION = 0.058; // fraction of track length
+  const TRAP_MIN_SPEED = 1.5;     // m/s
+  const DEFAULT_POINTS = [
+    { x: 86,  y: 97  },
+    { x: 205, y: 158 },
+    { x: 326, y: 333 },
+    { x: 448, y: 261 },
+    { x: 568, y: 441 },
+    { x: 689, y: 350 },
+    { x: 811, y: 470 },
+    { x: 932, y: 421 },
+  ];
+
+  const LOCK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>`;
+  const CHECK_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`;
+  const ALERT_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>`;
+
+  const dom = {
+    svg: document.getElementById("coasterSvg"),
+    stageWrap: document.getElementById("stageWrap"),
+    stageTip: document.getElementById("stageTip"),
+    stageToast: document.getElementById("stageToast"),
+    runHud: document.getElementById("runHud"),
+    runHudLabel: document.getElementById("runHudLabel"),
+    runHudSpeed: document.getElementById("runHudSpeed"),
+
+    supportLayer: document.getElementById("supportLayer"),
+    trackLayer: document.getElementById("trackLayer"),
+    markerLayer: document.getElementById("markerLayer"),
+    trapLayer: document.getElementById("trapLayer"),
+    cartLayer: document.getElementById("cartLayer"),
+    handleLayer: document.getElementById("handleLayer"),
+    overlayLayer: document.getElementById("overlayLayer"),
+
+    modeChip: document.getElementById("modeChip"),
+    statusDot: document.getElementById("statusDot"),
+    statusText: document.getElementById("statusText"),
+    resetLab: document.getElementById("resetLab"),
+
+    stepButtons: [...document.querySelectorAll(".step")],
+    panels: [...document.querySelectorAll(".panel-step")],
+    statStart: document.getElementById("statStart"),
+    statLength: document.getElementById("statLength"),
+    statHighest: document.getElementById("statHighest"),
+    energyCheck: document.getElementById("energyCheck"),
+    checkIcon: document.querySelector("#energyCheck .check-icon"),
+    checkTitle: document.getElementById("checkTitle"),
+    checkText: document.getElementById("checkText"),
+    startHeight: document.getElementById("startHeight"),
+    startHeightOut: document.getElementById("startHeightOut"),
+    launchSpeed: document.getElementById("launchSpeed"),
+    launchSpeedOut: document.getElementById("launchSpeedOut"),
+    lockTrack: document.getElementById("lockTrack"),
+    resetTrack: document.getElementById("resetTrack"),
+
+    trapCount: document.getElementById("trapCount"),
+    trapSlots: document.getElementById("trapSlots"),
+    toPredict: document.getElementById("toPredict"),
+    clearTraps: document.getElementById("clearTraps"),
+
+    predictStartH: document.getElementById("predictStartH"),
+    predictionList: document.getElementById("predictionList"),
+    hintDetails: document.querySelector(".hint-details"),
+    toleranceButtons: [...document.querySelectorAll("[data-tolerance]")],
+    runTest: document.getElementById("runTest"),
+    runTestLabel: document.getElementById("runTestLabel"),
+    resultSummary: document.getElementById("resultSummary"),
+    scoreValue: document.getElementById("scoreValue"),
+    scoreCaption: document.getElementById("scoreCaption"),
+    scoreTitle: document.getElementById("scoreTitle"),
+    scoreText: document.getElementById("scoreText"),
+    avgError: document.getElementById("avgError"),
+    strictNote: document.getElementById("strictNote"),
+    tryAgain: document.getElementById("tryAgain"),
+    editTrack: document.getElementById("editTrack"),
+    resultList: document.getElementById("resultList"),
+
+    energyPosition: document.getElementById("energyPosition"),
+    totalEnergy: document.getElementById("totalEnergy"),
+    peFill: document.getElementById("peFill"),
+    keFill: document.getElementById("keFill"),
+    peValue: document.getElementById("peValue"),
+    keValue: document.getElementById("keValue"),
+    liveSpeed: document.getElementById("liveSpeed"),
+    energyNote: document.getElementById("energyNote"),
+  };
+
+  const state = {
+    step: 1,
+    points: DEFAULT_POINTS.map((point) => ({ ...point })),
+    launchSpeed: 0,
+    tolerance: 0.02,
+    traps: [],
+    nextTrapId: 1,
+    predictions: new Map(),
+    measurements: new Map(),
+    actuals: new Map(),
+    running: false,
+    hasRun: false,
+    runToken: 0,
+    cartS: 0,
+    drag: null,
+    hudLabel: "Running test",
+  };
+
+  let track = null;
+  let toastTimer = 0;
+  let tipTimer = 0;
+
+  /* ------------------------------------------------------------------ */
+  /* Math helpers                                                       */
+  /* ------------------------------------------------------------------ */
+
+  const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+  const fmt = (value, digits = 1) => Number(value).toFixed(digits);
+
+  function escapeHtml(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#39;");
+  }
+
+  function heightFromY(y) {
+    return (GROUND_Y - y) / PXM;
+  }
+
+  function speedAtHeight(height) {
+    const vSquared = state.launchSpeed ** 2 + 2 * G * (track.startH - height);
+    return Math.sqrt(Math.max(0, vSquared));
+  }
+
+  function pchipSlopes(xs, ys) {
+    const n = xs.length;
+    const h = new Array(n - 1);
+    const delta = new Array(n - 1);
+    for (let i = 0; i < n - 1; i += 1) {
+      h[i] = xs[i + 1] - xs[i];
+      delta[i] = (ys[i + 1] - ys[i]) / h[i];
+    }
+
+    const m = new Array(n).fill(0);
+    for (let i = 1; i < n - 1; i += 1) {
+      const d0 = delta[i - 1];
+      const d1 = delta[i];
+      if (d0 === 0 || d1 === 0 || d0 * d1 < 0) {
+        m[i] = 0;
+      } else {
+        const w1 = 2 * h[i] + h[i - 1];
+        const w2 = h[i] + 2 * h[i - 1];
+        m[i] = (w1 + w2) / (w1 / d0 + w2 / d1);
+      }
+    }
+
+    m[0] = endpointSlope(h[0], h[1], delta[0], delta[1]);
+    if (n > 2) {
+      m[n - 1] = endpointSlope(h[n - 2], h[n - 3], delta[n - 2], delta[n - 3]);
+    }
+    return m;
+  }
+
+  function endpointSlope(hA, hB, dA, dB) {
+    let slope = ((2 * hA + hB) * dA - hA * dB) / (hA + hB);
+    if (slope * dA <= 0) {
+      slope = 0;
+    } else if (dA * dB <= 0 && Math.abs(slope) > Math.abs(3 * dA)) {
+      slope = 3 * dA;
+    }
+    return slope;
+  }
+
+  function hermite(y0, y1, m0, m1, h, t) {
+    const t2 = t * t;
+    const t3 = t2 * t;
+    const h00 = 2 * t3 - 3 * t2 + 1;
+    const h10 = t3 - 2 * t2 + t;
+    const h01 = -2 * t3 + 3 * t2;
+    const h11 = t3 - t2;
+    return h00 * y0 + h10 * h * m0 + h01 * y1 + h11 * h * m1;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Track model                                                        */
+  /* ------------------------------------------------------------------ */
+
+  function computeTrack() {
+    const xs = state.points.map((point) => point.x);
+    const ys = state.points.map((point) => point.y);
+    const slopes = pchipSlopes(xs, ys);
+    const x0 = xs[0];
+    const x1 = xs[xs.length - 1];
+    const samples = [];
+    let segment = 0;
+
+    for (let i = 0; i < SAMPLE_COUNT; i += 1) {
+      const x = x0 + ((x1 - x0) * i) / (SAMPLE_COUNT - 1);
+      while (segment < xs.length - 2 && x > xs[segment + 1]) {
+        segment += 1;
+      }
+      const h = xs[segment + 1] - xs[segment];
+      const t = h === 0 ? 0 : (x - xs[segment]) / h;
+      const y = hermite(ys[segment], ys[segment + 1], slopes[segment], slopes[segment + 1], h, t);
+      samples.push({
+        x,
+        y,
+        h: heightFromY(y),
+        s: 0,
+        angle: 0,
+        tx: 1,
+        ty: 0,
+      });
+    }
+
+    let length = 0;
+    for (let i = 0; i < samples.length; i += 1) {
+      if (i > 0) {
+        length += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
+      }
+      samples[i].s = length;
+    }
+
+    for (let i = 0; i < samples.length; i += 1) {
+      const a = samples[Math.max(0, i - 1)];
+      const b = samples[Math.min(samples.length - 1, i + 1)];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      samples[i].tx = dx;
+      samples[i].ty = dy;
+      samples[i].angle = (Math.atan2(dy, dx) * 180) / Math.PI;
+    }
+
+    const startH = heightFromY(ys[0]);
+    let maxH = -Infinity;
+    let maxSample = samples[0];
+    for (const sample of samples) {
+      if (sample.h > maxH) {
+        maxH = sample.h;
+        maxSample = sample;
+      }
+    }
+
+    // The car starts at rest, so the station itself is allowed to be the
+    // highest point. Only real crests along the ride need energy headroom.
+    let crestH = -Infinity;
+    let crestSample = samples[samples.length - 1];
+    for (let i = 1; i < samples.length - 1; i += 1) {
+      const sample = samples[i];
+      if (sample.s < 1.1) continue;
+      if (sample.h >= samples[i - 1].h && sample.h >= samples[i + 1].h && sample.h > crestH) {
+        crestH = sample.h;
+        crestSample = sample;
+      }
+    }
+    const endSample = samples[samples.length - 1];
+    if (endSample.h > crestH) {
+      crestH = endSample.h;
+      crestSample = endSample;
+    }
+    if (!Number.isFinite(crestH)) {
+      crestH = endSample.h;
+      crestSample = endSample;
+    }
+
+    const energyHead = startH + (state.launchSpeed ** 2) / (2 * G);
+    const clearance = energyHead - crestH;
+    const minSpeed = Math.sqrt(Math.max(0, 2 * G * clearance));
+    const startDrop = startH - samples[Math.min(24, samples.length - 1)].h;
+    const flatStart = state.launchSpeed < 0.04 && startDrop < 0.035;
+    const valid = clearance > 0.06 && !flatStart;
+
+    return {
+      samples,
+      length,
+      lengthM: length / PXM,
+      startH,
+      maxH,
+      maxSample,
+      crestH,
+      crestSample,
+      energyHead,
+      clearance,
+      minSpeed,
+      flatStart,
+      valid,
+    };
+  }
+
+  function sampleAtS(rawS) {
+    const s = clamp(rawS, 0, track.length);
+    const samples = track.samples;
+    let lo = 0;
+    let hi = samples.length - 1;
+
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (samples[mid].s < s) lo = mid + 1;
+      else hi = mid;
+    }
+
+    const b = samples[lo];
+    const a = samples[Math.max(0, lo - 1)];
+    const span = b.s - a.s;
+    const t = span > 0 ? (s - a.s) / span : 0;
+
+    return {
+      x: a.x + (b.x - a.x) * t,
+      y: a.y + (b.y - a.y) * t,
+      h: a.h + (b.h - a.h) * t,
+      s,
+      angle: a.angle + (b.angle - a.angle) * t,
+      tx: a.tx + (b.tx - a.tx) * t,
+      ty: a.ty + (b.ty - a.ty) * t,
+    };
+  }
+
+  function nearestSample(x, y) {
+    let best = track.samples[0];
+    let bestDistance = Infinity;
+    for (const sample of track.samples) {
+      const dx = sample.x - x;
+      const dy = sample.y - y;
+      const distance = dx * dx + dy * dy;
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = sample;
+      }
+    }
+    return { sample: best, distance: Math.sqrt(bestDistance) };
+  }
+
+  function sampleAtX(x) {
+    const samples = track.samples;
+    let lo = 0;
+    let hi = samples.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (samples[mid].x < x) lo = mid + 1;
+      else hi = mid;
+    }
+    const b = samples[lo];
+    const a = samples[Math.max(0, lo - 1)];
+    return Math.abs(a.x - x) < Math.abs(b.x - x) ? a : b;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Rendering                                                          */
+  /* ------------------------------------------------------------------ */
+
+  function renderScene() {
+    renderSupports();
+    renderTrack();
+    renderMarkers();
+    renderTraps();
+    renderHandles();
+    renderCart();
+    renderOverlay();
+  }
+
+  function renderTrack() {
+    const samples = track.samples;
+    const path = samples
+      .map((sample, index) => `${index === 0 ? "M" : "L"}${sample.x.toFixed(2)} ${sample.y.toFixed(2)}`)
+      .join(" ");
+
+    let ties = "";
+    for (let i = 8; i < samples.length; i += 22) {
+      const sample = samples[i];
+      const length = Math.hypot(sample.tx, sample.ty) || 1;
+      const nx = -sample.ty / length;
+      const ny = sample.tx / length;
+      ties += `M${(sample.x - nx * 4.4).toFixed(1)} ${(sample.y - ny * 4.4).toFixed(1)}L${(sample.x + nx * 4.4).toFixed(1)} ${(sample.y + ny * 4.4).toFixed(1)} `;
+    }
+
+    dom.trackLayer.innerHTML = `
+      <path class="track-shadow" d="${path}"/>
+      <path class="track-ties" d="${ties}"/>
+      <path class="track-rail" d="${path}"/>
+      <path class="track-highlight" d="${path}"/>
+    `;
+  }
+
+  function renderSupports() {
+    if (!track) {
+      dom.supportLayer.innerHTML = "";
+      return;
+    }
+
+    const xStart = state.points[0].x + 52;
+    const xEnd = state.points[state.points.length - 1].x - 24;
+    let markup = "";
+    let stride = 0;
+
+    for (let x = xStart; x < xEnd; x += 78) {
+      const sample = sampleAtX(x);
+      const height = GROUND_Y - sample.y;
+      if (height < 26) {
+        stride += 1;
+        continue;
+      }
+
+      const footY = GROUND_Y - 4;
+      const midY = sample.y + height * 0.44;
+      const upperY = sample.y + height * 0.14;
+      const lean = stride % 2 === 0 ? 13 : -13;
+      markup += `
+        <line class="support" x1="${sample.x.toFixed(1)}" y1="${(sample.y + 4).toFixed(1)}" x2="${sample.x.toFixed(1)}" y2="${footY}"/>
+        <line class="support-brace" x1="${(sample.x - 9).toFixed(1)}" y1="${midY.toFixed(1)}" x2="${(sample.x + 9).toFixed(1)}" y2="${midY.toFixed(1)}"/>
+        <line class="support-brace" x1="${(sample.x - 9).toFixed(1)}" y1="${upperY.toFixed(1)}" x2="${(sample.x + 9).toFixed(1)}" y2="${upperY.toFixed(1)}"/>
+        <line class="support-brace" x1="${(sample.x + lean).toFixed(1)}" y1="${(sample.y + height * 0.26).toFixed(1)}" x2="${sample.x.toFixed(1)}" y2="${(sample.y + height * 0.58).toFixed(1)}"/>
+        <ellipse class="support-foot" cx="${sample.x.toFixed(1)}" cy="${footY}" rx="5.2" ry="2.1"/>
+      `;
+      stride += 1;
+    }
+
+    dom.supportLayer.innerHTML = markup;
+  }
+
+  function renderMarkers() {
+    const start = state.points[0];
+    const signY = start.y + 18;
+    dom.markerLayer.innerHTML = `
+      <line class="start-pole" x1="${start.x}" y1="${start.y + 5}" x2="${start.x}" y2="${signY}"/>
+      <rect class="start-platform" x="${start.x - 42}" y="${signY}" width="84" height="33" rx="5"/>
+      <text class="start-text" x="${start.x}" y="${signY + 13}" text-anchor="middle">START</text>
+      <text class="start-height" x="${start.x}" y="${signY + 25}" text-anchor="middle">${fmt(track.startH)} m</text>
+    `;
+  }
+
+  function renderHandles() {
+    if (state.step !== 1) {
+      dom.handleLayer.innerHTML = "";
+      return;
+    }
+
+    dom.handleLayer.innerHTML = state.points
+      .map((point, index) => {
+        const height = heightFromY(point.y);
+        return `
+          <g class="knot" data-index="${index}" tabindex="0" role="button"
+             aria-label="Control node ${index + 1}, height ${fmt(height)} metres. Drag or use arrow keys to reshape the track.">
+            <circle class="knot-halo" cx="${point.x}" cy="${point.y}" r="13"/>
+            <circle class="knot-ring" cx="${point.x}" cy="${point.y}" r="7.5"/>
+            <circle class="knot-core" cx="${point.x}" cy="${point.y}" r="2.6"/>
+          </g>
+        `;
+      })
+      .join("");
+  }
+
+  function renderTraps() {
+    if (state.step < 2 || !state.traps.length) {
+      dom.trapLayer.innerHTML = "";
+      return;
+    }
+
+    const tolerancePct = state.tolerance * 100;
+    const locked = state.step !== 2;
+    dom.trapLayer.innerHTML = state.traps
+      .map((trap, index) => {
+        const point = sampleAtS(trap.s);
+        const measured = state.measurements.get(trap.id);
+        const prediction = Number.parseFloat(state.predictions.get(trap.id));
+        const actual = state.actuals.get(trap.id);
+        let pass = false;
+        if (Number.isFinite(prediction) && Number.isFinite(actual) && actual > 0) {
+          pass = (Math.abs(prediction - actual) / actual) * 100 <= tolerancePct + 1e-9;
+        }
+        const resultClass = measured != null ? (pass ? " is-correct" : " is-missed") : "";
+        const lockedClass = locked ? " is-locked" : "";
+        const measuredMarkup = measured != null
+          ? `
+            <g class="trap-measured-group" transform="translate(${point.x.toFixed(1)}, ${(point.y + 24).toFixed(1)})">
+              <rect class="trap-measured-bg" x="-24" y="0" width="48" height="17" rx="5"/>
+              <text class="trap-measured" x="0" y="12">${fmt(measured)} m/s</text>
+            </g>
+          `
+          : `<text class="trap-caption" x="${point.x.toFixed(1)}" y="${(point.y + 29).toFixed(1)}">${fmt(point.h)} m</text>`;
+
+        return `
+          <g class="trap-marker${resultClass}${lockedClass}" data-trap-id="${trap.id}" ${locked ? "" : 'tabindex="0" role="button"'}
+             aria-label="Speed trap ${index + 1}, height ${fmt(point.h)} metres${measured != null ? `, measured ${fmt(measured)} metres per second` : ""}${locked ? "" : ". Drag to reposition."}">
+            <circle cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="20" fill="transparent"/>
+            <line class="trap-pole" x1="${point.x.toFixed(1)}" y1="${(point.y - 9).toFixed(1)}" x2="${point.x.toFixed(1)}" y2="${(point.y - 24).toFixed(1)}"/>
+            <circle class="trap-ring-outer" cx="${point.x.toFixed(1)}" cy="${(point.y - 31).toFixed(1)}" r="12"/>
+            <circle class="trap-ring-inner" cx="${point.x.toFixed(1)}" cy="${(point.y - 31).toFixed(1)}" r="8.2"/>
+            <text class="trap-num" x="${point.x.toFixed(1)}" y="${(point.y - 30.5).toFixed(1)}">${index + 1}</text>
+            ${measuredMarkup}
+          </g>
+        `;
+      })
+      .join("");
+  }
+
+  function renderCart() {
+    if (state.step === 1) {
+      dom.cartLayer.innerHTML = "";
+      return;
+    }
+
+    const point = sampleAtS(state.cartS);
+    if (!dom.cartLayer.querySelector(".cart-group")) {
+      dom.cartLayer.innerHTML = `
+        <g class="cart-group" filter="url(#cartShadow)">
+          <g class="cart-motion" aria-hidden="true">
+            <path d="M-30 -17h-17M-31 -9h-23M-28 -1h-14"/>
+          </g>
+          <path class="cart-body" d="M-21 -5 Q-21 -18 -9 -20 H8 Q18 -20 22 -9 L24 -5 Z"/>
+          <rect class="cart-stripe" x="-15" y="-15" width="29" height="3.4" rx="1.7"/>
+          <path class="cart-handle" d="M-11 -20v-6M4 -20v-6"/>
+          <circle class="cart-rider-hair" cx="-7" cy="-25.5" r="4.1"/>
+          <circle class="cart-rider" cx="-7" cy="-24.2" r="3.1"/>
+          <circle class="cart-rider-hair" cx="7" cy="-25.5" r="4.1"/>
+          <circle class="cart-rider" cx="7" cy="-24.2" r="3.1"/>
+          <circle class="cart-wheel" cx="-12" cy="0" r="4.4"/>
+          <circle class="cart-wheel" cx="12" cy="0" r="4.4"/>
+          <circle class="cart-wheel-hub" cx="-12" cy="0" r="1.7"/>
+          <circle class="cart-wheel-hub" cx="12" cy="0" r="1.7"/>
+        </g>
+      `;
+    }
+
+    const group = dom.cartLayer.querySelector(".cart-group");
+    group.setAttribute("transform", `translate(${point.x.toFixed(2)} ${point.y.toFixed(2)}) rotate(${point.angle.toFixed(2)})`);
+    group.classList.toggle("is-running", state.running);
+  }
+
+  function renderOverlay() {
+    if (!track) {
+      dom.overlayLayer.innerHTML = "";
+      return;
+    }
+
+    let markup = "";
+    if (!track.valid) {
+      const point = track.crestSample;
+      const label = track.flatStart ? "flat start — no push" : "not enough energy";
+      const labelX = clamp(point.x, 115, 885);
+      const labelY = Math.max(28, point.y - 38);
+      markup += `
+        <circle class="track-warning" cx="${point.x.toFixed(1)}" cy="${point.y.toFixed(1)}" r="24"/>
+        <rect x="${(labelX - 62).toFixed(1)}" y="${(labelY - 13).toFixed(1)}" width="124" height="18" rx="5" fill="#fff8f2" stroke="#e3aa9a" stroke-width="1"/>
+        <text class="warning-label" x="${labelX.toFixed(1)}" y="${(labelY).toFixed(1)}" text-anchor="middle">${label}</text>
+      `;
+    }
+    dom.overlayLayer.innerHTML = markup;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* UI sync                                                            */
+  /* ------------------------------------------------------------------ */
+
+  function updateStats() {
+    const startSliderValue = clamp(Math.round(track.startH * 10) / 10, MIN_START_HEIGHT, MAX_START_HEIGHT);
+    dom.statStart.innerHTML = `${fmt(track.startH)} <i>m</i>`;
+    dom.statLength.innerHTML = `${fmt(track.lengthM)} <i>m</i>`;
+    dom.statHighest.innerHTML = `${fmt(track.maxH)} <i>m</i>`;
+    dom.startHeightOut.textContent = `${fmt(track.startH)} m`;
+    dom.startHeight.value = String(startSliderValue);
+    dom.launchSpeed.value = String(state.launchSpeed);
+    dom.launchSpeedOut.textContent = `${fmt(state.launchSpeed)} m/s`;
+    dom.predictStartH.textContent = `${fmt(track.startH)} m`;
+
+    dom.energyCheck.classList.toggle("is-warn", !track.valid);
+    if (track.valid) {
+      dom.checkIcon.innerHTML = CHECK_ICON;
+      dom.checkTitle.textContent = "Energy check passed";
+      dom.checkText.textContent = "The car clears every crest with energy to spare.";
+    } else if (track.flatStart) {
+      dom.checkIcon.innerHTML = ALERT_ICON;
+      dom.checkTitle.textContent = "The station is flat";
+      dom.checkText.textContent = "Add a downhill start or a little push-off speed so the car can leave the station.";
+    } else {
+      dom.checkIcon.innerHTML = ALERT_ICON;
+      dom.checkTitle.textContent = "Not enough energy";
+      dom.checkText.textContent = `A crest reaches ${fmt(track.crestH)} m, above the car's energy height of ${fmt(track.energyHead)} m. Lower a hill or raise the start.`;
+    }
+
+    dom.lockTrack.disabled = !track.valid;
+    dom.toPredict.disabled = state.traps.length !== 5;
+  }
+
+  function updateEnergyDisplay(point, options = {}) {
+    const showSpeed = Boolean(options.showSpeed);
+    const label = options.label || "At the station";
+    const speed = showSpeed ? speedAtHeight(point.h) : state.launchSpeed;
+    const pe = (CART_MASS * G * point.h) / 1000;
+    const ke = (0.5 * CART_MASS * speed * speed) / 1000;
+    const total = pe + ke;
+    const peShare = total > 0 ? (pe / total) * 100 : 0;
+    const keShare = total > 0 ? (ke / total) * 100 : 0;
+
+    dom.energyPosition.textContent = label;
+    dom.totalEnergy.textContent = `${fmt(total)} kJ`;
+    dom.peValue.textContent = `${fmt(pe)} kJ`;
+    dom.keValue.textContent = `${fmt(ke)} kJ`;
+    dom.peFill.style.width = `${peShare}%`;
+    dom.keFill.style.width = `${keShare}%`;
+    dom.peFill.querySelector("span").style.opacity = peShare > 9 ? "0.8" : "0";
+    dom.keFill.querySelector("span").style.opacity = keShare > 9 ? "0.8" : "0";
+
+    if (showSpeed) {
+      dom.liveSpeed.classList.remove("is-locked");
+      dom.liveSpeed.textContent = `${fmt(speed)} m/s`;
+      dom.energyNote.textContent = `Total energy is conserved. At this point: ${fmt(pe)} kJ of potential and ${fmt(ke)} kJ of kinetic energy.`;
+    } else {
+      dom.liveSpeed.classList.add("is-locked");
+      dom.liveSpeed.innerHTML = `${LOCK_ICON}<span>Locked</span>`;
+      dom.energyNote.textContent = "Submit your five predictions to release the speed readout. The energy split is shown for the station.";
+    }
+  }
+
+  function updateEnergyAtStation() {
+    state.cartS = 0;
+    updateEnergyDisplay(track.samples[0], { showSpeed: false, label: "At the station" });
+    renderCart();
+  }
+
+  function updateEnergyAtCurrentPosition(label) {
+    updateEnergyDisplay(sampleAtS(state.cartS), { showSpeed: true, label });
+  }
+
+  function updateModeChip() {
+    let label = state.step === 1 ? "Design mode" : state.step === 2 ? "Trap mode" : "Predict mode";
+    if (state.running) label = "Running test";
+    else if (state.hasRun) label = "Test complete";
+    dom.modeChip.textContent = label;
+    dom.modeChip.classList.toggle("is-running", state.running);
+  }
+
+  function updateStatus() {
+    let message = "";
+    let kind = "";
+    const tolerancePct = Math.round(state.tolerance * 100);
+
+    if (state.running) {
+      message = "Test running — watch potential energy become kinetic energy.";
+      kind = "run";
+    } else if (state.hasRun) {
+      const result = scorePredictions();
+      message = `${result.correct} of 5 traps within ±${tolerancePct}%. ${result.correct === 5 ? "Perfect energy accounting." : "Inspect the energy ledger to see where the car sped up."}`;
+      kind = result.correct === 5 ? "" : "warn";
+    } else if (state.step === 1) {
+      message = track.valid
+        ? "Drag a gold node to reshape the track. Use the sliders for a precise start."
+        : "This track cannot make it over its tallest crest yet. Adjust a node or the start height.";
+      kind = track.valid ? "" : "warn";
+    } else if (state.step === 2) {
+      const count = state.traps.length;
+      if (count === 0) message = "Click directly on the rail to place your first speed trap.";
+      else if (count < 5) message = `${count} of 5 traps placed. Spread the rest across different heights.`;
+      else message = "All five traps placed. Move to predictions when you are ready.";
+    } else {
+      const ready = allPredictionsReady();
+      message = ready
+        ? "All five predictions are in. Run the test to check them."
+        : "Enter a predicted speed for each trap before running the test.";
+      kind = ready ? "" : "";
+    }
+
+    dom.statusText.textContent = message;
+    dom.statusDot.className = `status-dot${kind ? ` is-${kind}` : ""}`;
+  }
+
+  function updateTrapProgress() {
+    const count = state.traps.length;
+    dom.trapCount.textContent = `${count} / 5`;
+    dom.trapCount.classList.toggle("is-full", count === 5);
+    dom.toPredict.disabled = count !== 5;
+  }
+
+  function updateStepUI() {
+    for (const panel of dom.panels) {
+      panel.hidden = Number(panel.dataset.panel) !== state.step;
+    }
+
+    for (const button of dom.stepButtons) {
+      const buttonStep = Number(button.dataset.step);
+      const active = buttonStep === state.step;
+      button.classList.toggle("is-active", active);
+      button.classList.toggle("is-done", buttonStep < state.step);
+      if (active) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    }
+
+    dom.stageWrap.classList.toggle("mode-design", state.step === 1);
+    dom.stageWrap.classList.toggle("mode-traps", state.step === 2);
+    updateModeChip();
+  }
+
+  function updateToleranceButtons() {
+    for (const button of dom.toleranceButtons) {
+      const selected = Number(button.dataset.tolerance) === state.tolerance;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+      button.disabled = state.running || state.hasRun;
+    }
+  }
+
+  function renderTrapSlots() {
+    dom.trapSlots.innerHTML = Array.from({ length: 5 }, (_, index) => {
+      const trap = state.traps[index];
+      if (!trap) {
+        return `
+          <div class="trap-slot">
+            <span class="slot-num">${index + 1}</span>
+            <div class="slot-main"><strong>Empty</strong><span>Click the rail to place</span></div>
+          </div>
+        `;
+      }
+      const point = sampleAtS(trap.s);
+      return `
+        <div class="trap-slot is-filled">
+          <span class="slot-num">${index + 1}</span>
+          <div class="slot-main"><strong>Trap ${index + 1} placed</strong><span>h = ${fmt(point.h)} m</span></div>
+          <button class="slot-x" type="button" data-remove-trap="${trap.id}" aria-label="Remove trap ${index + 1}" title="Remove trap">×</button>
+        </div>
+      `;
+    }).join("");
+    updateTrapProgress();
+  }
+
+  function renderPredictions() {
+    if (!state.traps.length) {
+      dom.predictionList.innerHTML = "";
+      updateRunButton();
+      return;
+    }
+
+    const disabled = state.running || state.hasRun;
+    dom.predictionList.innerHTML = state.traps
+      .map((trap, index) => {
+        const point = sampleAtS(trap.s);
+        const raw = state.predictions.get(trap.id) ?? "";
+        return `
+          <div class="pred-row" id="pred-row-${trap.id}" data-pred-row="${trap.id}">
+            <div class="pred-label">
+              <span class="trap-badge">T${index + 1}</span>
+              <div>
+                <span class="height">h = ${fmt(point.h)} m</span>
+                <span class="sub">height above ground</span>
+              </div>
+            </div>
+            <label class="pred-input-wrap">
+              <span class="sr-only">Predicted speed at trap ${index + 1}</span>
+              <input type="number" inputmode="decimal" min="0" max="100" step="0.01"
+                     data-pred-id="${trap.id}" value="${escapeHtml(raw)}" placeholder="—"
+                     ${disabled ? "disabled" : ""}>
+              <span class="unit">m/s</span>
+            </label>
+            <div class="pred-result"></div>
+          </div>
+        `;
+      })
+      .join("");
+
+    for (const trap of state.traps) {
+      if (state.measurements.has(trap.id)) {
+        updatePredictionResult(trap);
+      }
+    }
+    updateRunButton();
+    updateToleranceButtons();
+  }
+
+  function allPredictionsReady() {
+    if (state.traps.length !== 5) return false;
+    return state.traps.every((trap) => {
+      const raw = state.predictions.get(trap.id);
+      if (raw === undefined || String(raw).trim() === "") return false;
+      const value = Number(raw);
+      return Number.isFinite(value) && value >= 0;
+    });
+  }
+
+  function updateRunButton() {
+    const ready = allPredictionsReady() && track.valid;
+    if (state.running) {
+      dom.runTest.disabled = true;
+      dom.runTestLabel.textContent = "Running the test…";
+      return;
+    }
+    if (state.hasRun) {
+      dom.runTest.disabled = true;
+      dom.runTestLabel.textContent = "Test complete";
+      return;
+    }
+    dom.runTest.disabled = !ready;
+    dom.runTestLabel.textContent = "Run the test";
+  }
+
+  function refreshAfterTrackEdit() {
+    track = computeTrack();
+    updateStats();
+    renderScene();
+    renderTrapSlots();
+    updateEnergyAtStation();
+    updateStepUI();
+    updateStatus();
+  }
+
+  function invalidateChallengeData() {
+    const hadData = state.traps.length > 0 || state.hasRun || state.predictions.size > 0;
+    state.runToken += 1;
+    state.running = false;
+    state.hasRun = false;
+    state.traps = [];
+    state.predictions.clear();
+    state.measurements.clear();
+    state.actuals.clear();
+    state.cartS = 0;
+    dom.runHud.hidden = true;
+    dom.resultSummary.hidden = true;
+    dom.runTest.disabled = true;
+    dom.runTestLabel.textContent = "Run the test";
+    showPredictionForm();
+    removeConfetti();
+    renderTrapSlots();
+    renderTraps();
+    updateToleranceButtons();
+    return hadData;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Interaction: track design                                          */
+  /* ------------------------------------------------------------------ */
+
+  function clientToWorld(event) {
+    const point = dom.svg.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const transformed = point.matrixTransform(dom.svg.getScreenCTM().inverse());
+    return { x: transformed.x, y: transformed.y };
+  }
+
+  function pointForIndex(index, x, y) {
+    const point = state.points[index];
+    if (index === 0) {
+      point.y = clamp(y, GROUND_Y - MAX_START_HEIGHT * PXM, GROUND_Y - MIN_START_HEIGHT * PXM);
+      return;
+    }
+    if (index === state.points.length - 1) {
+      point.y = clamp(y, 58, 496);
+      return;
+    }
+    const prev = state.points[index - 1];
+    const next = state.points[index + 1];
+    point.x = clamp(x, prev.x + MIN_POINT_GAP, next.x - MIN_POINT_GAP);
+    point.y = clamp(y, 58, 498);
+  }
+
+  function movePoint(index, x, y) {
+    invalidateChallengeData();
+    pointForIndex(index, x, y);
+    refreshAfterTrackEdit();
+  }
+
+  function handleTrackSliderChange() {
+    invalidateChallengeData();
+    refreshAfterTrackEdit();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Interaction: traps                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function validateTrapSample(sample, ignoreId = null) {
+    const s = sample.s;
+    if (s < track.length * TRAP_MIN_FRACTION) {
+      return { ok: false, message: "Place the first trap farther along the ride, not at the station." };
+    }
+    if (s > track.length * TRAP_MAX_FRACTION) {
+      return { ok: false, message: "That is too close to the end of the track. Pick an earlier point." };
+    }
+
+    const speed = speedAtHeight(sample.h);
+    if (speed < TRAP_MIN_SPEED) {
+      return { ok: false, message: "The car is too slow here. Choose a faster stretch of track." };
+    }
+
+    const minGap = track.length * TRAP_MIN_SEPARATION;
+    for (const trap of state.traps) {
+      if (trap.id === ignoreId) continue;
+      if (Math.abs(trap.s - s) < minGap) {
+        return { ok: false, message: "Too close to another trap. Spread your five traps out." };
+      }
+    }
+    return { ok: true };
+  }
+
+  function placeTrapAt(world) {
+    if (state.step !== 2) return;
+    if (state.traps.length >= 5) {
+      showToast("All five traps are placed. Drag one to reposition it, or remove one below.");
+      return;
+    }
+
+    const near = nearestSample(world.x, world.y);
+    if (near.distance > 34) {
+      showToast("Click directly on the rail to place a speed trap.");
+      return;
+    }
+
+    const check = validateTrapSample(near.sample);
+    if (!check.ok) {
+      showToast(check.message, "error");
+      return;
+    }
+
+    state.traps.push({ id: state.nextTrapId, s: near.sample.s });
+    state.nextTrapId += 1;
+    state.traps.sort((a, b) => a.s - b.s);
+    state.predictions.clear();
+    state.measurements.clear();
+    state.actuals.clear();
+    clearTrapResultClasses();
+    renderTrapSlots();
+    renderTraps();
+    updateStepUI();
+    updateStatus();
+    const index = state.traps.findIndex((trap) => trap.s === near.sample.s);
+    showToast(`Trap ${index + 1} placed at ${fmt(near.sample.h)} m.`);
+  }
+
+  function clearTrapResultClasses() {
+    dom.resultSummary.hidden = true;
+    dom.runTest.disabled = true;
+    dom.runTestLabel.textContent = "Run the test";
+    state.hasRun = false;
+    state.running = false;
+  }
+
+  function removeTrap(id) {
+    if (state.running) return;
+    state.traps = state.traps.filter((trap) => trap.id !== id);
+    state.predictions.delete(id);
+    state.measurements.delete(id);
+    state.actuals.delete(id);
+    state.hasRun = false;
+    dom.resultSummary.hidden = true;
+    renderTrapSlots();
+    renderTraps();
+    if (state.step === 3) renderPredictions();
+    updateStepUI();
+    updateStatus();
+    showToast("Trap removed.");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Interaction: pointer handling                                      */
+  /* ------------------------------------------------------------------ */
+
+  function showTip(html, event) {
+    if (event.pointerType && event.pointerType !== "mouse") return;
+    const rect = dom.stageWrap.getBoundingClientRect();
+    const x = clamp(event.clientX - rect.left, 90, rect.width - 90);
+    const y = clamp(event.clientY - rect.top - 12, 32, rect.height - 8);
+    dom.stageTip.innerHTML = html;
+    dom.stageTip.style.left = `${x}px`;
+    dom.stageTip.style.top = `${y}px`;
+    dom.stageTip.hidden = false;
+    clearTimeout(tipTimer);
+    tipTimer = window.setTimeout(() => {
+      dom.stageTip.hidden = true;
+    }, 2200);
+  }
+
+  function hideTip() {
+    dom.stageTip.hidden = true;
+  }
+
+  function findKnotAt(world, threshold = 22) {
+    let bestIndex = -1;
+    let bestDistance = threshold;
+    state.points.forEach((point, index) => {
+      const distance = Math.hypot(point.x - world.x, point.y - world.y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        bestIndex = index;
+      }
+    });
+    return bestIndex;
+  }
+
+  function findTrapAtWorld(world, threshold = 19) {
+    let best = null;
+    let bestDistance = threshold;
+    for (const trap of state.traps) {
+      const point = sampleAtS(trap.s);
+      const distance = Math.hypot(point.x - world.x, point.y - 31 - world.y);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = trap;
+      }
+    }
+    return best;
+  }
+
+  function onPointerDown(event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (state.running) return;
+    if (state.step === 3) {
+      hideTip();
+      return;
+    }
+
+    const world = clientToWorld(event);
+    const screenScale = Math.max(0.15, Math.abs(dom.svg.getScreenCTM?.()?.a || 1));
+
+    if (state.step === 1) {
+      const index = findKnotAt(world, 26 / screenScale);
+      if (index < 0) return;
+      state.drag = { type: "knot", index, pointerId: event.pointerId };
+      dom.handleLayer.querySelector(`[data-index="${index}"]`)?.classList.add("is-dragging");
+      dom.svg.setPointerCapture?.(event.pointerId);
+      hideTip();
+      event.preventDefault();
+      return;
+    }
+
+    if (state.step === 2) {
+      const trapHit = findTrapAtWorld(world, 32 / screenScale);
+      if (trapHit) {
+        state.drag = {
+          type: "trap",
+          id: trapHit.id,
+          pointerId: event.pointerId,
+          startS: trapHit.s,
+        };
+        dom.svg.setPointerCapture?.(event.pointerId);
+        hideTip();
+        event.preventDefault();
+        return;
+      }
+      placeTrapAt(world);
+    }
+  }
+
+  function onPointerMove(event) {
+    const world = clientToWorld(event);
+
+    if (state.drag) {
+      event.preventDefault();
+      if (state.drag.type === "knot") {
+        if (state.drag.index === 0) {
+          const y = clamp(world.y, GROUND_Y - MAX_START_HEIGHT * PXM, GROUND_Y - MIN_START_HEIGHT * PXM);
+          movePoint(0, state.points[0].x, y);
+        } else {
+          movePoint(state.drag.index, world.x, world.y);
+        }
+        return;
+      }
+
+      if (state.drag.type === "trap") {
+        const trap = state.traps.find((item) => item.id === state.drag.id);
+        if (!trap) return;
+        const near = nearestSample(world.x, world.y);
+        const check = validateTrapSample(near.sample, trap.id);
+        if (check.ok) {
+          trap.s = near.sample.s;
+          renderTraps();
+          showTip(`Trap ${state.traps.indexOf(trap) + 1} · ${fmt(near.sample.h)} m high · drag to move`, event);
+        }
+      }
+      return;
+    }
+
+    if (event.pointerType && event.pointerType !== "mouse") return;
+
+    if (state.step === 1) {
+      const index = findKnotAt(world);
+      if (index >= 0) {
+        showTip(`Node ${index + 1} · ${fmt(heightFromY(state.points[index].y))} m · drag to reshape`, event);
+      } else {
+        hideTip();
+      }
+      return;
+    }
+
+    if (state.step === 2) {
+      const trap = findTrapAtWorld(world);
+      if (trap) {
+        showTip(`Trap ${state.traps.indexOf(trap) + 1} · ${fmt(sampleAtS(trap.s).h)} m high · drag to move`, event);
+        return;
+      }
+      const near = nearestSample(world.x, world.y);
+      if (near.distance < 34 && state.traps.length < 5) {
+        showTip("Click to place a speed trap here", event);
+      } else {
+        hideTip();
+      }
+      return;
+    }
+
+    const trap = findTrapAtWorld(world);
+    if (trap) {
+      showTip(`Trap ${state.traps.indexOf(trap) + 1} · h = ${fmt(sampleAtS(trap.s).h)} m`, event);
+    } else {
+      hideTip();
+    }
+  }
+
+  function finishTrapDrag() {
+    if (state.drag?.type === "trap") {
+      state.traps.sort((a, b) => a.s - b.s);
+      state.predictions.clear();
+      state.measurements.clear();
+      state.actuals.clear();
+      state.hasRun = false;
+      state.running = false;
+      dom.resultSummary.hidden = true;
+      renderTrapSlots();
+      renderTraps();
+      if (state.step === 3) renderPredictions();
+      updateStepUI();
+      updateStatus();
+    }
+  }
+
+  function onPointerUp(event) {
+    if (!state.drag) return;
+    const dragType = state.drag.type;
+    state.drag = null;
+    dom.svg.releasePointerCapture?.(event.pointerId);
+    dom.handleLayer.querySelectorAll(".is-dragging").forEach((node) => node.classList.remove("is-dragging"));
+    if (dragType === "trap") finishTrapDrag();
+    hideTip();
+    updateStatus();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Test & scoring                                                     */
+  /* ------------------------------------------------------------------ */
+
+  function findReleaseS() {
+    for (const sample of track.samples) {
+      if (speedAtHeight(sample.h) >= 0.28) return sample.s;
+    }
+    return 0;
+  }
+
+  function buildRunProfile(startS) {
+    const startPoint = sampleAtS(startS);
+    const points = [startPoint];
+    const times = [0];
+    const sValues = [startPoint.s];
+    let elapsed = 0;
+    let previous = startPoint;
+
+    for (const sample of track.samples) {
+      if (sample.s <= startS + 1e-6) continue;
+      const dsMetres = (sample.s - previous.s) / PXM;
+      const averageSpeed = Math.max(
+        (speedAtHeight(previous.h) + speedAtHeight(sample.h)) / 2,
+        0.2,
+      );
+      elapsed += dsMetres / averageSpeed;
+      points.push(sample);
+      times.push(elapsed);
+      sValues.push(sample.s);
+      previous = sample;
+    }
+
+    return { points, times, sValues, total: elapsed };
+  }
+
+  function sAtProfileTime(profile, time) {
+    if (time >= profile.total) return track.length;
+    let lo = 0;
+    let hi = profile.times.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (profile.times[mid] < time) lo = mid + 1;
+      else hi = mid;
+    }
+    const b = lo;
+    const a = Math.max(0, lo - 1);
+    const span = profile.times[b] - profile.times[a];
+    const t = span > 0 ? (time - profile.times[a]) / span : 0;
+    return profile.sValues[a] + (profile.sValues[b] - profile.sValues[a]) * t;
+  }
+
+  function renderResultList() {
+    const tolerancePct = Math.round(state.tolerance * 100);
+    dom.resultList.innerHTML = state.traps
+      .map((trap, index) => {
+        const data = predictionError(trap);
+        if (!data) return "";
+        const pass = data.errorPct <= state.tolerance * 100 + 1e-9;
+        const near = data.errorPct <= state.tolerance * 200 + 1;
+        const level = pass ? "is-correct" : near ? "is-close" : "is-off";
+        const sign = data.signedPct >= 0 ? "+" : "";
+        return `
+          <div class="result-row ${level}">
+            <span class="trap-badge">T${index + 1}</span>
+            <div class="result-cell"><span>your call</span><strong>${fmt(data.prediction, 2)} m/s</strong></div>
+            <div class="result-cell"><span>measured</span><strong>${fmt(data.actual, 2)} m/s</strong></div>
+            <span class="result-error ${level}">${sign}${fmt(data.signedPct)}%</span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function showPredictionForm() {
+    dom.predictionList.hidden = false;
+    dom.hintDetails.hidden = false;
+    dom.runTest.hidden = false;
+    dom.resultList.hidden = true;
+    dom.resultList.innerHTML = "";
+  }
+
+  function showResultList() {
+    dom.predictionList.hidden = true;
+    dom.hintDetails.hidden = true;
+    dom.runTest.hidden = true;
+    dom.resultList.hidden = false;
+    renderResultList();
+  }
+
+  function startTest() {
+    if (state.running || state.hasRun) return;
+    if (!track.valid) {
+      showToast("This track cannot clear its tallest crest yet. Adjust the track first.", "error");
+      return;
+    }
+    if (!allPredictionsReady()) {
+      showToast("Enter a predicted speed for all five traps first.");
+      return;
+    }
+
+    state.runToken += 1;
+    const token = state.runToken;
+    state.running = true;
+    state.hasRun = false;
+    state.measurements.clear();
+    state.actuals.clear();
+    state.predictions.forEach((value, id) => {
+      const trap = state.traps.find((item) => item.id === id);
+      if (!trap) return;
+      state.actuals.set(id, speedAtHeight(sampleAtS(trap.s).h));
+    });
+    state.cartS = findReleaseS();
+    state.runProfile = buildRunProfile(state.cartS);
+    state.runClock = 0;
+    // Keep the visual run between 6.5 and 10.5 seconds regardless of
+    // track length, while preserving relative speed changes.
+    state.playbackRate = state.runProfile.total / clamp(state.runProfile.total, 6.5, 10.5);
+    state.hudLabel = "Running test";
+    dom.resultSummary.hidden = true;
+    dom.runHud.hidden = false;
+    dom.runHudLabel.textContent = state.hudLabel;
+    dom.runHudSpeed.textContent = `${fmt(speedAtHeight(sampleAtS(state.cartS).h))} m/s`;
+    updateRunButton();
+    updateToleranceButtons();
+    renderPredictions();
+    renderTraps();
+    renderCart();
+    updateEnergyAtCurrentPosition("On the track");
+    updateModeChip();
+    updateStatus();
+    showToast("Test running — predictions are locked in.");
+
+    let last = performance.now();
+
+    const frame = (now) => {
+      if (token !== state.runToken || !state.running) return;
+
+      const dt = Math.min((now - last) / 1000, 0.22);
+      last = now;
+      state.runClock += dt * state.playbackRate;
+
+      const previousS = state.cartS;
+      const finished = state.runClock >= state.runProfile.total;
+      state.cartS = finished ? track.length : sAtProfileTime(state.runProfile, state.runClock);
+      const after = sampleAtS(state.cartS);
+
+      // Trap crossings can happen inside a frame — measure before ending.
+      for (const trap of state.traps) {
+        if (state.measurements.has(trap.id)) continue;
+        if (trap.s > previousS && trap.s <= state.cartS) {
+          measureTrap(trap);
+        }
+      }
+
+      if (finished) {
+        finishTest(token);
+        return;
+      }
+
+      const liveSpeed = speedAtHeight(after.h);
+      dom.runHudSpeed.textContent = `${fmt(liveSpeed)} m/s`;
+      dom.runHudLabel.textContent = state.hudLabel;
+      renderCart();
+      updateEnergyDisplay(after, {
+        showSpeed: true,
+        label: state.measurements.size > 0 ? `At trap ${state.measurements.size}` : "On the track",
+      });
+
+      requestAnimationFrame(frame);
+    };
+
+    requestAnimationFrame(frame);
+  }
+
+  function measureTrap(trap) {
+    const actual = state.actuals.get(trap.id);
+    if (!Number.isFinite(actual)) return;
+    state.measurements.set(trap.id, actual);
+    const index = state.traps.indexOf(trap);
+    const prediction = Number.parseFloat(state.predictions.get(trap.id));
+    const error = actual > 0 ? Math.abs(prediction - actual) / actual : 0;
+    const pass = error * 100 <= state.tolerance * 100 + 1e-9;
+    state.hudLabel = `Trap ${index + 1} · ${pass ? "in range" : "outside range"}`;
+    renderTraps();
+    updatePredictionResult(trap);
+    updateEnergyAtCurrentPosition(`Trap ${index + 1}`);
+  }
+
+  function predictionError(trap) {
+    const prediction = Number.parseFloat(state.predictions.get(trap.id));
+    const actual = state.actuals.get(trap.id);
+    if (!Number.isFinite(prediction) || !Number.isFinite(actual) || actual <= 0) return null;
+    return {
+      prediction,
+      actual,
+      signedPct: ((prediction - actual) / actual) * 100,
+      errorPct: (Math.abs(prediction - actual) / actual) * 100,
+    };
+  }
+
+  function trapPasses(trap) {
+    const error = predictionError(trap);
+    if (!error) return false;
+    return error.errorPct <= state.tolerance * 100 + 1e-9;
+  }
+
+  function updatePredictionResult(trap) {
+    const row = document.getElementById(`pred-row-${trap.id}`);
+    const data = predictionError(trap);
+    if (!row || !data) return;
+    const tolerancePct = Math.round(state.tolerance * 100);
+    const pass = data.errorPct <= state.tolerance * 100 + 1e-9;
+    const near = data.errorPct <= state.tolerance * 200 + 1;
+    row.classList.remove("is-correct", "is-close", "is-off");
+    row.classList.add(pass ? "is-correct" : near ? "is-close" : "is-off");
+    const result = row.querySelector(".pred-result");
+    if (!result) return;
+    const sign = data.signedPct >= 0 ? "+" : "";
+    result.innerHTML = `
+      <span>measured <strong>${fmt(data.actual, 2)} m/s</strong></span>
+      <span class="error-badge ${pass ? "is-correct" : near ? "is-close" : "is-off"}">${sign}${fmt(data.signedPct)}%</span>
+      <span>${pass ? `within ±${tolerancePct}%` : `outside ±${tolerancePct}%`}</span>
+    `;
+  }
+
+  function scorePredictions() {
+    let correct = 0;
+    let totalError = 0;
+    let counted = 0;
+    for (const trap of state.traps) {
+      const data = predictionError(trap);
+      if (!data) continue;
+      counted += 1;
+      totalError += data.errorPct;
+      if (data.errorPct <= state.tolerance * 100 + 1e-9) correct += 1;
+    }
+    return {
+      correct,
+      average: counted ? totalError / counted : 0,
+      counted,
+    };
+  }
+
+  function finishTest(token) {
+    if (token !== state.runToken) return;
+    state.running = false;
+    state.hasRun = true;
+    state.cartS = track.length;
+    for (const trap of state.traps) {
+      if (!state.measurements.has(trap.id)) {
+        const actual = state.actuals.get(trap.id);
+        if (Number.isFinite(actual)) state.measurements.set(trap.id, actual);
+      }
+    }
+    renderCart();
+    renderTraps();
+    updateEnergyAtCurrentPosition("End of track");
+    updateToleranceButtons();
+    updateRunButton();
+    updateModeChip();
+
+    const result = scorePredictions();
+    const tolerancePct = Math.round(state.tolerance * 100);
+    dom.resultSummary.hidden = false;
+    dom.scoreValue.textContent = `${result.correct}/5`;
+    dom.scoreCaption.textContent = `within ±${tolerancePct}%`;
+    dom.avgError.textContent = `Average error ${fmt(result.average)}%`;
+    dom.strictNote.textContent = state.tolerance === 0.01 ? "Strict challenge" : "Standard challenge";
+
+    if (result.correct === 5) {
+      dom.scoreTitle.textContent = "Perfect energy accounting";
+      dom.scoreText.textContent = "All five calls landed inside the window. You tracked the height-to-speed trade beautifully.";
+      celebrate();
+    } else if (result.correct >= 4) {
+      dom.scoreTitle.textContent = "Strong result";
+      dom.scoreText.textContent = "One trap slipped outside the window. Check whether you subtracted the trap height from the start height.";
+    } else if (result.correct >= 2) {
+      dom.scoreTitle.textContent = "The model is close";
+      dom.scoreText.textContent = "Recheck the height drop at the traps you missed, then use v = √(v₀² + 2gΔh).";
+    } else {
+      dom.scoreTitle.textContent = "Back to the energy ledger";
+      dom.scoreText.textContent = "Start with the drop from the station to each trap. The car's mass does not change the answer.";
+    }
+
+    // Ensure every row has its measured result, even if a frame was skipped.
+    for (const trap of state.traps) updatePredictionResult(trap);
+    showResultList();
+
+    dom.runHud.hidden = true;
+    updateStatus();
+    hideTip();
+    dom.resultSummary.focus({ preventScroll: true });
+
+    showToast(`Test complete — ${result.correct} of 5 within ±${tolerancePct}%.`, result.correct === 5 ? "" : "warn");
+  }
+
+  function resetAttempt() {
+    state.runToken += 1;
+    state.running = false;
+    state.hasRun = false;
+    state.actuals.clear();
+    state.measurements.clear();
+    state.predictions.clear();
+    state.cartS = 0;
+    dom.runHud.hidden = true;
+    dom.resultSummary.hidden = true;
+    dom.runTestLabel.textContent = "Run the test";
+    dom.runTest.disabled = true;
+    showPredictionForm();
+    removeConfetti();
+    renderPredictions();
+    renderTraps();
+    renderCart();
+    updateEnergyAtStation();
+    updateToleranceButtons();
+    updateRunButton();
+    updateModeChip();
+    updateStatus();
+    dom.predictionList.querySelector("input")?.focus({ preventScroll: true });
+    showToast("Predictions cleared. Use the energy model to try again.");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Step navigation / reset                                            */
+  /* ------------------------------------------------------------------ */
+
+  function abandonResults() {
+    state.runToken += 1;
+    state.running = false;
+    state.hasRun = false;
+    state.actuals.clear();
+    state.measurements.clear();
+    state.predictions.clear();
+    state.cartS = 0;
+    dom.runHud.hidden = true;
+    dom.resultSummary.hidden = true;
+    dom.runTest.disabled = true;
+    dom.runTestLabel.textContent = "Run the test";
+    showPredictionForm();
+    removeConfetti();
+    renderTraps();
+    renderCart();
+    updateEnergyAtStation();
+    updateToleranceButtons();
+  }
+
+  function goToStep(step) {
+    if (state.running) {
+      showToast("Hang tight — the car is still running.");
+      return false;
+    }
+    if (step === 2 && !track.valid) {
+      showToast("Fix the energy check before placing traps.", "error");
+      return false;
+    }
+    if (step === 3 && state.traps.length !== 5) {
+      showToast("Place all five speed traps before making predictions.");
+      return false;
+    }
+
+    if (state.hasRun && step !== 3) abandonResults();
+
+    state.step = step;
+    renderHandles();
+
+    if (step === 1) {
+      state.cartS = 0;
+      renderHandles();
+      renderCart();
+      updateEnergyAtStation();
+    } else if (step === 2) {
+      state.cartS = 0;
+      renderCart();
+      updateEnergyAtStation();
+    } else if (step === 3) {
+      state.cartS = 0;
+      if (!state.hasRun) showPredictionForm();
+      renderPredictions();
+      updateToleranceButtons();
+      renderCart();
+      updateEnergyAtStation();
+      updateRunButton();
+    }
+
+    updateStepUI();
+    updateStatus();
+    hideTip();
+    renderTrapSlots();
+
+    if (step === 2) {
+      const count = state.traps.length;
+      showToast(count === 0
+        ? "Track locked. Click the rail to place a trap."
+        : `${count} trap${count === 1 ? "" : "s"} already placed. Keep going.`);
+      if (window.matchMedia("(max-width: 680px)").matches) {
+        dom.stageWrap.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+    return true;
+  }
+
+  function resetLab() {
+    state.runToken += 1;
+    state.running = false;
+    state.hasRun = false;
+    state.points = DEFAULT_POINTS.map((point) => ({ ...point }));
+    state.launchSpeed = 0;
+    state.tolerance = 0.02;
+    state.traps = [];
+    state.nextTrapId = 1;
+    state.predictions.clear();
+    state.measurements.clear();
+    state.actuals.clear();
+    state.cartS = 0;
+    state.step = 1;
+    state.drag = null;
+
+    dom.runHud.hidden = true;
+    dom.resultSummary.hidden = true;
+    dom.runTest.disabled = true;
+    dom.runTestLabel.textContent = "Run the test";
+    dom.predictionList.innerHTML = "";
+    showPredictionForm();
+    removeConfetti();
+    hideTip();
+
+    track = computeTrack();
+    updateStats();
+    renderScene();
+    renderTrapSlots();
+    updateEnergyAtStation();
+    updateStepUI();
+    updateToleranceButtons();
+    updateRunButton();
+    updateStatus();
+    showToast("Fresh track loaded. Build something fun.");
+  }
+
+  function resetTrackShape() {
+    state.runToken += 1;
+    state.running = false;
+    state.hasRun = false;
+    state.points = DEFAULT_POINTS.map((point) => ({ ...point }));
+    state.traps = [];
+    state.predictions.clear();
+    state.measurements.clear();
+    state.actuals.clear();
+    state.cartS = 0;
+    dom.runHud.hidden = true;
+    dom.resultSummary.hidden = true;
+    dom.predictionList.innerHTML = "";
+    showPredictionForm();
+    removeConfetti();
+    hideTip();
+    track = computeTrack();
+    updateStats();
+    renderScene();
+    renderTrapSlots();
+    updateEnergyAtStation();
+    updateStepUI();
+    updateToleranceButtons();
+    updateRunButton();
+    updateStatus();
+    showToast("Track shape reset.");
+  }
+
+  function tryEditTrack() {
+    if (state.running) return;
+    if (state.hasRun) abandonResults();
+    state.step = 1;
+    state.cartS = 0;
+    renderHandles();
+    renderCart();
+    updateEnergyAtStation();
+    updateStepUI();
+    updateStatus();
+    showToast("Track unlocked. Any node change will clear traps and predictions.");
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Toast / celebration                                                */
+  /* ------------------------------------------------------------------ */
+
+  function showToast(message, variant = "") {
+    clearTimeout(toastTimer);
+    dom.stageToast.textContent = message;
+    dom.stageToast.classList.toggle("is-error", variant === "error");
+    dom.stageToast.classList.toggle("is-warn", variant === "warn");
+    dom.stageToast.classList.add("is-visible");
+    toastTimer = window.setTimeout(() => {
+      dom.stageToast.classList.remove("is-visible");
+    }, 3200);
+  }
+
+  function removeConfetti() {
+    dom.stageWrap.querySelector(".confetti-layer")?.remove();
+  }
+
+  function celebrate() {
+    removeConfetti();
+    const layer = document.createElement("div");
+    layer.className = "confetti-layer";
+    layer.setAttribute("aria-hidden", "true");
+    const colors = ["#e4572e", "#f0b64a", "#147c76", "#ffd9a6", "#17303a"];
+    for (let i = 0; i < 34; i += 1) {
+      const piece = document.createElement("i");
+      piece.style.left = `${12 + Math.random() * 76}%`;
+      piece.style.background = colors[i % colors.length];
+      piece.style.setProperty("--dx", `${(Math.random() - 0.5) * 180}px`);
+      piece.style.setProperty("--rot", `${Math.random() * 540 - 270}deg`);
+      piece.style.animationDelay = `${Math.random() * 0.35}s`;
+      piece.style.animationDuration = `${1.6 + Math.random() * 0.9}s`;
+      layer.appendChild(piece);
+    }
+    dom.stageWrap.appendChild(layer);
+    window.setTimeout(() => layer.remove(), 3000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Event binding                                                      */
+  /* ------------------------------------------------------------------ */
+
+  function bindEvents() {
+    dom.resetLab.addEventListener("click", resetLab);
+    dom.resetTrack.addEventListener("click", resetTrackShape);
+    dom.lockTrack.addEventListener("click", () => goToStep(2));
+    dom.toPredict.addEventListener("click", () => goToStep(3));
+
+    dom.startHeight.addEventListener("input", (event) => {
+      const height = Number(event.target.value);
+      state.points[0].y = GROUND_Y - height * PXM;
+      handleTrackSliderChange();
+    });
+
+    dom.launchSpeed.addEventListener("input", (event) => {
+      state.launchSpeed = Number(event.target.value);
+      handleTrackSliderChange();
+    });
+
+    for (const button of dom.stepButtons) {
+      button.addEventListener("click", () => goToStep(Number(button.dataset.step)));
+    }
+
+    dom.trapSlots.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-remove-trap]");
+      if (!button) return;
+      removeTrap(Number(button.dataset.removeTrap));
+    });
+
+    dom.clearTraps.addEventListener("click", () => {
+      if (state.running) return;
+      if (!state.traps.length) {
+        showToast("No traps to clear.");
+        return;
+      }
+      state.traps = [];
+      state.predictions.clear();
+      state.measurements.clear();
+      state.actuals.clear();
+      state.hasRun = false;
+      dom.resultSummary.hidden = true;
+      renderTrapSlots();
+      renderTraps();
+      updateStepUI();
+      updateStatus();
+      showToast("All traps cleared.");
+    });
+
+    dom.runTest.addEventListener("click", startTest);
+    dom.tryAgain.addEventListener("click", resetAttempt);
+    dom.editTrack.addEventListener("click", tryEditTrack);
+
+    dom.predictionList.addEventListener("input", (event) => {
+      const input = event.target.closest("input[data-pred-id]");
+      if (!input) return;
+      const id = Number(input.dataset.predId);
+      state.predictions.set(id, input.value);
+      updateRunButton();
+      updateStatus();
+    });
+
+    for (const button of dom.toleranceButtons) {
+      button.addEventListener("click", () => {
+        if (state.running || state.hasRun) return;
+        state.tolerance = Number(button.dataset.tolerance);
+        updateToleranceButtons();
+        if (state.step === 3 && state.hasRun) {
+          for (const trap of state.traps) updatePredictionResult(trap);
+        }
+      });
+    }
+
+    dom.svg.addEventListener("pointerdown", onPointerDown);
+    dom.svg.addEventListener("pointermove", onPointerMove);
+    dom.svg.addEventListener("pointerleave", hideTip);
+    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
+
+    dom.handleLayer.addEventListener("keydown", (event) => {
+      if (state.step !== 1) return;
+      const knot = event.target.closest(".knot");
+      if (!knot) return;
+      const index = Number(knot.dataset.index);
+      const amount = event.shiftKey ? 9 : 3;
+      let dx = 0;
+      let dy = 0;
+      if (event.key === "ArrowLeft") dx = -amount;
+      else if (event.key === "ArrowRight") dx = amount;
+      else if (event.key === "ArrowUp") dy = -amount;
+      else if (event.key === "ArrowDown") dy = amount;
+      else return;
+      event.preventDefault();
+      const point = state.points[index];
+      movePoint(index, point.x + dx, point.y + dy);
+      dom.handleLayer.querySelector(`[data-index="${index}"]`)?.focus();
+    });
+
+    dom.trapLayer.addEventListener("keydown", (event) => {
+      if (state.step !== 2) return;
+      const marker = event.target.closest(".trap-marker");
+      if (!marker) return;
+      const id = Number(marker.dataset.trapId);
+      const trap = state.traps.find((item) => item.id === id);
+      if (!trap) return;
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        removeTrap(id);
+        return;
+      }
+      let delta = 0;
+      if (event.key === "ArrowLeft") delta = -1.2;
+      else if (event.key === "ArrowRight") delta = 1.2;
+      else return;
+      event.preventDefault();
+      const candidate = sampleAtS(trap.s + delta);
+      const check = validateTrapSample(candidate, id);
+      if (!check.ok) {
+        showToast(check.message, "error");
+        return;
+      }
+      trap.s = candidate.s;
+      state.traps.sort((a, b) => a.s - b.s);
+      state.predictions.clear();
+      state.measurements.clear();
+      state.actuals.clear();
+      state.hasRun = false;
+      dom.resultSummary.hidden = true;
+      renderTrapSlots();
+      renderTraps();
+      updateStatus();
+      dom.trapLayer.querySelector(`[data-trap-id="${id}"]`)?.focus();
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Boot                                                               */
+  /* ------------------------------------------------------------------ */
+
+  function init() {
+    bindEvents();
+    track = computeTrack();
+    updateStats();
+    renderScene();
+    renderTrapSlots();
+    updateEnergyAtStation();
+    updateToleranceButtons();
+    updateRunButton();
+    updateStepUI();
+    updateStatus();
+  }
+
+  init();
+})();
+  </script>
+</body>
+</html>
