@@ -1,0 +1,5659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive, offline guide to the Hardy–Littlewood circle method: integral around a circle, peaks at rational angles, and coefficients you can recover.">
+  <meta name="theme-color" content="#070910">
+  <title>Circle Method Lab — Find the peaks. Recover the arithmetic.</title>
+  <style>
+/* ==========================================================================
+   Circle Method Lab — styles
+   A dark, quiet observatory for a loud idea.
+   ========================================================================== */
+
+:root {
+  --bg: #070910;
+  --bg-deep: #05070d;
+  --bg-raised: #0b0f1a;
+  --surface: rgba(17, 22, 37, 0.78);
+  --surface-strong: #111726;
+  --surface-soft: rgba(8, 12, 21, 0.62);
+  --line: rgba(226, 231, 255, 0.11);
+  --line-soft: rgba(226, 231, 255, 0.065);
+  --line-warm: rgba(255, 196, 107, 0.24);
+  --text: #f3efe4;
+  --text-soft: #d6d3ca;
+  --muted: #a9afc0;
+  --dim: #7e859c;
+  --gold: #ffc46b;
+  --gold-bright: #ffe1a8;
+  --gold-deep: #c98c3c;
+  --coral: #ff8f8f;
+  --cyan: #70e3e8;
+  --violet: #b3a2ff;
+  --green: #9be8a3;
+  --danger: #ff9c9c;
+  --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, "URW Palladio L", Georgia, serif;
+  --sans: "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --radius: 18px;
+  --radius-sm: 12px;
+  --maxw: 1180px;
+  --header-h: 72px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text);
+  background:
+    radial-gradient(1100px 760px at 88% -8%, rgba(255, 178, 80, 0.10), transparent 62%),
+    radial-gradient(900px 700px at 4% 26%, rgba(112, 227, 232, 0.055), transparent 62%),
+    radial-gradient(1000px 900px at 50% 112%, rgba(160, 120, 255, 0.06), transparent 64%),
+    var(--bg);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.014) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.014) 1px, transparent 1px);
+  background-size: 86px 86px;
+  mask-image: radial-gradient(circle at 50% 28%, black, transparent 78%);
+  -webkit-mask-image: radial-gradient(circle at 50% 28%, black, transparent 78%);
+}
+
+::selection {
+  color: #11131b;
+  background: var(--gold);
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+}
+
+h1,
+h2,
+h3,
+p,
+blockquote {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+code,
+kbd {
+  font-family: var(--mono);
+}
+
+sub,
+sup {
+  line-height: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  padding: 10px 16px;
+  color: #10131c;
+  background: var(--gold);
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 160ms ease;
+}
+
+.skip-link:focus {
+  top: 14px;
+}
+
+/* ==========================================================================
+   Header
+   ========================================================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--header-h);
+  background: rgba(7, 9, 16, 0.74);
+  border-bottom: 1px solid var(--line-soft);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: min(100%, var(--maxw));
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--text);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--gold);
+}
+
+.brand-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.brand-text strong {
+  font-weight: 600;
+}
+
+.brand-text em {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.site-nav a {
+  position: relative;
+  padding: 8px 13px;
+  color: var(--muted);
+  border-radius: 9px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  transition: color 160ms ease, background 160ms ease;
+}
+
+.site-nav a:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.site-nav .nav-cta {
+  margin-left: 8px;
+  padding: 9px 16px;
+  color: #14131a;
+  background: var(--gold);
+  border-radius: 999px;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.site-nav .nav-cta:hover {
+  color: #14131a;
+  background: var(--gold-bright);
+  transform: translateY(-1px);
+}
+
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 42px;
+  height: 42px;
+  padding: 0 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  cursor: pointer;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 1.5px;
+  background: var(--text);
+  border-radius: 2px;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(1) {
+  transform: translateY(6.5px) rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(2) {
+  opacity: 0;
+}
+
+.menu-toggle[aria-expanded="true"] span:nth-child(3) {
+  transform: translateY(-6.5px) rotate(-45deg);
+}
+
+/* ==========================================================================
+   Shared typography and components
+   ========================================================================== */
+
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  color: var(--gold);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.kicker::before {
+  content: "";
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.hero h1 em,
+.section-head h2 em {
+  color: var(--gold);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 13px 22px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  color: #16131a;
+  background: linear-gradient(135deg, var(--gold-bright), var(--gold));
+  box-shadow: 0 10px 30px rgba(255, 181, 80, 0.17);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #fff0cd, var(--gold-bright));
+  box-shadow: 0 14px 36px rgba(255, 181, 80, 0.24);
+}
+
+.btn-ghost {
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.025);
+  border-color: var(--line);
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.055);
+  border-color: rgba(255, 255, 255, 0.2);
+}
+
+.btn-small {
+  min-height: 40px;
+  padding: 9px 20px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+.section {
+  scroll-margin-top: calc(var(--header-h) + 8px);
+  width: min(100%, var(--maxw));
+  margin: 0 auto;
+  padding: 94px 28px 20px;
+}
+
+.section + .section {
+  margin-top: 34px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.section-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 12px 56px;
+  align-items: end;
+  margin-bottom: 40px;
+}
+
+.section-head .kicker {
+  grid-column: 1 / -1;
+  margin-bottom: 8px;
+}
+
+.section-head h2 {
+  grid-column: 1;
+  margin: 0;
+  font-size: clamp(2.55rem, 5vw, 4.3rem);
+  line-height: 0.99;
+}
+
+.section-head > p:last-child {
+  grid-column: 2;
+  align-self: end;
+  max-width: 52ch;
+  margin: 0 0 5px;
+  color: var(--muted);
+  font-size: 0.98rem;
+  line-height: 1.75;
+}
+
+.polar-wrap,
+.coast-wrap {
+  height: 322px;
+}
+
+.comet-wrap {
+  height: 302px;
+}
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.chart-wrap canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#gb-comet {
+  cursor: crosshair;
+}
+
+.readout-eyebrow,
+.formula-eyebrow,
+.expression-label {
+  margin: 0 0 8px;
+  color: var(--dim);
+  font-size: 0.67rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.hint {
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 40px;
+  align-items: center;
+  width: min(100%, var(--maxw));
+  min-height: min(760px, calc(100vh - var(--header-h)));
+  margin: 0 auto;
+  padding: 78px 28px 88px;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.hero h1 {
+  max-width: 12ch;
+  margin: 0 0 26px;
+  font-size: clamp(3.35rem, 6.8vw, 6.15rem);
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+}
+
+.hero-lede {
+  max-width: 53ch;
+  margin-bottom: 32px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.25vw, 1.12rem);
+  line-height: 1.78;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 44px;
+}
+
+.hero-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 590px;
+  border-top: 1px solid var(--line);
+}
+
+.hero-meta div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 17px 16px 0 0;
+}
+
+.hero-meta div + div {
+  padding-left: 18px;
+  border-left: 1px solid var(--line-soft);
+}
+
+.hero-meta strong {
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: 1.13rem;
+  font-weight: 500;
+}
+
+.hero-meta span {
+  color: var(--dim);
+  font-size: 0.73rem;
+  line-height: 1.45;
+}
+
+.hero-visual {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 18px 16px;
+}
+
+.orb-shell {
+  position: relative;
+  width: min(100%, 520px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 196, 107, 0.19);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 196, 107, 0.075), transparent 58%),
+    radial-gradient(circle at 50% 50%, #0d1220, #080b13 72%);
+  box-shadow:
+    0 0 0 10px rgba(255, 255, 255, 0.014),
+    0 0 0 24px rgba(255, 255, 255, 0.009),
+    0 36px 110px rgba(0, 0, 0, 0.5),
+    0 0 85px rgba(255, 184, 86, 0.075),
+    inset 0 0 70px rgba(112, 227, 232, 0.035);
+}
+
+.orb-shell::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  z-index: 0;
+  border: 1px dashed rgba(112, 227, 232, 0.12);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.orb-shell canvas {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.orb-chip {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 14px;
+  color: var(--text-soft);
+  background: rgba(9, 12, 21, 0.84);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.orb-chip-top {
+  top: 8%;
+  right: -3%;
+}
+
+.orb-chip-bottom {
+  bottom: 7%;
+  left: -4%;
+  color: var(--dim);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0;
+}
+
+.chip-sep {
+  color: var(--dim);
+}
+
+.swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.swatch.gold {
+  color: var(--gold);
+  background: var(--gold);
+}
+
+.swatch.coral {
+  color: var(--coral);
+  background: var(--coral);
+}
+
+.swatch.cyan {
+  color: var(--cyan);
+  background: var(--cyan);
+}
+
+.swatch.violet {
+  color: var(--violet);
+  background: var(--violet);
+}
+
+/* ==========================================================================
+   Method
+   ========================================================================== */
+
+.method-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+.formula-card {
+  position: relative;
+  overflow: hidden;
+  padding: 34px 32px 28px;
+  background:
+    linear-gradient(145deg, rgba(255, 196, 107, 0.075), transparent 45%),
+    linear-gradient(180deg, rgba(16, 21, 35, 0.94), rgba(10, 13, 22, 0.94));
+  border: 1px solid var(--line-warm);
+  border-radius: 22px;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.23);
+}
+
+.formula-card::after {
+  content: "";
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 270px;
+  height: 270px;
+  background: radial-gradient(circle, rgba(255, 196, 107, 0.10), transparent 68%);
+  pointer-events: none;
+}
+
+.formula {
+  position: relative;
+  z-index: 1;
+  margin: 16px 0 24px;
+  color: var(--text);
+  font-family: "Cambria Math", "Latin Modern Math", var(--serif);
+  font-size: clamp(1.12rem, 2.1vw, 1.7rem);
+  line-height: 1.6;
+}
+
+.math-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.4em;
+  min-height: 2.6em;
+}
+
+.math-line + .math-line {
+  margin-top: 8px;
+}
+
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.4em;
+  margin: 0 0.14em;
+  vertical-align: middle;
+  font-size: 0.86em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.frac .num {
+  width: 100%;
+  padding: 0 0.22em 0.17em;
+  text-align: center;
+  border-bottom: 1px solid currentColor;
+}
+
+.frac .den {
+  width: 100%;
+  padding: 0.16em 0.22em 0;
+  text-align: center;
+}
+
+.integral {
+  color: var(--gold-bright);
+  font-size: 1.16em;
+  line-height: 1;
+}
+
+.integral sub,
+.integral sup {
+  font-size: 0.56em;
+}
+
+.formula-caption {
+  position: relative;
+  z-index: 1;
+  max-width: 68ch;
+  margin: 0;
+  padding-top: 20px;
+  color: var(--muted);
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.86rem;
+  line-height: 1.75;
+}
+
+.method-aside {
+  padding: 32px 28px;
+  background: rgba(10, 14, 24, 0.58);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+}
+
+.method-aside .kicker {
+  margin-bottom: 14px;
+  color: var(--cyan);
+}
+
+.method-aside p:not(.kicker):not(.aside-note) {
+  color: var(--text-soft);
+  font-size: 0.91rem;
+  line-height: 1.75;
+}
+
+.mini-formula {
+  margin: 20px 0;
+  padding: 17px 16px;
+  color: var(--gold-bright);
+  background: rgba(255, 196, 107, 0.045);
+  border: 1px solid rgba(255, 196, 107, 0.13);
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.aside-note {
+  margin: 22px 0 0;
+  padding-top: 18px;
+  color: var(--dim);
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.79rem;
+  line-height: 1.7;
+}
+
+.moves {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.move-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 238px;
+  padding: 25px 23px 22px;
+  background: rgba(11, 15, 26, 0.66);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  transition: border-color 180ms ease, transform 180ms ease, background 180ms ease;
+}
+
+.move-card:hover {
+  transform: translateY(-3px);
+  background: rgba(15, 20, 34, 0.8);
+  border-color: rgba(255, 196, 107, 0.23);
+}
+
+.move-num {
+  display: inline-block;
+  margin-bottom: 20px;
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.move-card h3 {
+  margin-bottom: 10px;
+  font-size: 1.35rem;
+  line-height: 1.15;
+}
+
+.move-card p {
+  margin-bottom: 18px;
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.7;
+}
+
+.move-tag {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 5px 10px;
+  color: var(--dim);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.66rem;
+}
+
+.map-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  gap: 32px;
+  align-items: center;
+  margin-top: 20px;
+  padding: 30px 32px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(112, 227, 232, 0.06), transparent 38%),
+    rgba(9, 13, 22, 0.66);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.guide-copy h3 {
+  margin-bottom: 10px;
+  font-size: 1.55rem;
+}
+
+.guide-copy p:last-child {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+.legend-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 20px;
+  padding: 20px;
+  background: rgba(5, 8, 14, 0.4);
+  border: 1px solid var(--line-soft);
+  border-radius: 14px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 0.77rem;
+  white-space: nowrap;
+}
+
+.legend-item strong {
+  margin-right: 3px;
+  color: var(--text-soft);
+  font-weight: 600;
+}
+
+.legend-foot {
+  grid-column: 1 / -1;
+  margin: 3px 0 0;
+  padding-top: 13px;
+  color: var(--dim);
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.73rem;
+  line-height: 1.6;
+}
+
+/* ==========================================================================
+   Lab cards and charts
+   ========================================================================== */
+
+.lab-card,
+.builder-card {
+  padding: 28px;
+  background:
+    linear-gradient(155deg, rgba(21, 27, 45, 0.76), rgba(9, 12, 21, 0.9) 58%);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 30px 85px rgba(0, 0, 0, 0.23);
+}
+
+.lab-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.lab-kicker {
+  margin: 0 0 6px;
+  color: var(--cyan);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.lab-top h3 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.4vw, 1.9rem);
+  line-height: 1.1;
+}
+
+.expr-chip {
+  max-width: 56%;
+  padding: 9px 13px;
+  color: var(--gold-bright);
+  background: rgba(7, 10, 17, 0.62);
+  border: 1px solid rgba(255, 196, 107, 0.14);
+  border-radius: 12px;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.lab-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 248px;
+  gap: 16px;
+  align-items: stretch;
+  margin-top: 22px;
+}
+
+.chart-block {
+  min-width: 0;
+  padding: 12px 13px 10px;
+  background: rgba(5, 8, 15, 0.54);
+  border: 1px solid var(--line-soft);
+  border-radius: 15px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 1px 3px 3px;
+  color: var(--dim);
+  font-size: 0.63rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.chart-sub {
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-align: right;
+  text-transform: none;
+}
+
+.control-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 18px;
+  background: rgba(5, 8, 14, 0.58);
+  border: 1px solid var(--line-soft);
+  border-radius: 15px;
+}
+
+.slider-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.slider-label output {
+  color: var(--gold-bright);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.slider {
+  --fill: 50%;
+  display: block;
+  width: 100%;
+  height: 22px;
+  margin: 1px 0 5px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  accent-color: var(--gold);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold) var(--fill), rgba(255, 255, 255, 0.13) var(--fill), rgba(255, 255, 255, 0.13) 100%);
+  border-radius: 999px;
+}
+
+.slider::-moz-range-track {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.13);
+  border-radius: 999px;
+}
+
+.slider::-moz-range-progress {
+  height: 4px;
+  background: var(--gold);
+  border-radius: 999px;
+}
+
+.slider::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  margin-top: -5.5px;
+  background: var(--gold-bright);
+  border: 2px solid #11131b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 196, 107, 0.7), 0 0 15px rgba(255, 196, 107, 0.45);
+  -webkit-appearance: none;
+  appearance: none;
+  transition: transform 130ms ease;
+}
+
+.slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  background: var(--gold-bright);
+  border: 2px solid #11131b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(255, 196, 107, 0.7), 0 0 15px rgba(255, 196, 107, 0.45);
+}
+
+.slider:hover::-webkit-slider-thumb,
+.slider:active::-webkit-slider-thumb {
+  transform: scale(1.14);
+}
+
+.slider:focus-visible {
+  outline-offset: 2px;
+}
+
+.readout {
+  margin-top: auto;
+  padding-top: 15px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.readout-value {
+  margin: 2px 0 7px;
+  color: var(--gold-bright);
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 2.5vw, 2.35rem);
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.readout-sub {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.readout-sub span:last-child {
+  color: var(--dim);
+}
+
+.readout-bar {
+  padding-top: 9px;
+  color: var(--dim);
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+.readout-bar strong {
+  margin-right: 4px;
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 0.76rem;
+}
+
+/* deep dives */
+
+.deep-dive {
+  margin-top: 20px;
+  background: rgba(10, 14, 24, 0.54);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+
+.deep-dive summary {
+  position: relative;
+  padding: 17px 48px 17px 20px;
+  color: var(--text-soft);
+  font-size: 0.81rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+.deep-dive summary::-webkit-details-marker {
+  display: none;
+}
+
+.deep-dive summary::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  right: 20px;
+  color: var(--gold);
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 400;
+  transform: translateY(-50%);
+  transition: transform 180ms ease;
+}
+
+.deep-dive[open] summary::after {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.deep-dive summary:hover {
+  color: var(--text);
+}
+
+.deep-dive-body {
+  padding: 0 22px 22px;
+  color: var(--muted);
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.86rem;
+  line-height: 1.78;
+}
+
+.deep-dive-body p {
+  margin: 16px 0;
+}
+
+.deep-dive-body strong {
+  color: var(--text-soft);
+}
+
+.deep-dive-body code {
+  padding: 0.12em 0.38em;
+  color: var(--gold-bright);
+  background: rgba(255, 196, 107, 0.06);
+  border: 1px solid rgba(255, 196, 107, 0.1);
+  border-radius: 5px;
+  font-size: 0.83em;
+}
+
+.equation {
+  margin: 19px 0;
+  padding: 16px 18px;
+  color: var(--gold-bright);
+  background: rgba(255, 196, 107, 0.035);
+  border-left: 2px solid rgba(255, 196, 107, 0.46);
+  border-radius: 0 10px 10px 0;
+  font-family: var(--serif);
+  font-size: clamp(1rem, 1.5vw, 1.13rem);
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+/* segmented control */
+
+.seg-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 22px 0 0;
+  padding: 4px;
+  background: rgba(5, 8, 15, 0.62);
+  border: 1px solid var(--line-soft);
+  border-radius: 13px;
+}
+
+.seg-btn {
+  padding: 9px 15px;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  font-size: 0.79rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color 160ms ease, background 160ms ease, border-color 160ms ease;
+}
+
+.seg-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.seg-btn.is-active {
+  color: #15131a;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.seg-note {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  color: var(--dim);
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  line-height: 1.45;
+  vertical-align: 1px;
+}
+
+.seg-btn.is-active .seg-note {
+  color: rgba(21, 19, 26, 0.65);
+}
+
+/* ==========================================================================
+   Goldbach lab
+   ========================================================================== */
+
+.gb-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+  margin: 22px 0 16px;
+  padding: 18px 20px;
+  background: rgba(5, 8, 14, 0.46);
+  border: 1px solid var(--line-soft);
+  border-radius: 15px;
+}
+
+.gb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
+}
+
+.gb-readout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.gb-pair-panel {
+  min-width: 0;
+  padding: 19px 20px;
+  background: rgba(5, 8, 14, 0.52);
+  border: 1px solid var(--line-soft);
+  border-radius: 15px;
+}
+
+.gb-pair-panel .readout-value {
+  margin-bottom: 4px;
+}
+
+.pair-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 15px;
+}
+
+.pair-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 9px;
+  color: var(--gold-bright);
+  background: rgba(255, 196, 107, 0.055);
+  border: 1px solid rgba(255, 196, 107, 0.15);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.pair-chip i {
+  color: var(--dim);
+  font-style: normal;
+}
+
+.gb-note {
+  min-width: 0;
+  padding: 19px 20px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(112, 227, 232, 0.06), transparent 48%),
+    rgba(5, 8, 14, 0.36);
+  border: 1px solid var(--line-soft);
+  border-radius: 15px;
+}
+
+.gb-note .aside-note {
+  margin-top: 0;
+  padding-top: 0;
+  color: var(--muted);
+  border-top: 0;
+  font-size: 0.81rem;
+}
+
+.gb-note .hint {
+  margin-top: 15px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+
+.gb-grid .chart-wrap {
+  height: 292px;
+}
+
+.gb-grid .polar-wrap {
+  height: 292px;
+}
+
+/* ==========================================================================
+   Caveats
+   ========================================================================== */
+
+.caveat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.caveat-card {
+  position: relative;
+  padding: 27px 27px 25px;
+  background: rgba(11, 15, 26, 0.62);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.caveat-index {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin-bottom: 18px;
+  color: var(--gold);
+  background: rgba(255, 196, 107, 0.055);
+  border: 1px solid rgba(255, 196, 107, 0.17);
+  border-radius: 50%;
+  font-family: var(--serif);
+  font-size: 0.74rem;
+  font-style: italic;
+}
+
+.caveat-card h3 {
+  margin-bottom: 10px;
+  font-size: 1.4rem;
+  line-height: 1.2;
+}
+
+.caveat-card p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+  line-height: 1.72;
+}
+
+.pull-quote {
+  margin: 38px auto 0;
+  padding: 0 0 0 30px;
+  max-width: 860px;
+  color: var(--text-soft);
+  border-left: 2px solid var(--gold);
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.7vw, 2rem);
+  font-style: italic;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+/* ==========================================================================
+   Custom builder
+   ========================================================================== */
+
+.builder-card {
+  margin-top: 0;
+}
+
+.expression-form {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.expression-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 6px 5px 16px;
+  background: rgba(4, 7, 13, 0.78);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.expression-row:focus-within {
+  border-color: rgba(255, 196, 107, 0.5);
+  box-shadow: 0 0 0 3px rgba(255, 196, 107, 0.07);
+}
+
+.expression-prefix {
+  flex: 0 0 auto;
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 1.04rem;
+  font-style: italic;
+  white-space: nowrap;
+}
+
+.expression-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding: 13px 8px;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-family: var(--mono);
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+
+.expression-input::placeholder {
+  color: var(--dim);
+}
+
+.expression-row .btn {
+  flex: 0 0 auto;
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 13px;
+}
+
+.preset-label {
+  margin-right: 2px;
+  color: var(--dim);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.preset-chip {
+  padding: 6px 11px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease;
+}
+
+.preset-chip:hover {
+  color: var(--text);
+  border-color: rgba(255, 255, 255, 0.19);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.preset-chip.is-active {
+  color: var(--gold-bright);
+  background: rgba(255, 196, 107, 0.075);
+  border-color: rgba(255, 196, 107, 0.32);
+}
+
+.field-hint {
+  margin: 13px 0 0;
+  color: var(--dim);
+  font-size: 0.75rem;
+  line-height: 1.65;
+}
+
+.field-hint code {
+  color: var(--gold-bright);
+  font-size: 0.9em;
+}
+
+.form-error {
+  margin-top: 13px;
+  padding: 11px 14px;
+  color: #ffd3d3;
+  background: rgba(255, 109, 109, 0.075);
+  border: 1px solid rgba(255, 126, 126, 0.28);
+  border-radius: 10px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+.warning {
+  margin-top: 18px;
+  padding: 12px 15px;
+  color: #ffe4b3;
+  background: rgba(255, 177, 86, 0.065);
+  border: 1px solid rgba(255, 177, 86, 0.24);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 10px 10px 0;
+  font-size: 0.79rem;
+  line-height: 1.65;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.custom-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px 28px;
+  align-items: center;
+  padding: 20px 0 6px;
+}
+
+.sample-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  justify-self: end;
+  padding: 9px 13px;
+  color: var(--muted);
+  background: rgba(5, 8, 14, 0.45);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.pulse-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  background: var(--cyan);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(112, 227, 232, 0.11);
+  animation: pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(112, 227, 232, 0.10); opacity: 0.72; }
+  50% { box-shadow: 0 0 0 6px rgba(112, 227, 232, 0.045); opacity: 1; }
+}
+
+.custom-grid {
+  margin-top: 8px;
+}
+
+.custom-panel {
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+.custom-coefficient {
+  font-size: clamp(1.65rem, 2.35vw, 2.2rem);
+}
+
+.custom-panel .readout-sub {
+  margin-bottom: 8px;
+}
+
+.custom-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 10px;
+  color: var(--dim);
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.71rem;
+  line-height: 1.45;
+}
+
+.custom-stat strong {
+  color: var(--text-soft);
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  font-weight: 500;
+  text-align: right;
+}
+
+.ledger-panel {
+  margin-top: 16px;
+  padding: 20px;
+  background: rgba(5, 8, 14, 0.42);
+  border: 1px solid var(--line-soft);
+  border-radius: 15px;
+}
+
+.ledger-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.ledger-head .readout-eyebrow {
+  margin-bottom: 5px;
+}
+
+.ledger-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+.ledger-head .hint {
+  margin: 0 0 2px;
+  text-align: right;
+}
+
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 7px;
+}
+
+.ledger-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 10px;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.022);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  font-family: var(--mono);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.ledger-btn:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.19);
+  transform: translateY(-1px);
+}
+
+.ledger-btn.is-active {
+  color: #17141a;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.ledger-index {
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  opacity: 0.72;
+}
+
+.ledger-value {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger-btn.is-active .ledger-index {
+  opacity: 0.65;
+}
+
+.ledger-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.78rem;
+}
+
+.syntax-help {
+  margin-top: 18px;
+}
+
+.syntax-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.syntax-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 11px 13px;
+  background: rgba(4, 7, 13, 0.45);
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+}
+
+.syntax-grid code {
+  align-self: flex-start;
+  padding: 0;
+  color: var(--gold-bright);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.syntax-grid span {
+  color: var(--dim);
+  font-size: 0.7rem;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+
+.site-footer {
+  margin-top: 100px;
+  padding: 56px 28px 24px;
+  background:
+    linear-gradient(180deg, transparent, rgba(4, 7, 13, 0.74) 30%);
+  border-top: 1px solid var(--line-soft);
+}
+
+.footer-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 55px;
+  width: min(100%, var(--maxw));
+  margin: 0 auto;
+}
+
+.footer-brand .brand {
+  margin-bottom: 15px;
+}
+
+.footer-brand p {
+  max-width: 42ch;
+  margin: 0;
+  color: var(--dim);
+  font-size: 0.78rem;
+  line-height: 1.7;
+}
+
+.footer-refs .kicker {
+  margin-bottom: 12px;
+}
+
+.footer-refs ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footer-refs li {
+  padding: 8px 0;
+  color: var(--dim);
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.footer-refs li:first-child {
+  padding-top: 0;
+}
+
+.footer-refs li:last-child {
+  border-bottom: 0;
+}
+
+.footer-base {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: min(100%, var(--maxw));
+  margin: 32px auto 0;
+  padding-top: 20px;
+  color: var(--dim);
+  border-top: 1px solid var(--line-soft);
+  font-family: var(--mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.01em;
+}
+
+.noscript {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 100;
+  padding: 14px 18px;
+  color: #ffe4b3;
+  background: #23180d;
+  border: 1px solid rgba(255, 196, 107, 0.35);
+  border-radius: 12px;
+  font-size: 0.82rem;
+  text-align: center;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (max-width: 1080px) {
+  .hero {
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    gap: 22px;
+  }
+
+  .orb-chip-top {
+    right: 0;
+  }
+
+  .orb-chip-bottom {
+    left: 0;
+  }
+
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .lab-grid > .control-panel {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    align-items: start;
+    gap: 8px 20px;
+  }
+
+  .lab-grid > .control-panel .readout {
+    grid-column: 2 / -1;
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    gap: 4px 14px;
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 18px;
+    border-top: 0;
+    border-left: 1px solid var(--line-soft);
+  }
+
+  .lab-grid > .control-panel .readout .readout-eyebrow {
+    grid-column: 1 / -1;
+  }
+
+  .lab-grid > .control-panel .readout .readout-value {
+    margin: 0;
+  }
+
+  .lab-grid > .control-panel .readout .readout-sub {
+    margin: 0;
+  }
+
+  .lab-grid > .control-panel .readout .readout-bar {
+    grid-column: 1 / -1;
+  }
+
+  .lab-grid > .control-panel > .slider-label,
+  .lab-grid > .control-panel > .slider,
+  .lab-grid > .control-panel > .hint {
+    grid-column: 1;
+  }
+
+  .lab-grid > .control-panel > .hint {
+    grid-column: 1 / -1;
+  }
+
+  .custom-panel {
+    display: flex !important;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 22px;
+  }
+
+  .custom-panel .readout-eyebrow,
+  .custom-panel .readout-sub {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
+  .custom-panel .readout-value {
+    margin-right: 10px;
+  }
+
+  .custom-panel .custom-stat {
+    flex: 1 1 170px;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+@media (max-width: 940px) {
+  .site-nav {
+    position: absolute;
+    top: calc(100% + 1px);
+    right: 18px;
+    left: 18px;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 3px;
+    padding: 10px;
+    background: #090c15;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .site-nav.is-open {
+    display: flex;
+  }
+
+  .site-nav a {
+    padding: 12px 14px;
+  }
+
+  .site-nav .nav-cta {
+    margin: 5px 0 0;
+    text-align: center;
+  }
+
+  .menu-toggle {
+    display: flex;
+  }
+
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 62px;
+    padding-bottom: 58px;
+  }
+
+  .hero h1 {
+    max-width: 13ch;
+    font-size: clamp(3.1rem, 10vw, 5.2rem);
+  }
+
+  .hero-visual {
+    order: 2;
+    width: min(100%, 540px);
+    margin: 8px auto 0;
+  }
+
+  .section-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    margin-bottom: 32px;
+  }
+
+  .section-head > p:last-child {
+    grid-column: 1;
+    max-width: 66ch;
+  }
+
+  .method-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .gb-grid,
+  .gb-readout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gb-pair-panel,
+  .gb-note {
+    padding: 17px 18px;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --header-h: 64px;
+  }
+
+  .header-inner {
+    padding: 0 18px;
+  }
+
+  .hero,
+  .section {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
+  .hero {
+    padding-top: 48px;
+    padding-bottom: 43px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.85rem, 14vw, 4.35rem);
+  }
+
+  .hero-meta {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+
+  .hero-meta div {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 11px;
+    padding: 11px 0;
+    border-top: 0;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .hero-meta div + div {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .hero-meta div:last-child {
+    border-bottom: 0;
+  }
+
+  .hero-meta strong {
+    flex: 0 0 auto;
+    min-width: 96px;
+    font-size: 1rem;
+  }
+
+  .orb-chip {
+    padding: 7px 11px;
+    font-size: 0.64rem;
+  }
+
+  .orb-chip-top {
+    top: 3%;
+    right: 1%;
+  }
+
+  .orb-chip-bottom {
+    bottom: 2%;
+    left: 1%;
+  }
+
+  .section {
+    padding-top: 67px;
+    padding-bottom: 8px;
+  }
+
+  .section + .section {
+    margin-top: 22px;
+  }
+
+  .section-head h2 {
+    font-size: clamp(2.35rem, 11.5vw, 3.35rem);
+  }
+
+  .formula-card {
+    padding: 26px 20px 22px;
+  }
+
+  .method-aside {
+    padding: 25px 21px;
+  }
+
+  .moves {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .move-card {
+    min-height: 0;
+  }
+
+  .map-guide {
+    padding: 24px 21px;
+  }
+
+  .lab-card,
+  .builder-card {
+    padding: 18px;
+    border-radius: 19px;
+  }
+
+  .lab-top {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .expr-chip {
+    max-width: 100%;
+  }
+
+  .lab-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lab-grid > .control-panel {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .lab-grid > .control-panel .readout {
+    display: block;
+    margin-top: 8px;
+    padding-top: 14px;
+    padding-left: 0;
+    border-top: 1px solid var(--line-soft);
+    border-left: 0;
+  }
+
+  .lab-grid > .control-panel .readout .readout-value {
+    margin-bottom: 6px;
+  }
+
+  .lab-grid > .control-panel .readout .readout-bar {
+    padding-top: 9px;
+  }
+
+  .custom-panel {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .custom-panel .readout-eyebrow,
+  .custom-panel .readout-sub {
+    flex-basis: auto;
+  }
+
+  .custom-panel .custom-stat {
+    flex-basis: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .polar-wrap,
+  .coast-wrap {
+    height: 285px;
+  }
+
+  .comet-wrap,
+  .gb-grid .chart-wrap,
+  .gb-grid .polar-wrap {
+    height: 260px;
+  }
+
+  .gb-controls {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+
+  .caveat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .caveat-card {
+    padding: 22px 21px;
+  }
+
+  .pull-quote {
+    margin-top: 29px;
+    padding-left: 20px;
+    font-size: clamp(1.2rem, 6.3vw, 1.65rem);
+  }
+
+  .expression-row {
+    flex-wrap: wrap;
+    padding: 10px 10px 10px 14px;
+  }
+
+  .expression-prefix {
+    width: 100%;
+    padding: 2px 0 0;
+  }
+
+  .expression-input {
+    flex-basis: calc(100% - 82px);
+    padding: 9px 2px;
+  }
+
+  .expression-row .btn {
+    flex: 0 0 auto;
+  }
+
+  .custom-controls {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding-top: 17px;
+  }
+
+  .sample-badge {
+    justify-self: start;
+    white-space: normal;
+  }
+
+  .ledger-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .ledger-head .hint {
+    text-align: left;
+  }
+
+  .ledger {
+    grid-template-columns: repeat(auto-fit, minmax(57px, 1fr));
+  }
+
+  .syntax-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .deep-dive-body {
+    padding: 0 17px 19px;
+  }
+
+  .eq,
+  .equation {
+    padding-right: 13px;
+    padding-left: 13px;
+  }
+
+  .site-footer {
+    margin-top: 65px;
+    padding: 42px 18px 20px;
+  }
+
+  .footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 34px;
+  }
+
+  .footer-base {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .hero-actions {
+    align-items: stretch;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+  }
+
+  .orb-chip-bottom {
+    font-size: 0.58rem;
+  }
+
+  .chart-head {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .chart-sub {
+    text-align: left;
+  }
+
+  .seg-btn {
+    flex: 1 1 auto;
+    padding: 8px 11px;
+    text-align: center;
+  }
+
+  .ledger {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .ledger-value {
+    font-size: 0.93rem;
+  }
+}
+
+/* Current section in the primary navigation. */
+.site-nav a[aria-current="location"] {
+  color: var(--text);
+  background: rgba(255, 196, 107, 0.075);
+}
+
+.site-nav .nav-cta[aria-current="location"] {
+  color: #14131a;
+  background: var(--gold-bright);
+  box-shadow: 0 0 0 4px rgba(255, 196, 107, 0.1), 0 0 30px rgba(255, 196, 107, 0.16);
+}
+
+/* While an invalid expression is being edited, keep the last good picture but
+   make it clear that it is no longer the current output. */
+.custom-grid,
+.ledger-panel {
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+.custom-grid.is-stale,
+.ledger-panel.is-stale {
+  opacity: 0.42;
+  filter: saturate(0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Print: keep the ideas, lose the chrome. */
+@media print {
+  body {
+    color: #1a1a1a;
+    background: #fff;
+  }
+
+  .site-header,
+  .hero-visual,
+  .lab-card,
+  .builder-card,
+  .footer-refs,
+  .noscript {
+    display: none !important;
+  }
+
+  .hero,
+  .section {
+    min-height: 0;
+    padding: 18px 0;
+    color: #1a1a1a;
+  }
+
+  .section-head h2,
+  .hero h1,
+  .section-head h2 em,
+  .hero h1 em {
+    color: #1a1a1a;
+  }
+
+  .section-head > p:last-child,
+  p,
+  blockquote {
+    color: #333;
+  }
+}
+
+  </style>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070910'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23ffc46b' stroke-width='1.4'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%2370e3e8' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='%23ffc46b'/%3E%3Cpath d='M16 3v8M16 21v8M3 16h8M21 16h8' stroke='%23ffc46b' stroke-width='1'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Circle Method Lab, back to top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" focusable="false">
+            <circle cx="18" cy="18" r="14.5" fill="none" stroke="currentColor" stroke-width="1"></circle>
+            <circle cx="18" cy="18" r="8" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"></circle>
+            <circle cx="18" cy="18" r="2.2" fill="currentColor"></circle>
+            <path d="M18 2v7M18 27v7M2 18h7M27 18h7" stroke="currentColor" stroke-width="1"></path>
+          </svg>
+        </span>
+        <span class="brand-text"><strong>Circle Method</strong><em>Lab</em></span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span><span></span><span></span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="#method">Method</a>
+        <a href="#partitions">Partitions</a>
+        <a href="#squares">Sums of powers</a>
+        <a href="#primes">Primes</a>
+        <a href="#build" class="nav-cta">Build F(z)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ================================================================ -->
+    <!-- Hero                                                             -->
+    <!-- ================================================================ -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker">Hardy–Littlewood, made visible</p>
+        <h1 id="hero-title">Find the <em>peaks</em>.<br>Recover the arithmetic.</h1>
+        <p class="hero-lede">The circle method turns a generating function into a landscape. Integrate around a circle, notice where the function grows large, and its coefficients begin to reveal their secrets.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#method">See how it works <span aria-hidden="true">→</span></a>
+          <a class="btn btn-ghost" href="#build">Put your own F(z) on the circle</a>
+        </div>
+        <div class="hero-meta" aria-label="At a glance">
+          <div><strong>1 integral</strong><span>recovers every coefficient</span></div>
+          <div><strong>4 examples</strong><span>from partitions to primes</span></div>
+          <div><strong>0 setup</strong><span>runs inside this page</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="orb-shell">
+          <canvas id="hero-canvas" role="img" aria-label="Radar plot of the partition generating function on the circle of radius 0.80, with a large gold peak at angle zero and smaller peaks at rational angles."></canvas>
+        </div>
+        <div class="orb-chip orb-chip-top"><span class="swatch gold"></span> partition peaks <span class="chip-sep">·</span> r = 0.80</div>
+        <div class="orb-chip orb-chip-bottom"><span>z = r e<sup>2πiα</sup></span><span>read the reach</span></div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 01 Method                                                        -->
+    <!-- ================================================================ -->
+    <section class="section" id="method" aria-labelledby="method-title">
+      <div class="section-head">
+        <p class="kicker">01 / The machine</p>
+        <h2 id="method-title">One integral.<br><em>Three moves.</em></h2>
+        <p>A generating function stores a sequence as the coefficients of a power series. The circle method reads those coefficients back by integration, and then asks a more interesting question: what happens when the circle is pushed toward the edge?</p>
+      </div>
+
+      <div class="method-grid">
+        <div class="formula-card">
+          <p class="formula-eyebrow">The coefficient extractor</p>
+          <div class="formula" role="math" aria-label="a sub n equals 1 over 2 pi i times the contour integral over the circle absolute value of z equals r of F of z times z to the power minus n minus 1 dz. This equals r to the minus n times the integral from 0 to 1 of F of r e to the 2 pi i alpha times e to the minus 2 pi i n alpha d alpha.">
+            <div class="math-line">
+              <span>a<sub>n</sub></span><span>=</span>
+              <span class="frac"><span class="num">1</span><span class="den">2πi</span></span>
+              <span class="integral">∮<sub>|z|=r</sub></span>
+              <span>F(z)</span><span>z<sup>−n−1</sup></span><span>dz</span>
+            </div>
+            <div class="math-line">
+              <span>=</span>
+              <span>r<sup>−n</sup></span>
+              <span class="integral">∫<sub>0</sub><sup>1</sup></span>
+              <span>F(r e<sup>2πiα</sup>)</span>
+              <span>e<sup>−2πinα</sup></span>
+              <span>dα</span>
+            </div>
+          </div>
+          <p class="formula-caption">Each coefficient is a contour integral. Choose a circle inside the region where F is analytic, and the integral picks out one Fourier mode of the function on that circle.</p>
+        </div>
+
+        <aside class="method-aside">
+          <p class="kicker">Why a circle?</p>
+          <p>If F(z) = Σ a<sub>n</sub> z<sup>n</sup> converges for |z| &lt; r, then on the circle z = r e<sup>2πiα</sup> we have</p>
+          <div class="mini-formula">F(r e<sup>2πiα</sup>) = Σ a<sub>n</sub> r<sup>n</sup> e<sup>2πinα</sup>.</div>
+          <p>Integrating from 0 to 1 averages away every mode except one. Dividing by r<sup>n</sup> undoes the radius. The circle is both a contour and a Fourier stage.</p>
+          <p class="aside-note">The geometry becomes especially useful when F has singularities on or just outside the circle: the integral is then dominated by small arcs around rational angles.</p>
+        </aside>
+      </div>
+
+      <div class="moves">
+        <article class="move-card">
+          <span class="move-num">01</span>
+          <h3>Choose a circle.</h3>
+          <p>Pick r inside the disc where F is analytic. On |z| = r the power series converges uniformly, so the integral is legal and the coefficient is recovered exactly.</p>
+          <span class="move-tag">analytic inside</span>
+        </article>
+        <article class="move-card">
+          <span class="move-num">02</span>
+          <h3>Listen on the major arcs.</h3>
+          <p>Near a rational angle α = a/q, the function can resonate: roots of unity line up and a local Gauss sum takes over. These short arcs carry the arithmetic information.</p>
+          <span class="move-tag">major arcs · a/q</span>
+        </article>
+        <article class="move-card">
+          <span class="move-num">03</span>
+          <h3>Push toward the edge.</h3>
+          <p>Let r approach the nearest singularity. Strong peaks grow into main terms, while the leftovers—the minor arcs—require estimates and cancellation. That is where the hard analysis lives.</p>
+          <span class="move-tag">r → 1</span>
+        </article>
+      </div>
+
+      <div class="map-guide">
+        <div class="guide-copy">
+          <p class="kicker">Reading the plots</p>
+          <h3>One landscape, two views.</h3>
+          <p>Angles are α in z = r e<sup>2πiα</sup>. In the radar, radial reach shows log |F|; in the coastline, the same samples are flattened horizontally. Peaks sit at rational α, and the colours mark their smallest denominator q.</p>
+        </div>
+        <div class="legend-panel" aria-label="Colour legend for the peak maps">
+          <div class="legend-item"><span class="swatch gold"></span><span><strong>gold</strong> q = 1</span></div>
+          <div class="legend-item"><span class="swatch coral"></span><span><strong>coral</strong> q = 2</span></div>
+          <div class="legend-item"><span class="swatch cyan"></span><span><strong>cyan</strong> q = 3</span></div>
+          <div class="legend-item"><span class="swatch violet"></span><span><strong>violet</strong> other q ≤ 6</span></div>
+          <p class="legend-foot">The main term comes from the strongest peak; the smaller peaks are where corrections live.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 02 Partitions                                                    -->
+    <!-- ================================================================ -->
+    <section class="section" id="partitions" aria-labelledby="partitions-title">
+      <div class="section-head">
+        <p class="kicker">02 / Partitions</p>
+        <h2 id="partitions-title">The function that<br><em>peaks everywhere.</em></h2>
+        <p>p(n) counts the ways to write n as a sum of positive integers. Its generating function is an infinite product, and every root of unity is a singularity. Even so, the single strongest peak—at z = 1—already predicts the exponential growth of p(n).</p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-top">
+          <div>
+            <p class="lab-kicker">Partition lab</p>
+            <h3>Peaks on the unit circle</h3>
+          </div>
+          <code class="expr-chip">F(z) = ∏<sub>k≥1</sub> (1 − z<sup>k</sup>)<sup>−1</sup></code>
+        </div>
+
+        <div class="lab-grid">
+          <div class="chart-block">
+            <div class="chart-head"><span>Peak radar</span><span class="chart-sub">|z| = r</span></div>
+            <div class="chart-wrap polar-wrap">
+              <canvas id="part-polar" role="img" aria-label="Radar plot of the partition generating function on the chosen circle, with a large gold peak at angle zero and smaller peaks at rational angles."></canvas>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head"><span>Unwrapped coastline</span><span class="chart-sub">α from 0 to 1</span></div>
+            <div class="chart-wrap coast-wrap">
+              <canvas id="part-coast" role="img" aria-label="Line chart of log absolute value of the partition generating function as the angle goes from zero to one."></canvas>
+            </div>
+          </div>
+
+          <aside class="control-panel">
+            <label class="slider-label" for="part-r">Circle radius <output id="part-r-value">0.80</output></label>
+            <input class="slider" type="range" id="part-r" min="0.30" max="0.95" step="0.01" value="0.80">
+            <p class="hint">Near r → 1 the peaks sharpen. The product has singularities all around the unit circle.</p>
+
+            <label class="slider-label" for="part-n">Coefficient index <output id="part-n-value">50</output></label>
+            <input class="slider" type="range" id="part-n" min="0" max="100" step="1" value="50">
+
+            <div class="readout">
+              <p class="readout-eyebrow">partition number</p>
+              <div class="readout-value" id="part-coeff">204,226</div>
+              <div class="readout-sub"><span id="part-n-label">p(50)</span><span>leading term <span id="part-hr">217,590</span></span></div>
+              <div class="readout-bar">the leading term is <strong id="part-ratio">1.065×</strong> the exact value</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <details class="deep-dive">
+        <summary>Where the leading term comes from</summary>
+        <div class="deep-dive-body">
+          <p>The Cauchy integral chooses r &lt; 1. Write r = e<sup>−t</sup>. The modular transformation of the Dedekind eta function gives, as t → 0,</p>
+          <div class="equation">F(e<sup>−t</sup>) ∼ <span class="frac"><span class="num">√t</span><span class="den">√(2π)</span></span> exp(π² / 6t).</div>
+          <p>Inside the integrand we then have F(e<sup>−t</sup>)e<sup>nt</sup> ∼ exp(π²/(6t) + nt). That exponent is minimal at t = π/√(6n), and evaluating it there gives exp(π√(2n/3)). The Gaussian saddle contributes the remaining 1/(4n√3).</p>
+          <div class="equation">p(n) ∼ <span class="frac"><span class="num">1</span><span class="den">4n√3</span></span> exp(π√(2n/3)).</div>
+          <p>The peak at z = 1 is the q = 1 term. Every primitive k-th root of unity is another singularity; grouping the primitive k-th roots together produces the remaining terms of Rademacher’s exact series, each weighted by a generalized Kloosterman sum A<sub>k</sub>(n). Moving farther down the Farey sequence gives smaller and smaller corrections.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 03 Sums of powers                                                -->
+    <!-- ================================================================ -->
+    <section class="section" id="squares" aria-labelledby="squares-title">
+      <div class="section-head">
+        <p class="kicker">03 / Sums of powers</p>
+        <h2 id="squares-title">Peaks that <em>remember</em><br>local arithmetic.</h2>
+        <p>For squares, the relevant series is the theta function θ(z) = Σ<sub>m∈ℤ</sub> z<sup>m²</sup>. For cubes, truncate to m ≥ 0. Raising θ to a power counts representations, and the peaks at rational angles encode congruence conditions modulo q.</p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-top">
+          <div>
+            <p class="lab-kicker">Sums-of-powers lab</p>
+            <h3 id="sum-lab-title">Two squares</h3>
+          </div>
+          <code class="expr-chip" id="sum-formula">F(z) = θ(z)<sup>2</sup>, &nbsp; θ(z) = Σ<sub>m∈ℤ</sub> z<sup>m²</sup></code>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Choose a sums-of-powers example">
+          <button class="seg-btn is-active" type="button" data-sum-mode="squares2" aria-pressed="true">Two squares</button>
+          <button class="seg-btn" type="button" data-sum-mode="squares4" aria-pressed="false">Four squares</button>
+          <button class="seg-btn" type="button" data-sum-mode="cubes4" aria-pressed="false">Four cubes <span class="seg-note">toy</span></button>
+        </div>
+
+        <div class="lab-grid">
+          <div class="chart-block">
+            <div class="chart-head"><span>Peak radar</span><span class="chart-sub" id="sum-polar-sub">θ(z)²</span></div>
+            <div class="chart-wrap polar-wrap">
+              <canvas id="sum-polar" role="img" aria-label="Radar plot of peaks for the chosen sums-of-powers generating function."></canvas>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head"><span>Unwrapped coastline</span><span class="chart-sub">same samples, α ∈ [0,1)</span></div>
+            <div class="chart-wrap coast-wrap">
+              <canvas id="sum-coast" role="img" aria-label="Line chart of log absolute value for the chosen sums-of-powers generating function."></canvas>
+            </div>
+          </div>
+
+          <aside class="control-panel">
+            <label class="slider-label" for="sum-r">Circle radius <output id="sum-r-value">0.70</output></label>
+            <input class="slider" type="range" id="sum-r" min="0.30" max="0.95" step="0.01" value="0.70">
+            <p class="hint" id="sum-meta">Counts signed ordered pairs (m₁, m₂).</p>
+
+            <label class="slider-label" for="sum-n">Coefficient index <output id="sum-n-value">5</output></label>
+            <input class="slider" type="range" id="sum-n" min="0" max="120" step="1" value="5">
+
+            <div class="readout">
+              <p class="readout-eyebrow">representation count</p>
+              <div class="readout-value"><span id="sum-coeff-symbol">r₂(5)</span> = <span id="sum-coeff">8</span></div>
+              <div class="readout-sub"><span id="sum-count-note">Jacobi’s two-square formula</span></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <details class="deep-dive">
+        <summary>From local peaks to the singular series</summary>
+        <div class="deep-dive-body">
+          <p>Write the circle angle as α = a/q + β with β small. On the major arc around a/q, the exponential sum behaves like a complete sum modulo q multiplied by a smooth integral. For squares this is a Gauss sum; for k-th powers it is a complete exponential sum of degree k.</p>
+          <p>Multiplying those local contributions over all denominators q produces the <em>singular series</em>—a product of p-adic densities. Its zeroes are local obstructions. The two-square example makes the cancellation visible: θ² has a deep valley at α = 1/2, while the global count r₂(n) vanishes whenever n has a prime factor p ≡ 3 (mod 4) to an odd power—a local obstruction at those primes.</p>
+          <p>For Waring’s problem with s variables x<sub>1</sub><sup>k</sup> + ⋯ + x<sub>s</sub><sup>k</sup> = n, the smooth part contributes the singular integral</p>
+          <div class="equation"><span class="frac"><span class="num">Γ(1 + 1/k)<sup>s</sup></span><span class="den">Γ(s/k)</span></span> n<sup>s/k − 1</sup>.</div>
+          <p>When s is large enough, the major arcs give the predicted asymptotic and the minor arcs are small: that is the circle-method proof of Waring’s theorem. With only four cubes, the minor arcs are not negligible and the main term is not a proof of anything—it is a small, honest toy model.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 04 Primes                                                        -->
+    <!-- ================================================================ -->
+    <section class="section" id="primes" aria-labelledby="primes-title">
+      <div class="section-head">
+        <p class="kicker">04 / Primes</p>
+        <h2 id="primes-title">The circle that asks<br><em>the oldest question.</em></h2>
+        <p>Let P(z) = Σ<sub>p</sub> z<sup>p</sup> over primes. The coefficient of z<sup>n</sup> in P(z)² counts ordered pairs of primes summing to n. The same peak analysis gives the Hardy–Littlewood heuristic—and it shows where the hard part of binary Goldbach lives.</p>
+      </div>
+
+      <div class="lab-card">
+        <div class="lab-top">
+          <div>
+            <p class="lab-kicker">Goldbach lab</p>
+            <h3>Counting pairs, one even n at a time</h3>
+          </div>
+          <code class="expr-chip">P(z) = Σ<sub>p</sub> z<sup>p</sup></code>
+        </div>
+
+        <div class="gb-controls">
+          <div>
+            <label class="slider-label" for="gb-n">Highlight even n <output id="gb-n-value">100</output></label>
+            <input class="slider" type="range" id="gb-n" min="4" max="120" step="2" value="100">
+          </div>
+          <div>
+            <label class="slider-label" for="gb-r">Circle radius <output id="gb-r-value">0.70</output></label>
+            <input class="slider" type="range" id="gb-r" min="0.30" max="0.95" step="0.01" value="0.70">
+          </div>
+        </div>
+
+        <div class="gb-grid">
+          <div class="chart-block">
+            <div class="chart-head"><span>Goldbach comet</span><span class="chart-sub">unordered pairs · click a point</span></div>
+            <div class="chart-wrap comet-wrap">
+              <canvas id="gb-comet" role="img" aria-label="Goldbach comet: number of unordered prime pairs for each even n up to 120. Click to highlight an even number."></canvas>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head"><span>Peak radar of P(z)²</span><span class="chart-sub">|z| = r</span></div>
+            <div class="chart-wrap polar-wrap">
+              <canvas id="gb-polar" role="img" aria-label="Radar plot of prime-pair peak structure on the chosen circle."></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="gb-readout">
+          <div class="gb-pair-panel">
+            <p class="readout-eyebrow">selected even number</p>
+            <div class="readout-value" id="gb-selected">100</div>
+            <p class="readout-sub" id="gb-summary">6 unordered pairs · 12 ordered representations</p>
+            <div class="pair-list" id="gb-pairs" aria-label="Prime pairs for the selected number"></div>
+          </div>
+          <div class="gb-note">
+            <p class="aside-note">The peaks are not guesses: at α = a/q the prime exponential sum can be evaluated by sorting primes into residue classes, leaving a product of local densities. The main term is a singular series times a singular integral.</p>
+            <p class="hint">Binary Goldbach is open. It has been checked for all even n up to 4 × 10<sup>18</sup>. The ternary (weak) Goldbach theorem—every odd number above 5 is a sum of three primes—was proved by Helfgott in 2013.</p>
+          </div>
+        </div>
+      </div>
+
+      <details class="deep-dive">
+        <summary>What the major arcs predict</summary>
+        <div class="deep-dive-body">
+          <p>The Hardy–Littlewood heuristic for the number of ordered representations of an even n as a sum of two primes is</p>
+          <div class="equation">G(n) ∼ 2C<sub>2</sub> <span class="frac"><span class="num">n</span><span class="den">(log n)²</span></span> ∏<sub>p | n, p &gt; 2</sub> <span class="frac"><span class="num">p − 1</span><span class="den">p − 2</span></span>, &nbsp; C<sub>2</sub> = ∏<sub>p &gt; 2</sub> (1 − (p−1)<sup>−2</sup>) ≈ 0.66016.</div>
+          <p>The product is the singular series: each prime divisor of n changes the local density. For the binary problem, the minor arcs are still too large to control unconditionally. The circle method proves the ternary theorem because three primes give enough variables to make the minor arcs manageable.</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 05 Caveats                                                       -->
+    <!-- ================================================================ -->
+    <section class="section" id="caveats" aria-labelledby="caveats-title">
+      <div class="section-head">
+        <p class="kicker">05 / Reading the fine print</p>
+        <h2 id="caveats-title">What a peak can<br><em>and cannot</em> tell you.</h2>
+      </div>
+
+      <div class="caveat-grid">
+        <article class="caveat-card">
+          <span class="caveat-index">i</span>
+          <h3>A peak is a contribution, not a verdict.</h3>
+          <p>The integral sees amplitude, width, and phase together. A tall narrow peak can contribute less than a broad lower one. The pictures show where to look; the estimates decide what matters.</p>
+        </article>
+        <article class="caveat-card">
+          <span class="caveat-index">ii</span>
+          <h3>The radius is a lens.</h3>
+          <p>For a fixed coefficient a<sub>n</sub>, every r inside the disc of convergence gives the same integral. Changing r changes the landscape on the circle, not the answer. Near a singularity the interesting arcs grow sharp as r → 1.</p>
+        </article>
+        <article class="caveat-card">
+          <span class="caveat-index">iii</span>
+          <h3>The minor arcs are the hard part.</h3>
+          <p>Major arcs around rationals can be evaluated with Gauss sums and local densities. The rest of the circle must be shown to cancel. For binary Goldbach, that second step is still out of reach.</p>
+        </article>
+        <article class="caveat-card">
+          <span class="caveat-index">iv</span>
+          <h3>Two dialects, one method.</h3>
+          <p>Analytic number theorists integrate F(z) around a contour. Additive combinatorics often uses finite exponential sums e(a/q) directly. The visual language is the same: major arcs, minor arcs, and cancellation.</p>
+        </article>
+      </div>
+
+      <blockquote class="pull-quote">
+        “The circle method is a way of listening to local arithmetic and then weaving the echoes into a global count.”
+      </blockquote>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- 06 Custom lab                                                    -->
+    <!-- ================================================================ -->
+    <section class="section" id="build" aria-labelledby="build-title">
+      <div class="section-head">
+        <p class="kicker">06 / Your turn</p>
+        <h2 id="build-title">Put your own F(z)<br><em>on the circle.</em></h2>
+        <p>Type a generating function in the variable z. We sample it at 1,440 points on |z| = r, take the discrete Cauchy integral, and draw the peaks alongside the first coefficients. The result is accurate for the low coefficients shown while r sits comfortably inside the disc of convergence—and becomes an instructive trap near or past the edge.</p>
+      </div>
+
+      <div class="builder-card">
+        <form class="expression-form" id="custom-form" novalidate>
+          <label class="expression-label" for="custom-expression">Your generating function</label>
+          <div class="expression-row">
+            <span class="expression-prefix" aria-hidden="true">F(z) =</span>
+            <input class="expression-input" id="custom-expression" name="expression" type="text" inputmode="text" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" value="1/(1-z-z^2)" aria-describedby="custom-help custom-error">
+            <button class="btn btn-primary btn-small" type="submit">Plot</button>
+          </div>
+          <div class="preset-row" aria-label="Example generating functions">
+            <span class="preset-label">Try:</span>
+            <button class="preset-chip is-active" type="button" data-preset="fibonacci" title="F(z) = 1/(1 - z - z^2)">Fibonacci</button>
+            <button class="preset-chip" type="button" data-preset="odd" title="F(z) = (1+z)/(1-z)^2">Odd numbers</button>
+            <button class="preset-chip" type="button" data-preset="partitions" title="Euler's partition product">Partitions</button>
+            <button class="preset-chip" type="button" data-preset="squares" title="Two-square theta series">Two squares</button>
+            <button class="preset-chip" type="button" data-preset="cubes" title="Four nonnegative cubes">Four cubes</button>
+            <button class="preset-chip" type="button" data-preset="primes" title="Square of the prime generating function">Prime pairs</button>
+          </div>
+          <p class="field-hint" id="custom-help">Use <code>z</code>, finite <code>sum</code>/<code>prod</code> loops, and standard functions. For example <code>prod(k=1,40,1/(1-z^k))</code>.</p>
+          <div class="form-error" id="custom-error" role="alert" hidden></div>
+        </form>
+
+        <div class="custom-controls">
+          <div>
+            <label class="slider-label" for="custom-r">Circle radius <output id="custom-r-value">0.50</output></label>
+            <input class="slider" type="range" id="custom-r" min="0.20" max="0.90" step="0.01" value="0.50">
+          </div>
+          <div>
+            <label class="slider-label" for="custom-n">Coefficient index <output id="custom-n-value">8</output></label>
+            <input class="slider" type="range" id="custom-n" min="0" max="16" step="1" value="8">
+          </div>
+          <div class="sample-badge"><span class="pulse-dot"></span> 1,440 samples · direct DFT</div>
+        </div>
+
+        <div class="warning" id="custom-warning" hidden></div>
+
+        <div class="lab-grid custom-grid">
+          <div class="chart-block">
+            <div class="chart-head"><span>Peak radar</span><span class="chart-sub">|z| = r</span></div>
+            <div class="chart-wrap polar-wrap">
+              <canvas id="custom-polar" role="img" aria-label="Radar plot of peaks for your custom generating function."></canvas>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-head"><span>Unwrapped coastline</span><span class="chart-sub">α ∈ [0,1)</span></div>
+            <div class="chart-wrap coast-wrap">
+              <canvas id="custom-coast" role="img" aria-label="Coastline plot of log absolute value for your custom generating function."></canvas>
+            </div>
+          </div>
+
+          <aside class="control-panel custom-panel">
+            <p class="readout-eyebrow">coefficient</p>
+            <div class="readout-value custom-coefficient"><span id="custom-coeff-label">a<sub>8</sub></span> = <span id="custom-coeff">34</span></div>
+            <p class="readout-sub">from the sampled integral</p>
+            <div class="custom-stat"><span>max log |F|</span><strong id="custom-max">—</strong></div>
+            <div class="custom-stat"><span>active circle</span><strong>|z| = <span id="custom-r-stat">0.50</span></strong></div>
+          </aside>
+        </div>
+
+        <div class="ledger-panel">
+          <div class="ledger-head">
+            <div>
+              <p class="readout-eyebrow">first coefficients</p>
+              <h3>What the circle is recovering</h3>
+            </div>
+            <p class="hint">Click a coefficient to select it.</p>
+          </div>
+          <div class="ledger" id="custom-ledger" role="group" aria-label="Recovered coefficients a0 through a16"></div>
+        </div>
+
+        <details class="deep-dive syntax-help">
+          <summary>What can I type?</summary>
+          <div class="deep-dive-body">
+            <p>Use <code>z</code> for the circle variable. The language is deliberately finite: there is no recursion and loops are bounded. These building blocks are enough for the examples on this page and for most one-line generating functions.</p>
+            <div class="syntax-grid">
+              <div><code>z^2 + z + 1</code><span>a polynomial</span></div>
+              <div><code>1/(1-z-z^2)</code><span>Fibonacci numbers</span></div>
+              <div><code>prod(k=1,80,1/(1-z^k))</code><span>partition product</span></div>
+              <div><code>sum(k=-20,20,z^(k^2))</code><span>theta sum</span></div>
+              <div><code>sum(k=1,10,2,k)</code><span>step 2: start, end, step, body</span></div>
+              <div><code>if(isprime(k),z^k,0)</code><span>primes inside a sum</span></div>
+            </div>
+            <p><strong>Operators:</strong> <code>+ − * / ^</code>, implicit multiplication (<code>2z</code>, <code>z(z+1)</code>), comparisons <code>&lt; &gt; &lt;= &gt;= == !=</code>.</p>
+            <p><strong>Constants:</strong> <code>pi</code>, <code>tau</code>, <code>e</code>, <code>i</code>. <strong>Functions:</strong> <code>exp</code>, <code>log</code>, <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>sinh</code>, <code>cosh</code>, <code>tanh</code>, <code>sqrt</code>, <code>abs</code>, <code>arg</code>, <code>re</code>, <code>im</code>, <code>conj</code>, <code>floor</code>, <code>ceil</code>, <code>round</code>, <code>min</code>, <code>max</code>, <code>mod</code>, <code>atan2</code>, and <code>isprime</code> (integers to 100,000).</p>
+            <p><strong>Loops:</strong> <code>sum(var=start,end,body)</code> and <code>prod(var=start,end,body)</code>, with an optional fourth argument before the body for the step: <code>sum(k=1,10,2,k)</code>. Bounds must be integers. Each loop is capped at 2,000 iterations, and one evaluation may use at most 20,000 iterations in total.</p>
+            <p><strong>Branches:</strong> <code>if(condition, whenTrue, whenFalse)</code> is lazy, so the unused branch is not evaluated.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="#top" aria-label="Circle Method Lab, back to top">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 36 36" focusable="false">
+              <circle cx="18" cy="18" r="14.5" fill="none" stroke="currentColor" stroke-width="1"></circle>
+              <circle cx="18" cy="18" r="8" fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"></circle>
+              <circle cx="18" cy="18" r="2.2" fill="currentColor"></circle>
+              <path d="M18 2v7M18 27v7M2 18h7M27 18h7" stroke="currentColor" stroke-width="1"></path>
+            </svg>
+          </span>
+          <span class="brand-text"><strong>Circle Method</strong><em>Lab</em></span>
+        </a>
+        <p>An offline, dependency-free visual introduction to the Hardy–Littlewood circle method. All arithmetic runs in your browser; no network requests are made.</p>
+      </div>
+
+      <div class="footer-refs">
+        <p class="kicker">Further reading</p>
+        <ul>
+          <li>Hardy &amp; Ramanujan, <em>Asymptotic formulae in combinatory analysis</em> (1918).</li>
+          <li>Hardy &amp; Littlewood, <em>Some problems of “Partitio Numerorum”, III</em> (1923).</li>
+          <li>Rademacher, <em>On the partition function p(n)</em> (1937).</li>
+          <li>Vaughan, <em>The Hardy–Littlewood Method</em> (Cambridge, 1997).</li>
+          <li>Helfgott, <em>The ternary Goldbach conjecture is true</em> (arXiv:1312.7748, 2013).</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-base">
+      <span>Circle Method Lab</span>
+      <span>Peaks are local. Coefficients are global.</span>
+    </div>
+  </footer>
+
+  <noscript>
+    <div class="noscript">This page’s interactive plots and coefficient calculator need JavaScript. The explanatory text and formulas are still readable.</div>
+  </noscript>
+
+  <script>
+/*
+ * Circle Method Lab — a small, dependency-free complex expression language.
+ *
+ * The language is intentionally finite: no recursion, no user-defined
+ * functions, and bounded loops. The one variable that is in scope everywhere
+ * is z, the complex variable on the circle. Loops look like
+ *
+ *   sum(k=1, 40, 1/(1 - z^k))
+ *   prod(p=2, 80, if(isprime(p), z^p, 0))
+ *
+ * and may use a fourth argument for the step: sum(k=1, 10, 2, k^2).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.CircleExpr = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const MAX_LOOP_ITERATIONS = 2000;
+  const MAX_TOTAL_ITERATIONS = 20000;
+  const MAX_PRIME_ARGUMENT = 100000;
+
+  class ExprError extends Error {
+    constructor(message, position) {
+      super(message);
+      this.name = 'ExprError';
+      this.position = position == null ? null : position;
+    }
+  }
+
+  function C(re, im) {
+    return { re: re, im: im == null ? 0 : im };
+  }
+
+  function isZero(v) {
+    return Math.abs(v.re) < 1e-14 && Math.abs(v.im) < 1e-14;
+  }
+
+  function isFiniteComplex(v) {
+    return Number.isFinite(v.re) && Number.isFinite(v.im);
+  }
+
+  function add(a, b) {
+    return C(a.re + b.re, a.im + b.im);
+  }
+
+  function sub(a, b) {
+    return C(a.re - b.re, a.im - b.im);
+  }
+
+  function mul(a, b) {
+    return C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+  }
+
+  function div(a, b) {
+    const d = b.re * b.re + b.im * b.im;
+    if (d < 1e-30) throw new ExprError('Division by zero.');
+    return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d);
+  }
+
+  function neg(a) {
+    return C(-a.re, -a.im);
+  }
+
+  function abs(a) {
+    return Math.hypot(a.re, a.im);
+  }
+
+  function arg(a) {
+    return Math.atan2(a.im, a.re);
+  }
+
+  function expC(a) {
+    const e = Math.exp(a.re);
+    return C(e * Math.cos(a.im), e * Math.sin(a.im));
+  }
+
+  function logC(a) {
+    const r = abs(a);
+    if (r < 1e-30) throw new ExprError('log(0) is undefined.');
+    return C(Math.log(r), arg(a));
+  }
+
+  function sqrtC(a) {
+    const r = abs(a);
+    if (r === 0) return C(0, 0);
+    const re = Math.sqrt(Math.max(0, (r + a.re) / 2));
+    const im = Math.sqrt(Math.max(0, (r - a.re) / 2));
+    return C(re, a.im < 0 ? -im : im);
+  }
+
+  function powInteger(base, n) {
+    if (!Number.isInteger(n)) return null;
+    let result = C(1, 0);
+    let b = n < 0 ? div(C(1, 0), base) : base;
+    let e = Math.abs(n);
+    while (e > 0) {
+      if (e % 2 === 1) result = mul(result, b);
+      e = Math.floor(e / 2);
+      if (e > 0) b = mul(b, b);
+    }
+    return result;
+  }
+
+  function powC(a, b) {
+    // Keep integer powers exact-ish and cheap. This matters for z^k with large k.
+    if (Math.abs(b.im) < 1e-12 && Math.abs(b.re - Math.round(b.re)) < 1e-12) {
+      return powInteger(a, Math.round(b.re));
+    }
+    if (isZero(a)) {
+      if (b.re > 0) return C(0, 0);
+      throw new ExprError('0 to a non-positive power is undefined.');
+    }
+    return expC(mul(b, logC(a)));
+  }
+
+  const IDENTIFIER_START = /[A-Za-z_]/;
+  const IDENTIFIER_PART = /[A-Za-z0-9_]/;
+  const DIGIT = /[0-9]/;
+
+  function tokenize(source) {
+    const tokens = [];
+    let i = 0;
+    while (i < source.length) {
+      const ch = source[i];
+      if (/\s/.test(ch)) {
+        i += 1;
+        continue;
+      }
+
+      if (DIGIT.test(ch) || (ch === '.' && DIGIT.test(source[i + 1] || ''))) {
+        const start = i;
+        while (i < source.length && DIGIT.test(source[i])) i += 1;
+        if (source[i] === '.') {
+          i += 1;
+          while (i < source.length && DIGIT.test(source[i])) i += 1;
+        }
+        if (source[i] === 'e' || source[i] === 'E') {
+          const j = i + 1;
+          if (source[j] === '+' || source[j] === '-') i = j + 1;
+          else i = j;
+          if (!DIGIT.test(source[i] || '')) {
+            throw new ExprError('Malformed number near "' + source.slice(start, i) + '".', start);
+          }
+          while (i < source.length && DIGIT.test(source[i])) i += 1;
+        }
+        const value = Number(source.slice(start, i));
+        if (!Number.isFinite(value)) {
+          throw new ExprError('Number is too large to represent.', start);
+        }
+        tokens.push({ type: 'number', value: value, pos: start });
+        continue;
+      }
+
+      if (IDENTIFIER_START.test(ch)) {
+        const start = i;
+        i += 1;
+        while (i < source.length && IDENTIFIER_PART.test(source[i])) i += 1;
+        tokens.push({ type: 'ident', value: source.slice(start, i), pos: start });
+        continue;
+      }
+
+      const two = source.slice(i, i + 2);
+      if (two === '<=' || two === '>=' || two === '==' || two === '!=') {
+        tokens.push({ type: 'compare', value: two, pos: i });
+        i += 2;
+        continue;
+      }
+      if (ch === '<' || ch === '>') {
+        tokens.push({ type: 'compare', value: ch, pos: i });
+        i += 1;
+        continue;
+      }
+      if (ch === '=') {
+        tokens.push({ type: 'assign', value: '=', pos: i });
+        i += 1;
+        continue;
+      }
+      if (ch === '!') {
+        throw new ExprError("'!' must be followed by '=' (use '!=' for not-equal).", i);
+      }
+      if ('+-*/^(),'.indexOf(ch) !== -1) {
+        tokens.push({
+          type: ch === '(' ? 'lparen' : ch === ')' ? 'rparen' : ch === ',' ? 'comma' : 'op',
+          value: ch,
+          pos: i
+        });
+        i += 1;
+        continue;
+      }
+
+      throw new ExprError('Unknown character "' + ch + '".', i);
+    }
+    tokens.push({ type: 'eof', value: '', pos: source.length });
+    return tokens;
+  }
+
+  const FUNCTIONS = {
+    exp: 1,
+    log: 1,
+    ln: 1,
+    sin: 1,
+    cos: 1,
+    tan: 1,
+    sinh: 1,
+    cosh: 1,
+    tanh: 1,
+    sqrt: 1,
+    abs: 1,
+    arg: 1,
+    re: 1,
+    im: 1,
+    conj: 1,
+    floor: 1,
+    ceil: 1,
+    round: 1,
+    isprime: 1,
+    if: 3,
+    min: 2,
+    max: 2,
+    mod: 2,
+    atan2: 2
+  };
+
+  const RESERVED_LOOP_NAMES = ['z', 'pi', 'tau', 'e', 'i'];
+
+  class Parser {
+    constructor(tokens, source) {
+      this.tokens = tokens;
+      this.source = source;
+      this.index = 0;
+      this.depth = 0;
+    }
+
+    peek(offset) {
+      return this.tokens[Math.min(this.index + (offset || 0), this.tokens.length - 1)];
+    }
+
+    next() {
+      return this.tokens[this.index++];
+    }
+
+    error(message, token) {
+      return new ExprError(message, token ? token.pos : null);
+    }
+
+    expect(type, message) {
+      const token = this.peek();
+      if (token.type !== type) {
+        throw this.error(message, token);
+      }
+      return this.next();
+    }
+
+    match(type) {
+      if (this.peek().type === type) {
+        this.next();
+        return true;
+      }
+      return false;
+    }
+
+    parse() {
+      const node = this.parseComparison();
+      if (this.peek().type !== 'eof') {
+        throw this.error('Unexpected "' + this.peek().value + '".', this.peek());
+      }
+      return node;
+    }
+
+    parseComparison() {
+      let left = this.parseAddition();
+      while (this.peek().type === 'compare') {
+        const op = this.next();
+        const right = this.parseAddition();
+        left = { type: 'binary', op: op.value, left: left, right: right, pos: op.pos };
+      }
+      return left;
+    }
+
+    parseAddition() {
+      let left = this.parseMultiplication();
+      while (this.peek().type === 'op' && (this.peek().value === '+' || this.peek().value === '-')) {
+        const op = this.next();
+        const right = this.parseMultiplication();
+        left = { type: 'binary', op: op.value, left: left, right: right, pos: op.pos };
+      }
+      return left;
+    }
+
+    startsImplicit(token) {
+      return token.type === 'number' || token.type === 'ident' || token.type === 'lparen';
+    }
+
+    parseMultiplication() {
+      let left = this.parseUnary();
+      for (;;) {
+        const token = this.peek();
+        if (token.type === 'op' && (token.value === '*' || token.value === '/')) {
+          this.next();
+          const right = this.parseUnary();
+          left = { type: 'binary', op: token.value, left: left, right: right, pos: token.pos };
+        } else if (this.startsImplicit(token)) {
+          // Implicit multiplication: 2z, z(z+1), 2pi, and so on.
+          const right = this.parseUnary();
+          left = { type: 'binary', op: '*', left: left, right: right, pos: token.pos };
+        } else {
+          break;
+        }
+      }
+      return left;
+    }
+
+    parseUnary() {
+      const token = this.peek();
+      if (token.type === 'op' && (token.value === '-' || token.value === '+')) {
+        this.next();
+        const arg = this.parseUnary();
+        if (token.value === '-') return { type: 'unary', op: '-', arg: arg, pos: token.pos };
+        return arg;
+      }
+      return this.parsePower();
+    }
+
+    parsePower() {
+      const base = this.parsePrimary();
+      if (this.peek().type === 'op' && this.peek().value === '^') {
+        const op = this.next();
+        const exponent = this.parseUnary();
+        return { type: 'binary', op: '^', left: base, right: exponent, pos: op.pos };
+      }
+      return base;
+    }
+
+    parsePrimary() {
+      const token = this.next();
+      if (token.type === 'number') {
+        return { type: 'number', value: token.value, pos: token.pos };
+      }
+      if (token.type === 'ident') {
+        const isKnownFunction =
+          token.value === 'sum' ||
+          token.value === 'prod' ||
+          Object.prototype.hasOwnProperty.call(FUNCTIONS, token.value);
+        if (isKnownFunction) {
+          return this.parseCall(token);
+        }
+        // A name that is not a function can still be followed by "(" as
+        // implicit multiplication: z(z+1), k(k-1), pi(2+r), etc.
+        return { type: 'variable', name: token.value, pos: token.pos };
+      }
+      if (token.type === 'lparen') {
+        this.depth += 1;
+        if (this.depth > 120) throw this.error('Expression is nested too deeply.', token);
+        const node = this.parseComparison();
+        this.expect('rparen', 'Expected a closing parenthesis ")".');
+        this.depth -= 1;
+        return node;
+      }
+      if (token.type === 'eof') {
+        throw this.error('Expression ends too early.', token);
+      }
+      throw this.error('Expected a number, variable, function, or "(", but found "' + token.value + '".', token);
+    }
+
+    parseCall(nameToken) {
+      this.expect('lparen', 'Expected "(" after function name.');
+      if (nameToken.value === 'sum' || nameToken.value === 'prod') {
+        return this.parseLoop(nameToken);
+      }
+
+      const name = nameToken.value;
+      if (!Object.prototype.hasOwnProperty.call(FUNCTIONS, name)) {
+        throw this.error('Unknown function "' + name + '". See the syntax guide for the supported functions.', nameToken);
+      }
+      const args = [];
+      if (this.peek().type !== 'rparen') {
+        args.push(this.parseComparison());
+        while (this.match('comma')) {
+          args.push(this.parseComparison());
+        }
+      }
+      const close = this.expect('rparen', 'Expected a closing parenthesis ")" after the arguments to ' + name + '.');
+      if (args.length !== FUNCTIONS[name]) {
+        throw this.error(
+          name + ' takes ' + FUNCTIONS[name] + ' argument' + (FUNCTIONS[name] === 1 ? '' : 's') + ', but got ' + args.length + '.',
+          nameToken
+        );
+      }
+      void close;
+      return { type: 'call', name: name, args: args, pos: nameToken.pos };
+    }
+
+    parseLoop(nameToken) {
+      const kind = nameToken.value;
+      const variable = this.expect('ident', kind + ' needs a loop variable, for example ' + kind + '(k=1, 20, ...).');
+      if (RESERVED_LOOP_NAMES.indexOf(variable.value) !== -1) {
+        throw this.error('"' + variable.value + '" is reserved. Choose another loop variable, such as k, m, or p.', variable);
+      }
+      this.expect('assign', "Expected '=' after the loop variable in " + kind + '(...).');
+      const start = this.parseComparison();
+      this.expect('comma', 'Expected a comma after the starting value in ' + kind + '(...).');
+      const end = this.parseComparison();
+      this.expect('comma', 'Expected a comma after the ending value in ' + kind + '(...); the final argument is the summand (or product).');
+      const third = this.parseComparison();
+      let step = null;
+      let body = third;
+      if (this.match('comma')) {
+        step = third;
+        body = this.parseComparison();
+      }
+      if (this.peek().type !== 'rparen') {
+        throw this.error('Expected ")" after the last argument in ' + kind + '(...).', this.peek());
+      }
+      this.next();
+      return {
+        type: 'loop',
+        kind: kind,
+        variable: variable.value,
+        variablePos: variable.pos,
+        start: start,
+        end: end,
+        step: step,
+        body: body,
+        pos: nameToken.pos
+      };
+    }
+  }
+
+  function nearInteger(value, label) {
+    if (!Number.isFinite(value.re) || !Number.isFinite(value.im)) {
+      throw new ExprError(label + ' is not a finite number.');
+    }
+    if (Math.abs(value.im) > 1e-9) {
+      throw new ExprError(label + ' must be a real integer.');
+    }
+    const rounded = Math.round(value.re);
+    if (Math.abs(value.re - rounded) > 1e-9 * Math.max(1, Math.abs(value.re))) {
+      throw new ExprError(label + ' must be an integer.');
+    }
+    return rounded;
+  }
+
+  function compileExpression(source) {
+    if (typeof source !== 'string') {
+      throw new ExprError('Enter an expression as text.');
+    }
+    if (!source.trim()) {
+      throw new ExprError('Enter an expression, for example 1/(1-z).');
+    }
+    const tokens = tokenize(source);
+    const ast = new Parser(tokens, source).parse();
+    const primeCache = new Map();
+    let slotCount = 1; // slot 0 is always z
+    const topSlots = new Map([['z', 0]]);
+
+    function lookupConstant(name) {
+      switch (name) {
+        case 'pi': return C(Math.PI, 0);
+        case 'tau': return C(Math.PI * 2, 0);
+        case 'e': return C(Math.E, 0);
+        case 'i': return C(0, 1);
+        default: return null;
+      }
+    }
+
+    function resolveVariable(node, slots) {
+      if (slots.has(node.name)) {
+        const index = slots.get(node.name);
+        return function (env) { return env[index]; };
+      }
+      const constant = lookupConstant(node.name);
+      if (constant) {
+        return function () { return constant; };
+      }
+      if (node.name === 'z') {
+        // Only possible when z was somehow removed from the slot map.
+        return function (env) { return env[0]; };
+      }
+      throw new ExprError(
+        'Unknown name "' + node.name + '". The circle variable is z; loop variables must be introduced by sum(...) or prod(...).',
+        node.pos
+      );
+    }
+
+    function asRealInteger(value, label, env) {
+      const result = nearInteger(value, label);
+      return result;
+    }
+
+    function compileLoop(node, slots) {
+      const startFn = compileNode(node.start, slots);
+      const endFn = compileNode(node.end, slots);
+      const stepFn = node.step ? compileNode(node.step, slots) : function () { return C(1, 0); };
+      const variableSlot = slotCount++;
+      const innerSlots = new Map(slots);
+      innerSlots.set(node.variable, variableSlot);
+      const bodyFn = compileNode(node.body, innerSlots);
+      const isSum = node.kind === 'sum';
+
+      return function (env) {
+        const start = asRealInteger(startFn(env), 'The starting value of ' + node.kind, env);
+        const end = asRealInteger(endFn(env), 'The ending value of ' + node.kind, env);
+        const step = asRealInteger(stepFn(env), 'The step of ' + node.kind, env);
+        if (step === 0) throw new ExprError('The step in ' + node.kind + ' cannot be zero.');
+
+        let count = 0;
+        const span = (end - start) / step;
+        if (span >= -1e-12) {
+          count = Math.floor(span + 1e-9) + 1;
+        }
+        if (!Number.isFinite(count) || count > MAX_LOOP_ITERATIONS) {
+          throw new ExprError(
+            node.kind + ' would run ' + (Number.isFinite(count) ? count : 'too many') +
+            ' iterations (the limit is ' + MAX_LOOP_ITERATIONS + ').'
+          );
+        }
+        const previousOps = env.ops || 0;
+        if (previousOps + count > MAX_TOTAL_ITERATIONS) {
+          throw new ExprError(
+            'This expression uses too many loop iterations to sample (the limit is ' +
+            MAX_TOTAL_ITERATIONS + ' per evaluation).'
+          );
+        }
+        env.ops = previousOps + count;
+
+        let accumulator = isSum ? C(0, 0) : C(1, 0);
+        for (let t = 0; t < count; t += 1) {
+          env[variableSlot] = C(start + t * step, 0);
+          const term = bodyFn(env);
+          accumulator = isSum ? add(accumulator, term) : mul(accumulator, term);
+        }
+        return accumulator;
+      };
+    }
+
+    function compileNode(node, slots) {
+      switch (node.type) {
+        case 'number':
+          return function () { return C(node.value, 0); };
+
+        case 'variable':
+          return resolveVariable(node, slots);
+
+        case 'unary': {
+          const arg = compileNode(node.arg, slots);
+          return function (env) { return neg(arg(env)); };
+        }
+
+        case 'binary': {
+          const left = compileNode(node.left, slots);
+          const right = compileNode(node.right, slots);
+          switch (node.op) {
+            case '+': return function (env) { return add(left(env), right(env)); };
+            case '-': return function (env) { return sub(left(env), right(env)); };
+            case '*': return function (env) { return mul(left(env), right(env)); };
+            case '/': return function (env) { return div(left(env), right(env)); };
+            case '^': return function (env) { return powC(left(env), right(env)); };
+            case '==': return function (env) { return C(equal(left(env), right(env)) ? 1 : 0, 0); };
+            case '!=': return function (env) { return C(equal(left(env), right(env)) ? 0 : 1, 0); };
+            case '<': return function (env) { return C(less(left(env), right(env)) ? 1 : 0, 0); };
+            case '>': return function (env) { return C(greater(left(env), right(env)) ? 1 : 0, 0); };
+            case '<=': return function (env) { return C(less(left(env), right(env)) || equal(left(env), right(env)) ? 1 : 0, 0); };
+            case '>=': return function (env) { return C(greater(left(env), right(env)) || equal(left(env), right(env)) ? 1 : 0, 0); };
+            default:
+              throw new ExprError('Unsupported operator "' + node.op + '".', node.pos);
+          }
+        }
+
+        case 'loop':
+          return compileLoop(node, slots);
+
+        case 'call': {
+          const name = node.name;
+          if (name === 'if') {
+            const condition = compileNode(node.args[0], slots);
+            const truthy = compileNode(node.args[1], slots);
+            const falsy = compileNode(node.args[2], slots);
+            return function (env) { return isTruthy(condition(env)) ? truthy(env) : falsy(env); };
+          }
+          const args = node.args.map(function (arg) { return compileNode(arg, slots); });
+          return function (env) {
+            const values = new Array(args.length);
+            for (let k = 0; k < args.length; k += 1) values[k] = args[k](env);
+            return applyFunction(name, values);
+          };
+        }
+
+        default:
+          throw new ExprError('Unsupported expression.', node.pos);
+      }
+    }
+
+    function less(a, b) {
+      return a.re < b.re - 1e-12 * Math.max(1, Math.abs(b.re));
+    }
+
+    function greater(a, b) {
+      return a.re > b.re + 1e-12 * Math.max(1, Math.abs(b.re));
+    }
+
+    function equal(a, b) {
+      const scale = Math.max(1, abs(a), abs(b));
+      return Math.abs(a.re - b.re) <= 1e-9 * scale && Math.abs(a.im - b.im) <= 1e-9 * scale;
+    }
+
+    function isTruthy(value) {
+      return Math.abs(value.im) <= 1e-9 && value.re > 0.5;
+    }
+
+    function realArguments(name, values, count) {
+      for (let k = 0; k < count; k += 1) {
+        if (Math.abs(values[k].im) > 1e-9) {
+          throw new ExprError(name + ' expects real arguments.');
+        }
+      }
+    }
+
+    function isPrimeNumber(n) {
+      if (n < 2) return false;
+      if (n % 2 === 0) return n === 2;
+      if (n % 3 === 0) return n === 3;
+      const limit = Math.floor(Math.sqrt(n));
+      for (let d = 5; d <= limit; d += 6) {
+        if (n % d === 0 || n % (d + 2) === 0) return false;
+      }
+      return true;
+    }
+
+    function applyFunction(name, values) {
+      switch (name) {
+        case 'exp': return expC(values[0]);
+        case 'log':
+        case 'ln': return logC(values[0]);
+        case 'sin': {
+          const z = values[0];
+          return C(Math.sin(z.re) * Math.cosh(z.im), Math.cos(z.re) * Math.sinh(z.im));
+        }
+        case 'cos': {
+          const z = values[0];
+          return C(Math.cos(z.re) * Math.cosh(z.im), -Math.sin(z.re) * Math.sinh(z.im));
+        }
+        case 'tan': return div(applyFunction('sin', values), applyFunction('cos', values));
+        case 'sinh': {
+          const z = values[0];
+          return C(Math.sinh(z.re) * Math.cos(z.im), Math.cosh(z.re) * Math.sin(z.im));
+        }
+        case 'cosh': {
+          const z = values[0];
+          return C(Math.cosh(z.re) * Math.cos(z.im), Math.sinh(z.re) * Math.sin(z.im));
+        }
+        case 'tanh': return div(applyFunction('sinh', values), applyFunction('cosh', values));
+        case 'sqrt': return sqrtC(values[0]);
+        case 'abs': {
+          const r = abs(values[0]);
+          return C(r, 0);
+        }
+        case 'arg': return C(arg(values[0]), 0);
+        case 're': return C(values[0].re, 0);
+        case 'im': return C(values[0].im, 0);
+        case 'conj': return C(values[0].re, -values[0].im);
+        case 'floor':
+        case 'ceil':
+        case 'round': {
+          realArguments(name, values, 1);
+          return C(Math[name](values[0].re), 0);
+        }
+        case 'min': {
+          realArguments(name, values, 2);
+          return C(Math.min(values[0].re, values[1].re), 0);
+        }
+        case 'max': {
+          realArguments(name, values, 2);
+          return C(Math.max(values[0].re, values[1].re), 0);
+        }
+        case 'mod': {
+          realArguments(name, values, 2);
+          if (values[1].re === 0) throw new ExprError('mod(x, 0) is undefined.');
+          return C(values[0].re - values[1].re * Math.floor(values[0].re / values[1].re), 0);
+        }
+        case 'atan2': {
+          realArguments(name, values, 2);
+          return C(Math.atan2(values[0].re, values[1].re), 0);
+        }
+        case 'isprime': {
+          realArguments(name, values, 1);
+          const n = nearInteger(values[0], 'The argument of isprime');
+          if (n < 0 || n > MAX_PRIME_ARGUMENT) {
+            throw new ExprError(
+              'isprime supports integers from 0 to ' + MAX_PRIME_ARGUMENT + '.'
+            );
+          }
+          if (primeCache.has(n)) return C(primeCache.get(n) ? 1 : 0, 0);
+          const result = isPrimeNumber(n);
+          primeCache.set(n, result);
+          return C(result ? 1 : 0, 0);
+        }
+        default:
+          throw new ExprError('Unknown function "' + name + '".');
+      }
+    }
+
+    const rootFn = compileNode(ast, topSlots);
+
+    function evaluate(z) {
+      let zValue;
+      if (typeof z === 'number') zValue = C(z, 0);
+      else if (z && typeof z === 'object' && 're' in z && 'im' in z) zValue = C(z.re, z.im);
+      else throw new ExprError('The circle variable z must be a number or a complex value.');
+      const env = new Array(slotCount);
+      env[0] = zValue;
+      env.ops = 0;
+      const result = rootFn(env);
+      if (!isFiniteComplex(result)) {
+        throw new ExprError('The expression produced a non-finite value (division by zero or overflow).');
+      }
+      return result;
+    }
+
+    return {
+      source: source,
+      ast: ast,
+      evaluate: evaluate
+    };
+  }
+
+  function evaluate(source, z) {
+    return compileExpression(source).evaluate(z);
+  }
+
+  return {
+    ExprError: ExprError,
+    compileExpression: compileExpression,
+    compile: compileExpression,
+    evaluate: evaluate,
+    complex: C,
+    functions: FUNCTIONS,
+    limits: {
+      maxLoopIterations: MAX_LOOP_ITERATIONS,
+      maxTotalIterations: MAX_TOTAL_ITERATIONS,
+      maxPrimeArgument: MAX_PRIME_ARGUMENT
+    }
+  };
+});
+
+  </script>
+  <script>
+/*
+ * Sampling and coefficient extraction for the Circle Method Lab.
+ *
+ * For F(z) = sum a_n z^n, Cauchy's formula on the circle |z| = r says
+ *
+ *   a_n = r^-n * (1/M) * sum_j F(r e^{2 pi i j/M}) e^{-2 pi i n j/M}
+ *
+ * whenever r is inside the disc of convergence and M is larger than n. The
+ * sample count 1440 is divisible by 2, 3, 4, 5, and 6, so the low-order Farey
+ * peaks at 1/2, 1/3, 1/4, 1/5, 1/6 fall exactly on sample points.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.CircleAnalysis = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const DEFAULT_SAMPLES = 1440;
+
+  class AnalysisError extends Error {
+    constructor(message) {
+      super(message);
+      this.name = 'AnalysisError';
+    }
+  }
+
+  function sampleCircle(compiled, radius, count) {
+    if (!compiled || typeof compiled.evaluate !== 'function') {
+      throw new AnalysisError('Compile an expression before sampling it.');
+    }
+    if (!(radius > 0) || !(radius < 1)) {
+      throw new AnalysisError('The radius r must satisfy 0 < r < 1.');
+    }
+    const M = count == null ? DEFAULT_SAMPLES : count;
+    if (!Number.isInteger(M) || M < 16) {
+      throw new AnalysisError('The sample count must be an integer of at least 16.');
+    }
+
+    const re = new Float64Array(M);
+    const im = new Float64Array(M);
+    const logMags = new Float64Array(M);
+
+    for (let j = 0; j < M; j += 1) {
+      const angle = (2 * Math.PI * j) / M;
+      const z = { re: radius * Math.cos(angle), im: radius * Math.sin(angle) };
+      let value;
+      try {
+        value = compiled.evaluate(z);
+      } catch (error) {
+        throw new AnalysisError(
+          'At angle ' + j + '/' + M + ' (' + (j / M).toFixed(4) +
+          ' of a turn), the expression failed: ' + error.message
+        );
+      }
+      if (!Number.isFinite(value.re) || !Number.isFinite(value.im)) {
+        throw new AnalysisError('The expression produced a non-finite value on the circle.');
+      }
+      re[j] = value.re;
+      im[j] = value.im;
+      logMags[j] = Math.log(Math.max(1e-300, Math.hypot(value.re, value.im)));
+    }
+
+    return {
+      re: re,
+      im: im,
+      logMags: logMags,
+      count: M,
+      radius: radius
+    };
+  }
+
+  function extractCoefficient(samples, n, radius) {
+    if (!Number.isInteger(n) || n < 0) {
+      throw new AnalysisError('Coefficient index n must be a non-negative integer.');
+    }
+    const r = radius == null ? samples.radius : radius;
+    if (!(r > 0) || !(r < 1)) {
+      throw new AnalysisError('The radius r must satisfy 0 < r < 1.');
+    }
+    const M = samples.count;
+    let sumRe = 0;
+    let sumIm = 0;
+    for (let j = 0; j < M; j += 1) {
+      const angle = (2 * Math.PI * n * j) / M;
+      const c = Math.cos(angle);
+      const s = Math.sin(angle);
+      const a = samples.re[j];
+      const b = samples.im[j];
+      // (a + bi)(c - si)
+      sumRe += a * c + b * s;
+      sumIm += b * c - a * s;
+    }
+    const scale = 1 / (M * Math.pow(r, n));
+    return { re: sumRe * scale, im: sumIm * scale };
+  }
+
+  function extractCoefficients(samples, nMax) {
+    const limit = nMax == null ? 16 : nMax;
+    if (!Number.isInteger(limit) || limit < 0 || limit > 200) {
+      throw new AnalysisError('nMax must be an integer from 0 to 200.');
+    }
+    const coefficients = [];
+    for (let n = 0; n <= limit; n += 1) {
+      coefficients.push(extractCoefficient(samples, n, samples.radius));
+    }
+    return coefficients;
+  }
+
+  function analyze(compiled, radius, nMax, count) {
+    const samples = sampleCircle(compiled, radius, count);
+    return {
+      samples: samples,
+      logMags: samples.logMags,
+      coefficients: extractCoefficients(samples, nMax)
+    };
+  }
+
+  return {
+    DEFAULT_SAMPLES: DEFAULT_SAMPLES,
+    AnalysisError: AnalysisError,
+    sampleCircle: sampleCircle,
+    extractCoefficient: extractCoefficient,
+    extractCoefficients: extractCoefficients,
+    analyze: analyze
+  };
+});
+
+  </script>
+  <script>
+/*
+ * Mathematical examples for the Circle Method Lab.
+ *
+ * Everything here is finite and exact enough for browsing: partition numbers
+ * are computed by dynamic programming, representation counts by divisor
+ * formulas or tiny convolutions. The log-magnitude functions are designed
+ * for plotting and avoid overflow (they work with log |F| rather than |F|).
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.CircleExamples = factory();
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+
+  const TWIN_PRIME_CONSTANT = 0.6601618158468696;
+  const DEFAULT_SAMPLES = 1440;
+
+  // -------------------------------------------------------------------------
+  // Elementary helpers
+  // -------------------------------------------------------------------------
+
+  function sievePrimes(limit) {
+    if (!Number.isInteger(limit) || limit < 0) {
+      throw new Error('The prime sieve limit must be a non-negative integer.');
+    }
+    const isPrime = new Uint8Array(limit + 1);
+    if (limit >= 2) {
+      isPrime.fill(1, 2);
+      const root = Math.floor(Math.sqrt(limit));
+      for (let p = 2; p <= root; p += 1) {
+        if (isPrime[p]) {
+          for (let m = p * p; m <= limit; m += p) isPrime[m] = 0;
+        }
+      }
+    }
+    const primes = [];
+    for (let n = 2; n <= limit; n += 1) if (isPrime[n]) primes.push(n);
+    return primes;
+  }
+
+  function primeBooleanTable(limit) {
+    const primes = sievePrimes(limit);
+    const table = new Uint8Array(limit + 1);
+    for (let i = 0; i < primes.length; i += 1) table[primes[i]] = 1;
+    return table;
+  }
+
+  // -------------------------------------------------------------------------
+  // Partitions
+  // -------------------------------------------------------------------------
+
+  function partitionCoefficients(maxN) {
+    const N = maxN == null ? 120 : maxN;
+    if (!Number.isInteger(N) || N < 0 || N > 300) {
+      throw new Error('Partition coefficients are available for 0 <= n <= 300.');
+    }
+    const p = new Array(N + 1).fill(0);
+    p[0] = 1;
+    for (let k = 1; k <= N; k += 1) {
+      for (let n = k; n <= N; n += 1) {
+        p[n] += p[n - k];
+      }
+    }
+    return p;
+  }
+
+  function hrEstimate(n) {
+    if (!(n > 0)) return 1;
+    return Math.exp(Math.PI * Math.sqrt((2 * n) / 3)) / (4 * n * Math.sqrt(3));
+  }
+
+  // log |prod_{k>=1} (1 - z^k)^-1| on |z| = r, sampled at j/M turns.
+  function partitionLogMags(radius, count) {
+    if (!(radius > 0) || !(radius < 1)) throw new Error('The radius must satisfy 0 < r < 1.');
+    const M = count == null ? DEFAULT_SAMPLES : count;
+    const K = Math.max(40, Math.min(600, Math.ceil(38 / -Math.log(radius))));
+    const powers = new Float64Array(K + 1);
+    powers[0] = 1;
+    for (let k = 1; k <= K; k += 1) powers[k] = powers[k - 1] * radius;
+
+    const output = new Float64Array(M);
+    for (let j = 0; j < M; j += 1) {
+      const theta = (2 * Math.PI * j) / M;
+      let logMag = 0;
+      for (let k = 1; k <= K; k += 1) {
+        const p = powers[k];
+        const factorSquared = 1 - 2 * p * Math.cos(k * theta) + p * p;
+        logMag -= 0.5 * Math.log(Math.max(factorSquared, 1e-300));
+      }
+      output[j] = logMag;
+    }
+    return output;
+  }
+
+  // -------------------------------------------------------------------------
+  // Theta functions: sums of squares and sums of cubes
+  // -------------------------------------------------------------------------
+
+  /*
+   * B(alpha) = sum_m r^{m^power} e(m^power alpha), with m ranging over
+   * -M..M when signed=true and over 0..M when signed=false. For a product of
+   * `variables` copies, log |B|^variables = variables * log |B|.
+   */
+  function thetaLogMags(radius, options) {
+    if (!(radius > 0) || !(radius < 1)) throw new Error('The radius must satisfy 0 < r < 1.');
+    const opts = options || {};
+    const power = opts.power == null ? 2 : opts.power;
+    const variables = opts.variables == null ? 2 : opts.variables;
+    const signed = opts.signed !== false;
+    const M = opts.count == null ? DEFAULT_SAMPLES : opts.count;
+
+    if (!Number.isInteger(power) || power < 1) throw new Error('Theta power must be a positive integer.');
+    if (!Number.isInteger(variables) || variables < 1 || variables > 12) throw new Error('Theta variable count must be from 1 to 12.');
+
+    // Find M so that r^{M^power} is below ~1e-18. The neglected tail is far
+    // below one pixel of the plots and far below the precision we display.
+    let cutoff = 1;
+    while (cutoff < 80 && Math.pow(radius, Math.pow(cutoff, power)) >= 1e-18) cutoff += 1;
+
+    const terms = [];
+    if (signed) {
+      for (let m = 1; m <= cutoff; m += 1) {
+        const exponent = Math.pow(m, power);
+        terms.push({ exponent: exponent, amplitude: Math.pow(radius, exponent), multiplicity: 2 });
+      }
+    } else {
+      for (let m = 0; m <= cutoff; m += 1) {
+        const exponent = Math.pow(m, power);
+        terms.push({ exponent: exponent, amplitude: Math.pow(radius, exponent), multiplicity: 1 });
+      }
+    }
+
+    const output = new Float64Array(M);
+    for (let j = 0; j < M; j += 1) {
+      const theta = (2 * Math.PI * j) / M;
+      let re = 0;
+      let im = 0;
+      for (let t = 0; t < terms.length; t += 1) {
+        const term = terms[t];
+        const angle = term.exponent * theta;
+        const weight = term.multiplicity * term.amplitude;
+        re += weight * Math.cos(angle);
+        im += weight * Math.sin(angle);
+      }
+      // For a signed theta sum the m=0 term is the constant 1.
+      if (signed) re += 1;
+      output[j] = variables * Math.log(Math.max(Math.hypot(re, im), 1e-300));
+    }
+    return output;
+  }
+
+  function twoSquaresLogMags(radius, count) {
+    return thetaLogMags(radius, { power: 2, variables: 2, signed: true, count: count });
+  }
+
+  function fourSquaresLogMags(radius, count) {
+    return thetaLogMags(radius, { power: 2, variables: 4, signed: true, count: count });
+  }
+
+  function fourCubesLogMags(radius, count) {
+    return thetaLogMags(radius, { power: 3, variables: 4, signed: false, count: count });
+  }
+
+  function twoSquaresFormula(n) {
+    if (!Number.isInteger(n) || n < 0) throw new Error('n must be a non-negative integer.');
+    if (n === 0) return 1;
+    let difference = 0;
+    const root = Math.floor(Math.sqrt(n));
+    for (let d = 1; d <= root; d += 1) {
+      if (n % d !== 0) continue;
+      const other = n / d;
+      if (d % 4 === 1) difference += 1;
+      else if (d % 4 === 3) difference -= 1;
+      if (other !== d) {
+        if (other % 4 === 1) difference += 1;
+        else if (other % 4 === 3) difference -= 1;
+      }
+    }
+    return 4 * difference;
+  }
+
+  function fourSquaresFormula(n) {
+    if (!Number.isInteger(n) || n < 0) throw new Error('n must be a non-negative integer.');
+    if (n === 0) return 1;
+    let sum = 0;
+    const root = Math.floor(Math.sqrt(n));
+    for (let d = 1; d <= root; d += 1) {
+      if (n % d !== 0) continue;
+      const other = n / d;
+      if (d % 4 !== 0) sum += d;
+      if (other !== d && other % 4 !== 0) sum += other;
+    }
+    return 8 * sum;
+  }
+
+  function representationCounts(maxN, formula) {
+    const N = maxN == null ? 100 : maxN;
+    if (!Number.isInteger(N) || N < 0 || N > 2000) throw new Error('Representation counts are available for 0 <= n <= 2000.');
+    const counts = new Array(N + 1);
+    for (let n = 0; n <= N; n += 1) counts[n] = formula(n);
+    return counts;
+  }
+
+  function twoSquaresCounts(maxN) {
+    return representationCounts(maxN, twoSquaresFormula);
+  }
+
+  function fourSquaresCounts(maxN) {
+    return representationCounts(maxN, fourSquaresFormula);
+  }
+
+  // Coefficients of (sum_{m>=0} z^{m^3})^4 by four short convolutions.
+  function fourCubesCounts(maxN) {
+    const N = maxN == null ? 40 : maxN;
+    if (!Number.isInteger(N) || N < 0 || N > 2000) throw new Error('Cube counts are available for 0 <= n <= 2000.');
+    const cubes = [];
+    for (let m = 0; m * m * m <= N; m += 1) cubes.push(m * m * m);
+    let coefficients = new Array(N + 1).fill(0);
+    coefficients[0] = 1;
+    for (let variable = 0; variable < 4; variable += 1) {
+      const next = new Array(N + 1).fill(0);
+      for (let sum = 0; sum <= N; sum += 1) {
+        if (coefficients[sum] === 0) continue;
+        for (let c = 0; c < cubes.length; c += 1) {
+          const target = sum + cubes[c];
+          if (target <= N) next[target] += coefficients[sum];
+        }
+      }
+      coefficients = next;
+    }
+    return coefficients;
+  }
+
+  // -------------------------------------------------------------------------
+  // Goldbach
+  // -------------------------------------------------------------------------
+
+  function goldbachData(limit) {
+    const N = limit == null ? 120 : limit;
+    if (!Number.isInteger(N) || N < 4 || N > 20000) throw new Error('The Goldbach chart supports even limits from 4 to 20000.');
+    const primes = sievePrimes(N);
+    const isPrime = new Uint8Array(N + 1);
+    for (let i = 0; i < primes.length; i += 1) isPrime[primes[i]] = 1;
+
+    const unordered = new Array(N + 1).fill(0);
+    const ordered = new Array(N + 1).fill(0);
+    for (let n = 4; n <= N; n += 2) {
+      let count = 0;
+      for (let i = 0; i < primes.length; i += 1) {
+        const p = primes[i];
+        if (p > n / 2) break;
+        if (isPrime[n - p]) count += 1;
+      }
+      unordered[n] = count;
+      ordered[n] = 2 * count - (n / 2 < isPrime.length && isPrime[n / 2] ? 1 : 0);
+    }
+    return { limit: N, primes: primes, isPrime: isPrime, unordered: unordered, ordered: ordered };
+  }
+
+  function goldbachPairs(n, primes) {
+    if (!Number.isInteger(n) || n < 4) return [];
+    const available = primes || sievePrimes(n);
+    const isPrime = new Uint8Array(n + 1);
+    for (let i = 0; i < available.length; i += 1) {
+      if (available[i] <= n) isPrime[available[i]] = 1;
+    }
+    const pairs = [];
+    for (let i = 0; i < available.length; i += 1) {
+      const p = available[i];
+      if (p > n / 2) break;
+      if (isPrime[n - p]) pairs.push([p, n - p]);
+    }
+    return pairs;
+  }
+
+  // log |P(r e^{i theta})|^2 for P(z) = sum_{p <= cutoff} z^p.
+  function primeSumLogMags(radius, options) {
+    if (!(radius > 0) || !(radius < 1)) throw new Error('The radius must satisfy 0 < r < 1.');
+    const opts = options || {};
+    const M = opts.count == null ? DEFAULT_SAMPLES : opts.count;
+    const cutoff = Math.floor(opts.cutoff == null ? 38 / -Math.log(radius) : opts.cutoff);
+    const primes = sievePrimes(Math.max(2, cutoff));
+    const terms = primes.map(function (p) {
+      return { p: p, amplitude: Math.pow(radius, p) };
+    });
+
+    const output = new Float64Array(M);
+    for (let j = 0; j < M; j += 1) {
+      const theta = (2 * Math.PI * j) / M;
+      let re = 0;
+      let im = 0;
+      for (let t = 0; t < terms.length; t += 1) {
+        const term = terms[t];
+        const angle = term.p * theta;
+        re += term.amplitude * Math.cos(angle);
+        im += term.amplitude * Math.sin(angle);
+      }
+      output[j] = 2 * Math.log(Math.max(Math.hypot(re, im), 1e-300));
+    }
+    return output;
+  }
+
+  return {
+    TWIN_PRIME_CONSTANT: TWIN_PRIME_CONSTANT,
+    DEFAULT_SAMPLES: DEFAULT_SAMPLES,
+    sievePrimes: sievePrimes,
+    primeBooleanTable: primeBooleanTable,
+    partitionCoefficients: partitionCoefficients,
+    hrEstimate: hrEstimate,
+    partitionLogMags: partitionLogMags,
+    thetaLogMags: thetaLogMags,
+    twoSquaresLogMags: twoSquaresLogMags,
+    fourSquaresLogMags: fourSquaresLogMags,
+    fourCubesLogMags: fourCubesLogMags,
+    twoSquaresFormula: twoSquaresFormula,
+    fourSquaresFormula: fourSquaresFormula,
+    twoSquaresCounts: twoSquaresCounts,
+    fourSquaresCounts: fourSquaresCounts,
+    fourCubesCounts: fourCubesCounts,
+    goldbachData: goldbachData,
+    goldbachPairs: goldbachPairs,
+    primeSumLogMags: primeSumLogMags
+  };
+});
+
+  </script>
+  <script>
+/*
+ * Circle Method Lab — interface, sampling, and canvas drawing.
+ *
+ * The mathematical pieces live in expression.js, analysis.js and examples.js.
+ * This file only wires them to the page: sliders, charts, the Goldbach
+ * selection, and the custom generating-function builder.
+ */
+(function () {
+  'use strict';
+
+  const Expr = window.CircleExpr;
+  const Analysis = window.CircleAnalysis;
+  const Examples = window.CircleExamples;
+
+  if (!Expr || !Analysis || !Examples) {
+    if (window.console) {
+      console.error('Circle Method Lab: one of the required scripts is missing.');
+    }
+    return;
+  }
+
+  const $ = function (id) {
+    return document.getElementById(id);
+  };
+  const TWO_PI = Math.PI * 2;
+  const SAMPLE_COUNT = Analysis.DEFAULT_SAMPLES || 1440;
+
+  const ROOT_STYLE = getComputedStyle(document.documentElement);
+  const FONT_SANS =
+    ROOT_STYLE.getPropertyValue('--sans').trim() ||
+    'ui-sans-serif, system-ui, -apple-system, sans-serif';
+  const FONT_MONO =
+    ROOT_STYLE.getPropertyValue('--mono').trim() ||
+    'ui-monospace, SFMono-Regular, Menlo, monospace';
+
+  const MARK_COLORS = {
+    1: 'rgba(255, 196, 107, 0.96)',
+    2: 'rgba(255, 143, 143, 0.95)',
+    3: 'rgba(112, 227, 232, 0.92)',
+    4: 'rgba(179, 162, 255, 0.92)',
+    5: 'rgba(179, 162, 255, 0.72)',
+    6: 'rgba(179, 162, 255, 0.56)'
+  };
+
+  const COMET_PAD = { left: 38, right: 14, top: 20, bottom: 26 };
+
+  const SUM_MODES = {
+    squares2: {
+      title: 'Two squares',
+      formula:
+        'F(z) = θ(z)<sup>2</sup>, &nbsp; θ(z) = Σ<sub>m∈ℤ</sub> z<sup>m²</sup>',
+      polarSub: 'θ(z)²',
+      meta: 'Counts signed ordered pairs (m₁, m₂).',
+      note: 'Jacobi’s two-square formula',
+      symbol: 'r₂',
+      defaultN: 5,
+      logMags: function (radius) {
+        return Examples.twoSquaresLogMags(radius, SAMPLE_COUNT);
+      },
+      counts: Examples.twoSquaresCounts(120)
+    },
+    squares4: {
+      title: 'Four squares',
+      formula:
+        'F(z) = θ(z)<sup>4</sup>, &nbsp; θ(z) = Σ<sub>m∈ℤ</sub> z<sup>m²</sup>',
+      polarSub: 'θ(z)⁴',
+      meta: 'Counts signed ordered quadruples (m₁, …, m₄).',
+      note: 'Jacobi’s four-square formula',
+      symbol: 'r₄',
+      defaultN: 5,
+      logMags: function (radius) {
+        return Examples.fourSquaresLogMags(radius, SAMPLE_COUNT);
+      },
+      counts: Examples.fourSquaresCounts(120)
+    },
+    cubes4: {
+      title: 'Four cubes',
+      formula:
+        'F(z) = θ<sub>+</sub>(z)<sup>4</sup>, &nbsp; θ<sub>+</sub>(z) = Σ<sub>m≥0</sub> z<sup>m³</sup>',
+      polarSub: 'θ₊(z)⁴',
+      meta: 'Counts ordered quadruples of nonnegative cubes.',
+      note: 'Coefficients of (Σ<sub>m≥0</sub> z<sup>m³</sup>)⁴ by convolution',
+      symbol: 'c₄',
+      defaultN: 8,
+      logMags: function (radius) {
+        return Examples.fourCubesLogMags(radius, SAMPLE_COUNT);
+      },
+      counts: Examples.fourCubesCounts(120)
+    }
+  };
+
+  const CUSTOM_PRESETS = [
+    {
+      id: 'fibonacci',
+      expression: '1/(1-z-z^2)',
+      radius: 0.5,
+      n: 8,
+      pole: 0.6180339887498949,
+      poleText: 'the Fibonacci generating function has a pole at |z| = (√5 − 1)/2 ≈ 0.618'
+    },
+    {
+      id: 'odd',
+      expression: '(1+z)/(1-z)^2',
+      radius: 0.5,
+      n: 6,
+      pole: 1
+    },
+    {
+      id: 'partitions',
+      expression: 'prod(k=1,80,1/(1-z^k))',
+      radius: 0.5,
+      n: 8,
+      pole: 1
+    },
+    {
+      id: 'squares',
+      expression: '(sum(k=-20,20,z^(k^2)))^2',
+      radius: 0.5,
+      n: 8,
+      pole: 1
+    },
+    {
+      id: 'cubes',
+      expression: '(sum(k=0,20,z^(k^3)))^4',
+      radius: 0.5,
+      n: 8,
+      pole: 1
+    },
+    {
+      id: 'primes',
+      expression: '(sum(k=2,100,if(isprime(k),z^k,0)))^2',
+      radius: 0.5,
+      n: 10,
+      pole: 1
+    }
+  ];
+
+  // -------------------------------------------------------------------------
+  // Small formatting helpers
+  // -------------------------------------------------------------------------
+
+  function formatInteger(value) {
+    if (!Number.isFinite(value)) return String(value);
+    return Math.round(value).toLocaleString('en-US');
+  }
+
+  function formatReal(value) {
+    if (!Number.isFinite(value)) return String(value);
+    if (value === 0) return '0';
+    const magnitude = Math.abs(value);
+    if (magnitude >= 1000) return formatInteger(value);
+    if (magnitude < 0.006) return value.toExponential(3);
+    return String(Number(value.toFixed(6)));
+  }
+
+  function formatCoefficient(value) {
+    if (value === null || value === undefined) return '—';
+    if (typeof value === 'number') return formatReal(value);
+
+    // Analysis.extractCoefficient returns a complex object. A real generating
+    // function gives a real coefficient up to floating-point noise.
+    if (typeof value === 'object' && 're' in value && 'im' in value) {
+      const re = Number(value.re);
+      const im = Number(value.im);
+      if (!Number.isFinite(re) || !Number.isFinite(im)) {
+        return 'non-finite';
+      }
+      const scale = Math.max(1, Math.abs(re), Math.abs(im));
+      if (Math.abs(im) <= scale * 1e-8) return formatReal(re);
+      if (Math.abs(re) <= scale * 1e-8) return formatReal(im) + 'i';
+      return formatReal(re) + (im >= 0 ? ' + ' : ' − ') + formatReal(Math.abs(im)) + 'i';
+    }
+
+    return String(value);
+  }
+
+  function formatLog(value) {
+    if (!Number.isFinite(value)) return '—';
+    return (value >= 0 ? '+' : '−') + Math.abs(value).toFixed(2);
+  }
+
+  function formatExpressionError(error, source) {
+    let message = error && error.message ? error.message : String(error);
+    if (error && Number.isInteger(error.position)) {
+      if (typeof source === 'string' && source.length <= 400) {
+        const caret =
+          ' '.repeat(Math.max(0, Math.min(error.position, source.length))) + '^';
+        message += '\n\n' + source + '\n' + caret;
+      } else {
+        message += '\n(at character ' + (error.position + 1) + ')';
+      }
+    }
+    return message;
+  }
+
+  function gcd(a, b) {
+    let x = Math.abs(a);
+    let y = Math.abs(b);
+    while (y) {
+      const rest = x % y;
+      x = y;
+      y = rest;
+    }
+    return x;
+  }
+
+  // Fractions p/q with q <= maxQ, sorted around the circle. Duplicate sample
+  // indices (fractions that coincide on the discrete grid) are kept once.
+  function fareyMarks(count, maxQ) {
+    const marks = [];
+    for (let q = 1; q <= maxQ; q += 1) {
+      for (let p = 0; p <= q; p += 1) {
+        if (gcd(p, q) !== 1) continue;
+        const alpha = p / q;
+        const index = Math.floor(p * count / q + 1e-9) % count;
+        if (marks.some(function (m) { return m.index === index; })) continue;
+        marks.push({ alpha: alpha, p: p, q: q, index: index });
+      }
+    }
+    marks.sort(function (a, b) { return a.index - b.index; });
+    return marks;
+  }
+
+  function markColor(q) {
+    return MARK_COLORS[q] || MARK_COLORS[3];
+  }
+
+  // -------------------------------------------------------------------------
+  // Canvas geometry and axes
+  // -------------------------------------------------------------------------
+
+  function fitCanvas(canvas) {
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(1, Math.round(rect.width));
+    const height = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: width, h: height };
+  }
+
+  function niceStep(raw) {
+    const exponent = Math.floor(Math.log10(raw));
+    const fraction = raw / Math.pow(10, exponent);
+    let nice;
+    if (fraction <= 1) nice = 1;
+    else if (fraction <= 2) nice = 2;
+    else if (fraction <= 5) nice = 5;
+    else nice = 10;
+    return nice * Math.pow(10, exponent);
+  }
+
+  function niceDomain(min, max, target) {
+    let low = min;
+    let high = max;
+    if (!Number.isFinite(low) || !Number.isFinite(high)) {
+      low = 0;
+      high = 1;
+    }
+    if (high - low < 1e-12) {
+      const pad = Math.max(1, Math.abs(low) * 0.1);
+      low -= pad;
+      high += pad;
+    }
+    const step = niceStep((high - low) / (target || 4));
+    let domainMin = Math.floor(low / step) * step;
+    let domainMax = Math.ceil(high / step) * step;
+    if (domainMax - domainMin < step * 0.999) domainMax = domainMin + step;
+    return { min: domainMin, max: domainMax, step: step };
+  }
+
+  function formatTick(value, step) {
+    let v = value;
+    if (Math.abs(v) < step * 1e-6) v = 0;
+    const decimals = step >= 1 ? 0 : Math.min(4, Math.ceil(-Math.log10(step) - 1e-9));
+    return v.toFixed(decimals);
+  }
+
+  function drawPlaceholder(canvas, message) {
+    const fitted = fitCanvas(canvas);
+    const ctx = fitted.ctx;
+    ctx.clearRect(0, 0, fitted.w, fitted.h);
+    ctx.fillStyle = 'rgba(170, 180, 200, 0.52)';
+    ctx.font = '500 12.5px ' + FONT_SANS;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(message, fitted.w / 2, fitted.h / 2);
+  }
+
+  // -------------------------------------------------------------------------
+  // The polar "peak radar". The argument is α = j/M turns, angles start at
+  // the top of the circle, and the radius is a normalised log |F|.
+  // -------------------------------------------------------------------------
+
+  function drawPolar(canvas, logs, options) {
+    const opts = options || {};
+    const fitted = fitCanvas(canvas);
+    const ctx = fitted.ctx;
+    const w = fitted.w;
+    const h = fitted.h;
+    const compact = Boolean(opts.compact);
+
+    ctx.clearRect(0, 0, w, h);
+    if (!logs || !logs.length) return;
+
+    const count = logs.length;
+    const cx = w / 2;
+    const cy = h / 2;
+    const margin = compact ? 14 : 30;
+    const R = Math.max(28, Math.min(w, h) / 2 - margin);
+    const baseR = R * 0.24;
+
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let i = 0; i < count; i += 1) {
+      const v = logs[i];
+      if (Number.isFinite(v)) {
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+    }
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
+      lo = 0;
+      hi = 1;
+    }
+    const flat = hi - lo < 1e-9;
+    const span = flat ? 1 : hi - lo;
+
+    function normalized(i) {
+      const v = Number.isFinite(logs[i]) ? logs[i] : lo;
+      return flat ? 0.5 : (v - lo) / span;
+    }
+
+    function tipRadius(i) {
+      return baseR + (R - baseR) * normalized(i);
+    }
+
+    function pointAt(alpha, radius) {
+      const angle = -Math.PI / 2 + TWO_PI * alpha;
+      return [cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius];
+    }
+
+    const marks = fareyMarks(count, 6);
+    const highlight = new Array(count).fill(null);
+    for (let i = 0; i < marks.length; i += 1) {
+      highlight[marks[i].index] = marks[i];
+    }
+
+    // Faint guide rings and spokes.
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(148, 166, 198, 0.085)';
+    for (const k of [0.25, 0.5, 0.75, 1]) {
+      ctx.beginPath();
+      ctx.arc(cx, cy, baseR + (R - baseR) * k, 0, TWO_PI);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = 'rgba(148, 166, 198, 0.045)';
+    ctx.beginPath();
+    for (let i = 0; i < 36; i += 1) {
+      const angle = -Math.PI / 2 + (TWO_PI * i) / 36;
+      ctx.moveTo(cx + Math.cos(angle) * baseR, cy + Math.sin(angle) * baseR);
+      ctx.lineTo(cx + Math.cos(angle) * R, cy + Math.sin(angle) * R);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // A soft fill between the central hole and the radial curve.
+    ctx.save();
+    ctx.beginPath();
+    for (let i = 0; i < count; i += 1) {
+      const p = pointAt(i / count, tipRadius(i));
+      if (i === 0) ctx.moveTo(p[0], p[1]);
+      else ctx.lineTo(p[0], p[1]);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 196, 107, 0.055)';
+    ctx.fill();
+    ctx.restore();
+
+    // All the ordinary sectors.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(154, 174, 202, 0.25)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    for (let i = 0; i < count; i += 1) {
+      if (highlight[i]) continue;
+      const outer = pointAt(i / count, tipRadius(i));
+      const inner = pointAt(i / count, baseR);
+      ctx.moveTo(inner[0], inner[1]);
+      ctx.lineTo(outer[0], outer[1]);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // Rational spokes with small denominators are the peaks we care about.
+    const groups = new Map();
+    for (let i = 0; i < count; i += 1) {
+      const m = highlight[i];
+      if (!m) continue;
+      if (!groups.has(m.q)) groups.set(m.q, []);
+      groups.get(m.q).push(i);
+    }
+    groups.forEach(function (indices, q) {
+      const color = markColor(q);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = q === 1 ? 1.45 : 1.05;
+      ctx.beginPath();
+      for (const i of indices) {
+        const outer = pointAt(i / count, tipRadius(i));
+        const inner = pointAt(i / count, baseR);
+        ctx.moveTo(inner[0], inner[1]);
+        ctx.lineTo(outer[0], outer[1]);
+      }
+      ctx.stroke();
+      for (const i of indices) {
+        const outer = pointAt(i / count, tipRadius(i));
+        ctx.beginPath();
+        ctx.arc(outer[0], outer[1], 1.55, 0, TWO_PI);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+
+    // Ring at the base of the radial bars.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 196, 107, 0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, baseR, 0, TWO_PI);
+    ctx.stroke();
+    ctx.restore();
+
+    if (!compact) {
+      // Small rational labels just outside the outer ring.
+      const labels = fareyMarks(count, 4);
+      ctx.save();
+      ctx.font = '500 9.5px ' + FONT_MONO;
+      ctx.textBaseline = 'middle';
+      for (const m of labels) {
+        const angle = -Math.PI / 2 + TWO_PI * m.alpha;
+        const x = cx + Math.cos(angle) * (R + 11);
+        const y = cy + Math.sin(angle) * (R + 11);
+        const cos = Math.cos(angle);
+        ctx.textAlign = cos > 0.25 ? 'left' : cos < -0.25 ? 'right' : 'center';
+        ctx.fillStyle = markColor(m.q);
+        const text = m.alpha === 0 ? '0' : m.alpha === 0.5 ? '1/2' : m.p + '/' + m.q;
+        ctx.fillText(text, x, y);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = '500 9.5px ' + FONT_MONO;
+      ctx.fillStyle = 'rgba(154, 166, 190, 0.8)';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('log |F|', 7, 13);
+      ctx.restore();
+    }
+
+    if (opts.radiusText) {
+      ctx.save();
+      ctx.font = '500 10px ' + FONT_MONO;
+      ctx.fillStyle = 'rgba(197, 205, 220, 0.72)';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(opts.radiusText, cx, cy);
+      ctx.restore();
+    }
+  }
+
+  // -------------------------------------------------------------------------
+  // The "coastline": log |F(r e^{2πiα})| for α from 0 to 1, unwrapped.
+  // -------------------------------------------------------------------------
+
+  function drawCoast(canvas, logs) {
+    const fitted = fitCanvas(canvas);
+    const ctx = fitted.ctx;
+    const w = fitted.w;
+    const h = fitted.h;
+
+    ctx.clearRect(0, 0, w, h);
+    if (!logs || !logs.length) return;
+
+    const count = logs.length;
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (let i = 0; i < count; i += 1) {
+      const v = logs[i];
+      if (Number.isFinite(v)) {
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+    }
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) {
+      lo = 0;
+      hi = 1;
+    }
+
+    const domain = niceDomain(lo, hi, 4);
+    const left = 46;
+    const right = 14;
+    const top = 22;
+    const bottom = 26;
+    const pw = w - left - right;
+    const ph = h - top - bottom;
+    if (pw < 24 || ph < 24) return;
+
+    function xFor(alpha) {
+      return left + alpha * pw;
+    }
+
+    function yFor(value) {
+      const usable = Math.max(1e-12, domain.max - domain.min);
+      return top + ph * (domain.max - value) / usable;
+    }
+
+    // Plot background and grid.
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 8, 14, 0.42)';
+    ctx.fillRect(left, top, pw, ph);
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(148, 166, 198, 0.075)';
+    for (let v = domain.min; v <= domain.max + domain.step * 1e-4; v += domain.step) {
+      const y = yFor(v);
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + pw, y);
+      ctx.stroke();
+    }
+    for (const alpha of [0.25, 0.5, 0.75]) {
+      const x = xFor(alpha);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + ph);
+      ctx.stroke();
+    }
+
+    const marks = fareyMarks(count, 6);
+    ctx.strokeStyle = 'rgba(148, 166, 198, 0.06)';
+    for (const m of marks) {
+      if (m.alpha <= 0 || m.alpha >= 1) continue;
+      const x = xFor(m.alpha);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + ph);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Filled area and the curve itself.
+    const xEnd = xFor(1);
+    const yFirst = yFor(logs[0]);
+    const area = new Path2D();
+    area.moveTo(left, top + ph);
+    area.lineTo(left, yFirst);
+    for (let i = 1; i < count; i += 1) {
+      area.lineTo(xFor(i / count), yFor(logs[i]));
+    }
+    area.lineTo(xEnd, yFirst);
+    area.lineTo(xEnd, top + ph);
+    area.closePath();
+
+    const curve = new Path2D();
+    curve.moveTo(left, yFirst);
+    for (let i = 1; i < count; i += 1) {
+      curve.lineTo(xFor(i / count), yFor(logs[i]));
+    }
+    curve.lineTo(xEnd, yFirst);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, pw, ph);
+    ctx.clip();
+
+    const fill = ctx.createLinearGradient(0, top, 0, top + ph);
+    fill.addColorStop(0, 'rgba(112, 227, 232, 0.18)');
+    fill.addColorStop(0.65, 'rgba(112, 227, 232, 0.07)');
+    fill.addColorStop(1, 'rgba(112, 227, 232, 0.008)');
+    ctx.fillStyle = fill;
+    ctx.fill(area);
+
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#8fe9f0';
+    ctx.lineWidth = 1.45;
+    ctx.stroke(curve);
+
+    for (const m of marks) {
+      const y = yFor(logs[m.index]);
+      ctx.beginPath();
+      ctx.arc(xFor(m.alpha), y, m.q <= 3 ? 1.85 : 1.2, 0, TWO_PI);
+      ctx.fillStyle = markColor(m.q);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Y-axis tick labels.
+    ctx.save();
+    ctx.font = '500 9.5px ' + FONT_MONO;
+    ctx.fillStyle = 'rgba(154, 166, 190, 0.8)';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let v = domain.min; v <= domain.max + domain.step * 1e-4; v += domain.step) {
+      ctx.fillText(formatTick(v, domain.step), left - 7, yFor(v));
+    }
+    ctx.restore();
+
+    // X-axis fraction labels.
+    const xLabels = pw < 200
+      ? [
+          { alpha: 0, text: '0', q: 1, align: 'left' },
+          { alpha: 0.5, text: '1/2', q: 2, align: 'center' },
+          { alpha: 1, text: '1', q: 1, align: 'right' }
+        ]
+      : [
+          { alpha: 0, text: '0', q: 1, align: 'left' },
+          { alpha: 1 / 3, text: '1/3', q: 3, align: 'center' },
+          { alpha: 0.5, text: '1/2', q: 2, align: 'center' },
+          { alpha: 2 / 3, text: '2/3', q: 3, align: 'center' },
+          { alpha: 1, text: '1', q: 1, align: 'right' }
+        ];
+    ctx.save();
+    ctx.font = '500 9.5px ' + FONT_MONO;
+    ctx.textBaseline = 'middle';
+    for (const item of xLabels) {
+      ctx.textAlign = item.align;
+      ctx.fillStyle = markColor(item.q);
+      ctx.fillText(item.text, xFor(item.alpha), h - 9);
+    }
+    ctx.restore();
+
+    // Corner caption.
+    ctx.save();
+    ctx.font = '500 9.5px ' + FONT_MONO;
+    ctx.fillStyle = 'rgba(154, 166, 190, 0.8)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('log |F|', 6, 12);
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------------
+  // The Goldbach comet.
+  // -------------------------------------------------------------------------
+
+  function drawComet(canvas, data, selectedN) {
+    const fitted = fitCanvas(canvas);
+    const ctx = fitted.ctx;
+    const w = fitted.w;
+    const h = fitted.h;
+
+    ctx.clearRect(0, 0, w, h);
+    const left = COMET_PAD.left;
+    const right = COMET_PAD.right;
+    const top = COMET_PAD.top;
+    const bottom = COMET_PAD.bottom;
+    const pw = w - left - right;
+    const ph = h - top - bottom;
+    if (pw < 24 || ph < 24) return;
+
+    const limit = data.limit;
+    let maxCount = 0;
+    for (let n = 4; n <= limit; n += 2) {
+      const value = data.unordered[n] || 0;
+      if (value > maxCount) maxCount = value;
+    }
+    const domain = niceDomain(0, maxCount, 4);
+
+    function xFor(n) {
+      return left + ((n - 4) / Math.max(1, limit - 4)) * pw;
+    }
+
+    function yFor(value) {
+      const usable = Math.max(1e-12, domain.max - domain.min);
+      return top + ph * (domain.max - value) / usable;
+    }
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(4, 8, 14, 0.42)';
+    ctx.fillRect(left, top, pw, ph);
+
+    ctx.font = '500 9.5px ' + FONT_MONO;
+    ctx.fillStyle = 'rgba(154, 166, 190, 0.8)';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(148, 166, 198, 0.075)';
+    for (let v = domain.min; v <= domain.max + domain.step * 1e-4; v += domain.step) {
+      const y = yFor(v);
+      ctx.beginPath();
+      ctx.moveTo(left, y);
+      ctx.lineTo(left + pw, y);
+      ctx.stroke();
+      ctx.fillText(formatTick(v, domain.step), left - 7, y);
+    }
+
+    ctx.strokeStyle = 'rgba(148, 166, 198, 0.06)';
+    for (let n = 20; n <= limit; n += 20) {
+      const x = xFor(n);
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + ph);
+      ctx.stroke();
+    }
+
+    const xTicks = [4];
+    for (let n = 20; n <= limit; n += 20) xTicks.push(n);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(154, 166, 190, 0.8)';
+    for (const n of xTicks) {
+      const x = xFor(n);
+      ctx.fillText(String(n), Math.min(w - 10, Math.max(10, x)), h - 9);
+    }
+    ctx.restore();
+
+    // Selected vertical guide.
+    if (selectedN >= 4 && selectedN <= limit) {
+      const x = xFor(selectedN);
+      ctx.save();
+      ctx.setLineDash([3, 4]);
+      ctx.strokeStyle = 'rgba(255, 196, 107, 0.4)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, top);
+      ctx.lineTo(x, top + ph);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Every even n is a point; the vertical spread is the comet's tail.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, pw, ph);
+    ctx.clip();
+    for (let n = 4; n <= limit; n += 2) {
+      const count = data.unordered[n] || 0;
+      ctx.beginPath();
+      ctx.arc(xFor(n), yFor(count), 1.35, 0, TWO_PI);
+      ctx.fillStyle = 'rgba(255, 196, 107, 0.72)';
+      ctx.fill();
+    }
+
+    if (selectedN >= 4 && selectedN <= limit) {
+      const x = xFor(selectedN);
+      const y = yFor(data.unordered[selectedN] || 0);
+      ctx.beginPath();
+      ctx.arc(x, y, 3.5, 0, TWO_PI);
+      ctx.fillStyle = '#ffe1a8';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(x, y, 5.3, 0, TWO_PI);
+      ctx.strokeStyle = 'rgba(255, 225, 168, 0.55)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.font = '500 9.5px ' + FONT_MONO;
+    ctx.fillStyle = 'rgba(154, 166, 190, 0.8)';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('pairs', 6, 12);
+    ctx.restore();
+  }
+
+  // -------------------------------------------------------------------------
+  // Chart lifecycle
+  // -------------------------------------------------------------------------
+
+  const chartDrawers = new Map();
+  let chartObserver = null;
+  let resizeFrame = 0;
+
+  function redrawChart(id) {
+    const drawer = chartDrawers.get(id);
+    if (!drawer) return;
+    try {
+      drawer();
+    } catch (error) {
+      console.error('Circle Method Lab: could not redraw #' + id, error);
+    }
+  }
+
+  function registerChart(id, drawer) {
+    chartDrawers.set(id, drawer);
+    const canvas = $(id);
+    if (canvas && chartObserver) chartObserver.observe(canvas);
+  }
+
+  function setupChartObserver() {
+    if ('IntersectionObserver' in window) {
+      chartObserver = new IntersectionObserver(function (entries) {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            redrawChart(entry.target.id);
+          }
+        }
+      }, { rootMargin: '160px 0px' });
+    }
+
+    window.addEventListener('resize', function () {
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeFrame = requestAnimationFrame(function () {
+        resizeFrame = 0;
+        chartDrawers.forEach(function (drawer, id) {
+          const canvas = $(id);
+          if (!canvas) return;
+          const rect = canvas.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) redrawChart(id);
+        });
+      });
+    }, { passive: true });
+  }
+
+  // -------------------------------------------------------------------------
+  // Sliders, menu, and scrollspy
+  // -------------------------------------------------------------------------
+
+  function updateRangeFill(input) {
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const value = Number(input.value);
+    const pct = max > min ? ((value - min) / (max - min)) * 100 : 0;
+    input.style.setProperty('--fill', Math.max(0, Math.min(100, pct)).toFixed(2) + '%');
+  }
+
+  function setupSliderFills() {
+    document.querySelectorAll('input[type="range"]').forEach(function (input) {
+      updateRangeFill(input);
+      input.addEventListener('input', function () {
+        updateRangeFill(input);
+      });
+    });
+  }
+
+  function setupMenu() {
+    const toggle = $('menu-toggle');
+    const nav = $('site-nav');
+    const header = document.querySelector('.site-header');
+    if (!toggle || !nav) return;
+
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      nav.classList.toggle('is-open', open);
+    }
+
+    toggle.addEventListener('click', function () {
+      setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    nav.addEventListener('click', function (event) {
+      if (event.target.closest && event.target.closest('a')) setOpen(false);
+    });
+
+    document.addEventListener('click', function (event) {
+      if (toggle.getAttribute('aria-expanded') === 'true' &&
+          header && !header.contains(event.target)) {
+        setOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape') setOpen(false);
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 940) setOpen(false);
+    }, { passive: true });
+  }
+
+  function setupScrollSpy() {
+    const links = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
+    if (!links.length) return;
+    const targets = links.map(function (link) {
+      return { link: link, section: $(link.getAttribute('href').slice(1)) };
+    }).filter(function (item) {
+      return Boolean(item.section);
+    });
+    if (!targets.length) return;
+
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const probe = window.innerHeight * 0.3;
+      let current = null;
+      for (const item of targets) {
+        const rect = item.section.getBoundingClientRect();
+        if (rect.top <= probe && rect.bottom > probe) {
+          current = item;
+          break;
+        }
+      }
+      for (const item of targets) {
+        if (item === current) item.link.setAttribute('aria-current', 'location');
+        else item.link.removeAttribute('aria-current');
+      }
+    }
+
+    function requestUpdate() {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate, { passive: true });
+    update();
+  }
+
+  // -------------------------------------------------------------------------
+  // Hero
+  // -------------------------------------------------------------------------
+
+  function setupHero() {
+    const canvas = $('hero-canvas');
+    if (!canvas) return;
+    const logs = Examples.partitionLogMags(0.8, SAMPLE_COUNT);
+    registerChart('hero-canvas', function () {
+      drawPolar(canvas, logs, { compact: true, radiusText: 'r = 0.80' });
+    });
+    redrawChart('hero-canvas');
+  }
+
+  // -------------------------------------------------------------------------
+  // 02 — partitions
+  // -------------------------------------------------------------------------
+
+  function setupPartitions() {
+    const rInput = $('part-r');
+    const nInput = $('part-n');
+    if (!rInput || !nInput) return;
+
+    const rValue = $('part-r-value');
+    const nValue = $('part-n-value');
+    const nLabel = $('part-n-label');
+    const coeff = $('part-coeff');
+    const hrOutput = $('part-hr');
+    const ratioOutput = $('part-ratio');
+
+    const partitions = Examples.partitionCoefficients(100);
+    let logs = Examples.partitionLogMags(Number(rInput.value), SAMPLE_COUNT);
+    let frame = 0;
+
+    function updateReadout() {
+      const n = Number(nInput.value);
+      const exact = partitions[n];
+      const hr = Examples.hrEstimate(n);
+      nValue.textContent = String(n);
+      nLabel.textContent = 'p(' + n + ')';
+      coeff.textContent = formatInteger(exact);
+      hrOutput.textContent = formatInteger(Math.round(hr));
+      ratioOutput.textContent = (hr / exact).toFixed(3) + '×';
+    }
+
+    function recompute() {
+      logs = Examples.partitionLogMags(Number(rInput.value), SAMPLE_COUNT);
+      redrawChart('part-polar');
+      redrawChart('part-coast');
+    }
+
+    registerChart('part-polar', function () {
+      drawPolar($('part-polar'), logs, {
+        radiusText: 'r = ' + Number(rInput.value).toFixed(2)
+      });
+    });
+    registerChart('part-coast', function () {
+      drawCoast($('part-coast'), logs);
+    });
+
+    rInput.addEventListener('input', function () {
+      rValue.textContent = Number(rInput.value).toFixed(2);
+      if (frame) return;
+      frame = requestAnimationFrame(function () {
+        frame = 0;
+        recompute();
+      });
+    });
+
+    nInput.addEventListener('input', function () {
+      updateReadout();
+    });
+
+    updateReadout();
+    rValue.textContent = Number(rInput.value).toFixed(2);
+    redrawChart('part-polar');
+    redrawChart('part-coast');
+  }
+
+  // -------------------------------------------------------------------------
+  // 03 — sums of powers
+  // -------------------------------------------------------------------------
+
+  function setupSums() {
+    const rInput = $('sum-r');
+    const nInput = $('sum-n');
+    if (!rInput || !nInput) return;
+
+    const rValue = $('sum-r-value');
+    const nValue = $('sum-n-value');
+    const title = $('sum-lab-title');
+    const formula = $('sum-formula');
+    const polarSub = $('sum-polar-sub');
+    const meta = $('sum-meta');
+    const countNote = $('sum-count-note');
+    const coeffSymbol = $('sum-coeff-symbol');
+    const coeff = $('sum-coeff');
+    const modeButtons = Array.from(document.querySelectorAll('[data-sum-mode]'));
+
+    let currentMode = SUM_MODES.squares2;
+    let logs = currentMode.logMags(Number(rInput.value));
+    let frame = 0;
+
+    function updateReadout() {
+      const n = Number(nInput.value);
+      const count = currentMode.counts[n];
+      nValue.textContent = String(n);
+      coeffSymbol.textContent = currentMode.symbol + '(' + n + ')';
+      coeff.textContent = formatInteger(count == null ? 0 : count);
+    }
+
+    function applyMode(id, resetN) {
+      const mode = SUM_MODES[id];
+      if (!mode) return;
+      currentMode = mode;
+      modeButtons.forEach(function (button) {
+        const active = button.getAttribute('data-sum-mode') === id;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      title.textContent = mode.title;
+      formula.innerHTML = mode.formula;
+      polarSub.textContent = mode.polarSub;
+      meta.textContent = mode.meta;
+      countNote.textContent = mode.note;
+      if (resetN) {
+        nInput.value = String(mode.defaultN);
+        updateRangeFill(nInput);
+      }
+      logs = mode.logMags(Number(rInput.value));
+      updateReadout();
+      redrawChart('sum-polar');
+      redrawChart('sum-coast');
+    }
+
+    registerChart('sum-polar', function () {
+      drawPolar($('sum-polar'), logs, {
+        radiusText: 'r = ' + Number(rInput.value).toFixed(2)
+      });
+    });
+    registerChart('sum-coast', function () {
+      drawCoast($('sum-coast'), logs);
+    });
+
+    modeButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        applyMode(button.getAttribute('data-sum-mode'), true);
+      });
+    });
+
+    rInput.addEventListener('input', function () {
+      rValue.textContent = Number(rInput.value).toFixed(2);
+      if (frame) return;
+      frame = requestAnimationFrame(function () {
+        frame = 0;
+        logs = currentMode.logMags(Number(rInput.value));
+        redrawChart('sum-polar');
+        redrawChart('sum-coast');
+      });
+    });
+
+    nInput.addEventListener('input', function () {
+      updateReadout();
+    });
+
+    logs = currentMode.logMags(Number(rInput.value));
+    updateReadout();
+    rValue.textContent = Number(rInput.value).toFixed(2);
+    applyMode('squares2', false);
+  }
+
+  // -------------------------------------------------------------------------
+  // 04 — Goldbach lab
+  // -------------------------------------------------------------------------
+
+  function setupGoldbach() {
+    const nInput = $('gb-n');
+    const rInput = $('gb-r');
+    if (!nInput || !rInput) return;
+
+    const limit = 120;
+    const data = Examples.goldbachData(limit);
+
+    const nValue = $('gb-n-value');
+    const rValue = $('gb-r-value');
+    const selectedOutput = $('gb-selected');
+    const summary = $('gb-summary');
+    const pairList = $('gb-pairs');
+    const comet = $('gb-comet');
+
+    let logs = Examples.primeSumLogMags(Number(rInput.value), { count: SAMPLE_COUNT });
+    let selectedN = Number(nInput.value);
+    let frame = 0;
+
+    function renderPairs() {
+      pairList.replaceChildren();
+      const pairs = Examples.goldbachPairs(selectedN, data.primes);
+      const unorderedCount = data.unordered[selectedN] || 0;
+      const orderedCount = data.ordered[selectedN] || 0;
+
+      if (!pairs.length) {
+        const hint = document.createElement('span');
+        hint.className = 'hint';
+        hint.textContent = 'No prime pairs for this even number.';
+        pairList.appendChild(hint);
+      } else {
+        for (const pair of pairs) {
+          const chip = document.createElement('span');
+          chip.className = 'pair-chip';
+          chip.textContent = pair[0] + ' + ' + pair[1];
+          pairList.appendChild(chip);
+        }
+      }
+
+      const unorderedWord = unorderedCount === 1 ? 'pair' : 'pairs';
+      const orderedWord = orderedCount === 1 ? 'representation' : 'representations';
+      summary.textContent =
+        unorderedCount + ' unordered ' + unorderedWord + ' · ' +
+        orderedCount + ' ordered ' + orderedWord;
+    }
+
+    function setSelectedN(value, updateSlider) {
+      let next = Math.round(Number(value));
+      if (!Number.isFinite(next)) next = 4;
+      if (next % 2 !== 0) next += 1;
+      next = Math.max(4, Math.min(limit, next));
+      selectedN = next;
+      if (updateSlider !== false) nInput.value = String(next);
+      nValue.textContent = String(next);
+      selectedOutput.textContent = formatInteger(next);
+      updateRangeFill(nInput);
+      renderPairs();
+      redrawChart('gb-comet');
+    }
+
+    registerChart('gb-comet', function () {
+      drawComet(comet, data, selectedN);
+    });
+    registerChart('gb-polar', function () {
+      drawPolar($('gb-polar'), logs, {
+        radiusText: 'r = ' + Number(rInput.value).toFixed(2)
+      });
+    });
+
+    nInput.addEventListener('input', function () {
+      setSelectedN(Number(nInput.value), false);
+    });
+
+    rInput.addEventListener('input', function () {
+      rValue.textContent = Number(rInput.value).toFixed(2);
+      if (frame) return;
+      frame = requestAnimationFrame(function () {
+        frame = 0;
+        logs = Examples.primeSumLogMags(Number(rInput.value), { count: SAMPLE_COUNT });
+        redrawChart('gb-polar');
+      });
+    });
+
+    comet.addEventListener('click', function (event) {
+      const rect = comet.getBoundingClientRect();
+      if (rect.width <= COMET_PAD.left + COMET_PAD.right) return;
+      const x = event.clientX - rect.left;
+      const ratio = (x - COMET_PAD.left) / (rect.width - COMET_PAD.left - COMET_PAD.right);
+      const raw = 4 + Math.max(0, Math.min(1, ratio)) * (limit - 4);
+      setSelectedN(raw, true);
+    });
+
+    rValue.textContent = Number(rInput.value).toFixed(2);
+    setSelectedN(selectedN, false);
+    redrawChart('gb-polar');
+  }
+
+  // -------------------------------------------------------------------------
+  // 06 — the custom generating function
+  // -------------------------------------------------------------------------
+
+  function setupCustom() {
+    const form = $('custom-form');
+    const expressionInput = $('custom-expression');
+    const rInput = $('custom-r');
+    const nInput = $('custom-n');
+    if (!form || !expressionInput || !rInput || !nInput) return;
+
+    const errorBox = $('custom-error');
+    const warningBox = $('custom-warning');
+    const rValue = $('custom-r-value');
+    const nValue = $('custom-n-value');
+    const coeffLabel = $('custom-coeff-label');
+    const coeffValue = $('custom-coeff');
+    const maxLog = $('custom-max');
+    const rStat = $('custom-r-stat');
+    const ledger = $('custom-ledger');
+    const chartGrid = document.querySelector('.custom-grid');
+    const ledgerPanel = document.querySelector('.ledger-panel');
+    const presetButtons = Array.from(document.querySelectorAll('[data-preset]'));
+
+    let state = null;
+    let timer = 0;
+
+    function normalizeExpression(source) {
+      return String(source).replace(/\s+/g, '');
+    }
+
+    function findPreset(source) {
+      const normalized = normalizeExpression(source);
+      return CUSTOM_PRESETS.find(function (preset) {
+        return normalizeExpression(preset.expression) === normalized;
+      }) || null;
+    }
+
+    function updatePresetUI() {
+      const preset = findPreset(expressionInput.value);
+      for (const button of presetButtons) {
+        button.classList.toggle(
+          'is-active',
+          Boolean(preset) && button.getAttribute('data-preset') === preset.id
+        );
+      }
+
+      const radius = Number(rInput.value);
+      let note = '';
+      if (preset && preset.pole < 1 && radius > preset.pole + 1e-9) {
+        note =
+          'This circle crosses a singularity. In this preset, ' + preset.poleText +
+          '. At r = ' + radius.toFixed(2) +
+          ' the sampled integral is no longer recovering power-series coefficients. Lower r below ' +
+          preset.pole.toFixed(3) + ' to put the circle back inside the disc of convergence.';
+      }
+      warningBox.textContent = note;
+      warningBox.hidden = note === '';
+      return preset;
+    }
+
+    function setStale(stale) {
+      if (!state) stale = false;
+      if (chartGrid) chartGrid.classList.toggle('is-stale', stale);
+      if (ledgerPanel) ledgerPanel.classList.toggle('is-stale', stale);
+    }
+
+    function showError(error, source) {
+      errorBox.textContent = formatExpressionError(error, source);
+      errorBox.hidden = false;
+      expressionInput.setAttribute('aria-invalid', 'true');
+      setStale(true);
+    }
+
+    function clearError() {
+      errorBox.textContent = '';
+      errorBox.hidden = true;
+      expressionInput.removeAttribute('aria-invalid');
+      setStale(false);
+    }
+
+    function updateReadout() {
+      const n = Number(nInput.value);
+      nValue.textContent = String(n);
+      rStat.textContent = Number(rInput.value).toFixed(2);
+      coeffLabel.innerHTML = 'a<sub>' + n + '</sub>';
+      if (!state) {
+        coeffValue.textContent = '—';
+        maxLog.textContent = '—';
+        return;
+      }
+      coeffValue.textContent = formatCoefficient(state.coefficients[n]);
+      maxLog.textContent = formatLog(state.maxLog);
+    }
+
+    function updateLedgerActive() {
+      const n = Number(nInput.value);
+      ledger.querySelectorAll('.ledger-btn').forEach(function (button) {
+        const active = Number(button.getAttribute('data-index')) === n;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+    }
+
+    function renderLedger() {
+      ledger.replaceChildren();
+      if (!state) {
+        const empty = document.createElement('p');
+        empty.className = 'ledger-empty';
+        empty.textContent = 'Coefficients will appear here after a successful plot.';
+        ledger.appendChild(empty);
+        return;
+      }
+
+      state.coefficients.forEach(function (value, n) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'ledger-btn';
+        button.setAttribute('data-index', String(n));
+        button.setAttribute('aria-label', 'a' + n + ' = ' + formatCoefficient(value));
+
+        const index = document.createElement('span');
+        index.className = 'ledger-index';
+        index.innerHTML = 'a<sub>' + n + '</sub>';
+
+        const text = document.createElement('span');
+        text.className = 'ledger-value';
+        text.textContent = formatCoefficient(value);
+
+        button.appendChild(index);
+        button.appendChild(text);
+        ledger.appendChild(button);
+      });
+      updateLedgerActive();
+    }
+
+    function selectCustomN(n) {
+      nInput.value = String(n);
+      updateRangeFill(nInput);
+      updateReadout();
+      updateLedgerActive();
+    }
+
+    function run() {
+      window.clearTimeout(timer);
+      timer = 0;
+      const source = expressionInput.value.trim();
+      const radius = Number(rInput.value);
+      try {
+        const compiled = Expr.compileExpression(source);
+        const samples = Analysis.sampleCircle(compiled, radius, SAMPLE_COUNT);
+        const coefficients = Analysis.extractCoefficients(samples, 16);
+        let max = -Infinity;
+        for (let i = 0; i < samples.logMags.length; i += 1) {
+          if (samples.logMags[i] > max) max = samples.logMags[i];
+        }
+        state = {
+          source: source,
+          radius: radius,
+          compiled: compiled,
+          samples: samples,
+          coefficients: coefficients,
+          maxLog: max
+        };
+        clearError();
+        updateReadout();
+        renderLedger();
+        redrawChart('custom-polar');
+        redrawChart('custom-coast');
+        updatePresetUI();
+      } catch (error) {
+        showError(error, source);
+        updatePresetUI();
+      }
+    }
+
+    function schedule(delay) {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(run, delay);
+    }
+
+    registerChart('custom-polar', function () {
+      const canvas = $('custom-polar');
+      if (!state) {
+        drawPlaceholder(canvas, 'Plot a function to see its peaks');
+        return;
+      }
+      drawPolar(canvas, state.samples.logMags, {
+        radiusText: 'r = ' + state.radius.toFixed(2)
+      });
+    });
+    registerChart('custom-coast', function () {
+      const canvas = $('custom-coast');
+      if (!state) {
+        drawPlaceholder(canvas, 'Plot a function to see its coastline');
+        return;
+      }
+      drawCoast(canvas, state.samples.logMags);
+    });
+
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      run();
+    });
+
+    expressionInput.addEventListener('input', function () {
+      updatePresetUI();
+      schedule(260);
+    });
+
+    rInput.addEventListener('input', function () {
+      rValue.textContent = Number(rInput.value).toFixed(2);
+      updatePresetUI();
+      schedule(90);
+    });
+
+    nInput.addEventListener('input', function () {
+      selectCustomN(Number(nInput.value));
+    });
+
+    rValue.textContent = Number(rInput.value).toFixed(2);
+    nValue.textContent = String(nInput.value);
+
+    presetButtons.forEach(function (button) {
+      button.addEventListener('click', function () {
+        const preset = CUSTOM_PRESETS.find(function (item) {
+          return item.id === button.getAttribute('data-preset');
+        });
+        if (!preset) return;
+        expressionInput.value = preset.expression;
+        rInput.value = String(preset.radius);
+        nInput.value = String(preset.n);
+        rValue.textContent = preset.radius.toFixed(2);
+        nValue.textContent = String(preset.n);
+        updateRangeFill(rInput);
+        updateRangeFill(nInput);
+        updatePresetUI();
+        run();
+      });
+    });
+
+    ledger.addEventListener('click', function (event) {
+      const button = event.target.closest ? event.target.closest('.ledger-btn') : null;
+      if (!button) return;
+      selectCustomN(Number(button.getAttribute('data-index')));
+    });
+
+    updatePresetUI();
+    renderLedger();
+    updateReadout();
+    run();
+  }
+
+  // -------------------------------------------------------------------------
+  // Start
+  // -------------------------------------------------------------------------
+
+  function init() {
+    setupChartObserver();
+    setupSliderFills();
+    setupMenu();
+    setupHero();
+    setupPartitions();
+    setupSums();
+    setupGoldbach();
+    setupCustom();
+    setupScrollSpy();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+
+  </script>
+</body>
+</html>
